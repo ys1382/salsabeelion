@@ -72,7 +72,7 @@ echo "Started crocheter on port $CROCHETER_PORT"
 
 # Maestro's Odyssey — LLM proxy server
 ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" \
-  nohup python3 "$MAESTROS_PY" "$MAESTROS_PORT" "$KEY" "$CERT" \
+  nohup python3 "$MAESTROS_PY" "$MAESTROS_PORT" "$KEY" "$CERT" "$BASE/maestros" \
   </dev/null >"/tmp/kids-site-${MAESTROS_PORT}.log" 2>&1 &
 echo "Started maestrosOdyssey (LLM proxy) on port $MAESTROS_PORT"
 

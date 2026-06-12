@@ -19,12 +19,20 @@ import urllib.error
 PORT     = int(sys.argv[1]) if len(sys.argv) > 1 else 8072
 KEY_PEM  = sys.argv[2] if len(sys.argv) > 2 else None
 CERT_PEM = sys.argv[3] if len(sys.argv) > 3 else None
-BIND     = sys.argv[4] if len(sys.argv) > 4 else ""
-
-WWW_DIR  = os.path.join(os.path.dirname(__file__), "www")
+WWW_DIR  = os.path.abspath(sys.argv[4]) if len(sys.argv) > 4 else os.path.join(os.path.dirname(__file__), "www")
+BIND     = sys.argv[5] if len(sys.argv) > 5 else ""
 API_KEY  = os.environ.get("ANTHROPIC_API_KEY", "")
 MODEL    = "claude-haiku-4-5-20251001"
 CLAUDE_URL = "https://api.anthropic.com/v1/messages"
+
+
+def strip_fences(text: str) -> str:
+    """Remove markdown code fences if Claude wrapped the JSON in them."""
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[-1]          # drop opening fence line
+        text = text.rsplit("```", 1)[0].strip()  # drop closing fence
+    return text
 
 
 def claude(system: str, user: str, max_tokens: int = 300) -> str:
@@ -94,9 +102,8 @@ def handle_dialogue(body: dict) -> dict:
     )
     text = claude(system, user, max_tokens=200)
     try:
-        result = json.loads(text)
+        result = json.loads(strip_fences(text))
     except json.JSONDecodeError:
-        # fallback: return raw as npc line
         result = {"npc": text, "npcName": "Stranger", "player": "…"}
     return result
 
@@ -130,7 +137,7 @@ def handle_evaluate(body: dict) -> dict:
     )
     text = claude(system, user, max_tokens=150)
     try:
-        result = json.loads(text)
+        result = json.loads(strip_fences(text))
     except json.JSONDecodeError:
         result = {"passed": False, "feedback": text, "tip": ""}
     return result
@@ -157,7 +164,7 @@ def handle_blur_words(body: dict) -> dict:
     )
     text = claude(system, user, max_tokens=300)
     try:
-        result = json.loads(text)
+        result = json.loads(strip_fences(text))
     except json.JSONDecodeError:
         # fallback: all tokens unknown
         tokens = [{"word": w, "known": False} for w in sentence.split()]
@@ -188,7 +195,7 @@ def handle_generate_scene(body: dict) -> dict:
     )
     text = claude(system, user, max_tokens=400)
     try:
-        result = json.loads(text)
+        result = json.loads(strip_fences(text))
     except json.JSONDecodeError:
         result = {"title": "New Scene", "setting": "", "lines": [], "phrase": {"easy": "", "strict": ""}}
     return result
