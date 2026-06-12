@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Maestro’s Odyssey — prototype</title>
+  <title>Maestro's Odyssey</title>
   <style>
     :root {
       --bg: #121018;
@@ -11,6 +11,8 @@
       --gold: #d4af6a;
       --text: #eae6f0;
       --dim: #7a7388;
+      --green: #6abf8a;
+      --red: #bf6a6a;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,15 +25,37 @@
     }
     header {
       padding: 1.5rem clamp(1rem, 4vw, 2.5rem);
-      border-bottom: 1px solid rgba(212, 175, 106, 0.2);
+      border-bottom: 1px solid rgba(212,175,106,0.2);
+      display: flex;
+      align-items: flex-start;
+      gap: 1.5rem;
+      flex-wrap: wrap;
     }
+    header .titles { flex: 1; }
     header h1 {
       font-size: clamp(1.4rem, 3vw, 2rem);
       font-weight: 400;
       margin: 0 0 0.35rem;
       color: var(--gold);
     }
-    header p { margin: 0; color: var(--dim); font-size: 0.95rem; max-width: 58ch; }
+    header p { margin: 0; color: var(--dim); font-size: 0.9rem; max-width: 58ch; }
+    .lang-pick {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: system-ui, sans-serif;
+      font-size: 0.85rem;
+      color: var(--dim);
+    }
+    .lang-pick select {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid rgba(212,175,106,0.35);
+      border-radius: 6px;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
     main {
       display: grid;
       gap: 1.5rem;
@@ -45,78 +69,76 @@
       border: 1px solid rgba(255,255,255,0.06);
     }
     .panel h2 {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 0.12em;
       color: var(--gold);
       margin: 0 0 1rem;
       font-family: system-ui, sans-serif;
     }
-    .frames {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
+
+    /* ── Scenario frames ─────────────────────────────── */
+    .frames { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .frames button {
       font: inherit;
       cursor: pointer;
-      padding: 0.5rem 0.9rem;
+      padding: 0.45rem 0.85rem;
       border-radius: 999px;
-      border: 1px solid rgba(212, 175, 106, 0.35);
+      border: 1px solid rgba(212,175,106,0.35);
       background: transparent;
       color: var(--text);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-family: system-ui, sans-serif;
+      transition: background 0.15s, border-color 0.15s;
     }
     .frames button.active {
-      background: rgba(212, 175, 106, 0.2);
+      background: rgba(212,175,106,0.2);
       border-color: var(--gold);
     }
-    .dialogue {
-      font-size: clamp(1rem, 2.4vw, 1.15rem);
-      min-height: 6em;
-      transition: filter 0.4s, opacity 0.4s;
+    .gen-btn {
+      margin-top: 0.75rem;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      border: 1px solid rgba(212,175,106,0.35);
+      background: transparent;
+      color: var(--gold);
+      font-size: 0.82rem;
+      font-family: system-ui, sans-serif;
+      cursor: pointer;
     }
+    .gen-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* ── Dialogue ────────────────────────────────────── */
+    .dialogue-wrap { position: relative; min-height: 7em; }
+    .dialogue { font-size: clamp(1rem, 2.4vw, 1.15rem); }
     .dialogue .line { margin: 0.65rem 0; }
-    .dialogue .speaker { color: var(--gold); font-size: 0.8em; font-family: system-ui, sans-serif; }
-    .blur-strong { filter: blur(5px); opacity: 0.45; user-select: none; }
-    .blur-mid { filter: blur(2px); opacity: 0.72; }
-    .blur-light { filter: blur(0.5px); opacity: 0.9; }
-    .clear { filter: none; opacity: 1; }
+    .dialogue .speaker {
+      color: var(--gold);
+      font-size: 0.78em;
+      font-family: system-ui, sans-serif;
+      display: block;
+      margin-bottom: 0.1rem;
+    }
+    /* per-word blur */
+    .w-known   { transition: filter 0.4s, opacity 0.4s; }
+    .w-unknown { transition: filter 0.4s, opacity 0.4s; }
+
+    .blur-strong .w-unknown { filter: blur(5px); opacity: 0.4; user-select: none; }
+    .blur-mid    .w-unknown { filter: blur(2.5px); opacity: 0.65; }
+    .blur-light  .w-unknown { filter: blur(0.8px); opacity: 0.88; }
+    .clear       .w-unknown { filter: none; opacity: 1; }
+
     label.slider {
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
       font-family: system-ui, sans-serif;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--dim);
     }
     input[type="range"] { width: 100%; accent-color: var(--gold); }
-    .pronounce {
-      font-family: system-ui, sans-serif;
-    }
-    .pronounce output {
-      display: block;
-      margin-top: 0.75rem;
-      padding: 0.75rem 1rem;
-      background: rgba(0,0,0,0.25);
-      border-radius: 8px;
-      font-size: 0.9rem;
-      color: var(--text);
-    }
-    .pronounce button {
-      margin-top: 0.75rem;
-      padding: 0.55rem 1.1rem;
-      border-radius: 8px;
-      border: none;
-      background: var(--gold);
-      color: #1a1525;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: system-ui, sans-serif;
-    }
     .stage-bar {
-      height: 6px;
+      height: 5px;
       border-radius: 3px;
       background: rgba(255,255,255,0.1);
       margin-top: 0.5rem;
@@ -129,165 +151,731 @@
       width: 0%;
       transition: width 0.35s ease;
     }
+
+    /* ── Vocab tracker ───────────────────────────────── */
+    .vocab-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      min-height: 2em;
+    }
+    .vocab-tag {
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(212,175,106,0.12);
+      border: 1px solid rgba(212,175,106,0.25);
+      font-size: 0.8rem;
+      font-family: system-ui, sans-serif;
+      color: var(--gold);
+    }
+    .vocab-empty { color: var(--dim); font-size: 0.85rem; font-family: system-ui, sans-serif; }
+
+    /* ── Pronunciation ───────────────────────────────── */
+    .pronounce { font-family: system-ui, sans-serif; }
+    .pronounce strong { font-family: Georgia, serif; }
+    .phrase-display {
+      font-size: 1.1rem;
+      color: var(--text);
+      margin: 0.5rem 0 0;
+      font-family: Georgia, serif;
+    }
+    .pronounce input[type="text"] {
+      width: 100%;
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: #0f0c18;
+      color: inherit;
+      font: inherit;
+      font-family: Georgia, serif;
+    }
+    .say-btn {
+      margin-top: 0.65rem;
+      padding: 0.55rem 1.2rem;
+      border-radius: 8px;
+      border: none;
+      background: var(--gold);
+      color: #1a1525;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: system-ui, sans-serif;
+      font-size: 0.9rem;
+    }
+    .say-btn:disabled { opacity: 0.4; cursor: default; }
+    .pron-out {
+      display: block;
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: rgba(0,0,0,0.25);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      font-family: Georgia, serif;
+      min-height: 2.5em;
+    }
+    .pron-out.pass { border-left: 3px solid var(--green); }
+    .pron-out.fail { border-left: 3px solid var(--red); }
+    .tip {
+      margin-top: 0.4rem;
+      font-size: 0.82rem;
+      color: var(--dim);
+    }
+    .stage-pips {
+      display: flex;
+      gap: 0.35rem;
+      margin-top: 0.5rem;
+    }
+    .pip {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      transition: background 0.25s;
+    }
+    .pip.lit { background: var(--gold); border-color: var(--gold); }
+
+    /* ── API key banner ─────────────────────────────── */
+    .key-banner {
+      background: rgba(212,175,106,0.08);
+      border: 1px solid rgba(212,175,106,0.25);
+      border-radius: 10px;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-family: system-ui, sans-serif;
+      font-size: 0.85rem;
+      color: var(--dim);
+    }
+    .key-banner input[type="password"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.4rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: #0f0c18;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-family: monospace;
+    }
+    .key-banner button {
+      padding: 0.4rem 0.9rem;
+      border-radius: 6px;
+      border: none;
+      background: var(--gold);
+      color: #1a1525;
+      font-weight: 700;
+      font-size: 0.82rem;
+      font-family: system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .key-banner.hidden { display: none; }
+
+    /* ── Spinner / overlay ───────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(212,175,106,0.3);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-left: 0.4rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-note {
+      color: var(--dim);
+      font-family: system-ui, sans-serif;
+      font-size: 0.82rem;
+      margin-top: 0.4rem;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Maestro’s Odyssey</h1>
-    <p>Narrative language-learning prototype: meaning arrives on a continuum—fragmented at first, then whole. Pronunciation expectations ease you in, then ask for clarity.</p>
-  </header>
-  <main>
-    <section class="panel">
-      <h2>Narrative frame</h2>
-      <p style="margin:0 0 1rem;color:var(--dim);font-size:0.9rem;font-family:system-ui,sans-serif;">Same mechanic—connection through incomplete language—across settings.</p>
-      <div class="frames" id="frames"></div>
-    </section>
-    <section class="panel">
-      <h2>Comprehension in the scene</h2>
-      <label class="slider">
-        Your understanding of the target language (drag)
-        <input type="range" id="comp" min="0" max="100" value="25" />
-      </label>
-      <div class="stage-bar" aria-hidden="true"><i id="compBar"></i></div>
-      <div class="dialogue" id="dialogue"></div>
-    </section>
-    <section class="panel pronounce">
-      <h2>Pronunciation progression</h2>
-      <p style="margin:0;color:var(--dim);font-size:0.9rem;">Early on, “close enough” passes. Later, the same phrase rewards sharper sounds—integrated into play, not a drill.</p>
-      <p style="margin:1rem 0 0;"><strong>Phrase to say:</strong> <span id="phrase"></span></p>
-      <p style="margin:0.5rem 0 0;font-size:0.85rem;color:var(--dim);">Demo: type what you would say. The judge is lenient at low stages.</p>
-      <input type="text" id="attempt" placeholder="Try the phrase…" style="width:100%;margin-top:0.5rem;padding:0.6rem 0.75rem;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:#0f0c18;color:inherit;font:inherit;" autocomplete="off" />
-      <button type="button" id="sayBtn">Speak (check)</button>
-      <output id="pronOut" for="attempt"></output>
-      <p style="margin:1rem 0 0;font-size:0.85rem;color:var(--dim);">Advance stage with successful checks (simulated progression).</p>
-      <label class="slider" style="margin-top:0.75rem;">
-        Strictness stage (auto-increases on success)
-        <input type="range" id="stage" min="1" max="5" value="1" disabled />
-      </label>
-    </section>
-  </main>
-  <script>
-    const scenarios = {
-      contemporary: {
-        title: "Grounded contemporary",
-        lines: [
-          { speaker: "Vendor", text: "The river market opens before dawn; the old bridge still remembers every footstep." },
-          { speaker: "You (thinking)", text: "I only catch half the words—but the rhythm of the morning is clear." }
-        ]
-      },
-      awareness: {
-        title: "Social awareness",
-        lines: [
-          { speaker: "Organizer", text: "We share water when the pipes fail; the word for neighbor is the same as for kin, almost." },
-          { speaker: "You", text: "The grammar slips past me, but I understand what they need from my hands." }
-        ]
-      },
-      dystopian: {
-        title: "Quiet dystopia",
-        lines: [
-          { speaker: "Clerk", text: "Permit renewal is simple if your papers match the color of the season." },
-          { speaker: "You", text: "Every third syllable is a shadow—I answer with nods until the shapes resolve." }
-        ]
-      },
-      surreal: {
-        title: "Surreal / otherworldly",
-        lines: [
-          { speaker: "Guide", text: "The constellations here are spelled with vowels you have not tasted yet." },
-          { speaker: "You", text: "Letters float like fish; I follow brightness until a sentence forms." }
-        ]
-      }
-    };
-    const phrases = [
-      { easy: "hola que tal", strict: "hola, ¿qué tal?" },
-      { easy: "buenos dias", strict: "buenos días" },
-      { easy: "gracias amigo", strict: "gracias, amigo" }
+<header>
+  <div class="titles">
+    <h1>Maestro's Odyssey</h1>
+    <p>Narrative language-learning: meaning arrives on a continuum. LLM-powered dialogue, per-word blur, adaptive pronunciation, and AI scene generation.</p>
+  </div>
+  <div class="lang-pick">
+    Language:
+    <select id="langSel">
+      <option value="Spanish">Spanish</option>
+      <option value="French">French</option>
+      <option value="Arabic">Arabic</option>
+      <option value="Japanese">Japanese</option>
+      <option value="Mandarin">Mandarin</option>
+      <option value="Portuguese">Portuguese</option>
+      <option value="Italian">Italian</option>
+      <option value="German">German</option>
+    </select>
+  </div>
+</header>
+<main>
+
+  <!-- ── API key banner (hidden when serve.py is running) ── -->
+  <div class="key-banner" id="keyBanner">
+    <span>Enter Anthropic API key to enable AI features (stored in sessionStorage only):</span>
+    <input type="password" id="keyInput" placeholder="sk-ant-…" autocomplete="off" />
+    <button id="keyBtn">Connect</button>
+    <span id="keyStatus"></span>
+  </div>
+
+  <!-- ── Vocabulary tracker ── -->
+  <section class="panel">
+    <h2>Words acquired</h2>
+    <div class="vocab-cloud" id="vocabCloud">
+      <span class="vocab-empty">None yet — practice phrases to build your vocabulary.</span>
+    </div>
+  </section>
+
+  <!-- ── Scenario frames ── -->
+  <section class="panel">
+    <h2>Narrative frame</h2>
+    <p style="margin:0 0 0.75rem;color:var(--dim);font-size:0.88rem;font-family:system-ui,sans-serif;">
+      Same mechanic — connection through incomplete language — across settings.
+    </p>
+    <div class="frames" id="frames"></div>
+    <button class="gen-btn" id="genBtn">+ Generate new scene with AI</button>
+  </section>
+
+  <!-- ── Comprehension / dialogue ── -->
+  <section class="panel">
+    <h2>Comprehension in the scene</h2>
+    <label class="slider">
+      Your understanding of the target language
+      <input type="range" id="comp" min="0" max="100" value="25" />
+    </label>
+    <div class="stage-bar" aria-hidden="true"><i id="compBar"></i></div>
+    <div class="dialogue-wrap" style="margin-top:1rem;">
+      <div class="dialogue" id="dialogue">
+        <span class="loading-note">Loading scene… <span class="spinner"></span></span>
+      </div>
+    </div>
+    <p class="loading-note" id="dialogueNote" style="display:none;margin-top:0.4rem;"></p>
+  </section>
+
+  <!-- ── Pronunciation ── -->
+  <section class="panel pronounce">
+    <h2>Pronunciation progression</h2>
+    <p style="margin:0;color:var(--dim);font-size:0.88rem;">
+      Early on "close enough" passes. Later, the same phrase rewards sharper sounds — integrated into the story, not a drill.
+    </p>
+    <p style="margin:1rem 0 0;"><strong>Phrase:</strong></p>
+    <p class="phrase-display" id="phraseDisplay">—</p>
+    <p style="margin:0.5rem 0 0;font-size:0.82rem;color:var(--dim);">Type what you would say (or your phonetic approximation).</p>
+    <input type="text" id="attempt" placeholder="Try the phrase…" autocomplete="off" />
+    <button class="say-btn" id="sayBtn">Speak (check)</button>
+    <output class="pron-out" id="pronOut" for="attempt"></output>
+    <p class="tip" id="pronTip"></p>
+    <div style="margin-top:0.75rem;">
+      <span style="font-size:0.8rem;color:var(--dim);">Strictness stage:</span>
+      <div class="stage-pips" id="stagePips"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ── API mode ─────────────────────────────────────────────────────────────────
+// Two modes:
+//   "proxy"  — serve.py is running at same origin; use /api/* endpoints
+//   "direct" — call Anthropic API directly from browser with a user-supplied key
+let apiMode = "proxy";
+let directKey = sessionStorage.getItem("maestro_api_key") || "";
+
+async function api(path, body) {
+  if (apiMode === "proxy") {
+    const r = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.error || `HTTP ${r.status}`);
+    }
+    return r.json();
+  }
+  // direct mode — call Claude API and parse into the same shape serve.py returns
+  return callClaudeDirect(path, body);
+}
+
+async function callClaude(system, user, maxTokens = 300) {
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": directKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+    body: JSON.stringify({
+      model: "claude-haiku-4-5-20251001",
+      max_tokens: maxTokens,
+      system,
+      messages: [{ role: "user", content: user }],
+    }),
+  });
+  if (!r.ok) throw new Error(`Claude API ${r.status}`);
+  const d = await r.json();
+  return d.content[0].text.trim();
+}
+
+function tryJSON(text, fallback) {
+  try { return JSON.parse(text); } catch { return fallback; }
+}
+
+async function callClaudeDirect(path, body) {
+  const lang = body.language || "Spanish";
+  const comp = body.comprehension || 25;
+  const known = (body.knownWords || []).slice(0, 30).join(", ") || "none";
+
+  if (path === "/api/dialogue") {
+    const sc = body.scenario || "contemporary";
+    const scDesc = { contemporary:"a river-market at dawn", awareness:"a community sharing scarce resources", dystopian:"a bureaucratic checkpoint", surreal:"an otherworldly dreamlike realm" }[sc] || "a narrative scene";
+    const mix = comp < 30 ? `mostly English, drop 1-3 ${lang} words, player knows: ${known}` : comp < 55 ? `half ${lang} half English, favour known: ${known}` : comp < 80 ? `mostly ${lang}, occasional English for unknowns, known: ${known}` : `entirely ${lang}`;
+    const text = await callClaude(
+      'You are a narrative designer for a language-learning game. Generate two lines of in-scene dialogue: one NPC and one player internal thought. Return ONLY valid JSON: {"npc":"...","npcName":"...","player":"..."}. No markdown.',
+      `Setting: ${scDesc}. Language: ${lang}. Comprehension: ${comp}/100. Mixing: ${mix}.`
+    , 200);
+    return tryJSON(text, { npc: text, npcName: "Stranger", player: "…" });
+  }
+
+  if (path === "/api/evaluate") {
+    const stageDesc = ["","very lenient — any approximation passes","lenient — close sounds fine","moderate — most sounds right","strict — accents matter","very strict — near-native"][body.stage || 1];
+    const text = await callClaude(
+      'You are a language tutor in a narrative game. Evaluate the attempt. Return ONLY valid JSON: {"passed":true/false,"feedback":"one sentence in-scene narrative","tip":"short phonetic tip if failed else empty"}. No markdown.',
+      `Language: ${lang}. Target: "${body.target}". Player said: "${body.attempt}". Strictness: ${stageDesc} (stage ${body.stage}/5).`
+    , 150);
+    return tryJSON(text, { passed: false, feedback: text, tip: "" });
+  }
+
+  if (path === "/api/blur-words") {
+    const text = await callClaude(
+      'You are a vocabulary analyser for a language-learning game. Tag each token as known/unknown. Return ONLY valid JSON: {"tokens":[{"word":"...","known":true/false}]}. No markdown.',
+      `Language: ${lang}. Sentence: "${body.sentence}". Player knows: ${known}. Common function words count as known.`
+    , 300);
+    return tryJSON(text, { tokens: body.sentence.split(" ").map(w => ({ word: w, known: false })) });
+  }
+
+  if (path === "/api/generate-scene") {
+    const text = await callClaude(
+      'You are a narrative designer for a language-learning game using "connection through incomplete language". Return ONLY valid JSON: {"title":"...","setting":"...","lines":[{"speaker":"...","text":"..."}],"phrase":{"easy":"...","strict":"..."}}. No markdown.',
+      `Language: ${lang}. Theme: ${body.style || "your choice — be creative"}. 2 NPC lines + 1 player thought. Practice phrase from the scene.`
+    , 400);
+    return tryJSON(text, { title: "New Scene", setting: "", lines: [], phrase: { easy: "", strict: "" } });
+  }
+
+  throw new Error("Unknown path: " + path);
+}
+
+// ── Key banner logic ──────────────────────────────────────────────────────────
+async function detectMode() {
+  try {
+    const r = await fetch("/api/dialogue", { method: "OPTIONS" });
+    if (r.status < 500) { apiMode = "proxy"; hideBanner(); return; }
+  } catch {}
+  // proxy not available — use direct if key exists
+  if (directKey) { apiMode = "direct"; hideBanner(); return; }
+  apiMode = "direct";
+  showBanner();
+}
+
+function hideBanner() {
+  document.getElementById("keyBanner").classList.add("hidden");
+}
+function showBanner() {
+  const banner = document.getElementById("keyBanner");
+  banner.classList.remove("hidden");
+  if (directKey) document.getElementById("keyInput").value = directKey;
+}
+
+document.getElementById("keyBtn").addEventListener("click", async () => {
+  const val = document.getElementById("keyInput").value.trim();
+  if (!val.startsWith("sk-")) {
+    document.getElementById("keyStatus").textContent = "Key should start with sk-…";
+    return;
+  }
+  directKey = val;
+  sessionStorage.setItem("maestro_api_key", val);
+  apiMode = "direct";
+  document.getElementById("keyStatus").textContent = "Connected ✓";
+  hideBanner();
+  fetchDialogue();
+});
+
+// ── State ────────────────────────────────────────────────────────────────────
+
+const state = {
+  language:     "Spanish",
+  comp:         25,
+  stage:        1,
+  scenario:     "contemporary",
+  knownWords:   [],
+  currentPhrase: { easy: "hola que tal", strict: "hola, ¿qué tal?" },
+  // dialogue lines: [{speaker, text, tokens:[{word,known}]}]
+  dialogueLines: [],
+};
+
+// ── Static seed scenarios (shown before first LLM call loads) ─────────────
+const seedScenarios = {
+  contemporary: {
+    title: "Grounded contemporary",
+    lines: [
+      { speaker: "Vendor",       text: "The river market opens before dawn; the old bridge still remembers every footstep." },
+      { speaker: "You (thinking)", text: "I catch half the words—but the rhythm of the morning is clear." },
+    ],
+  },
+  awareness: {
+    title: "Social awareness",
+    lines: [
+      { speaker: "Organizer",   text: "We share water when the pipes fail; the word for neighbor is the same as for kin, almost." },
+      { speaker: "You",         text: "The grammar slips past me, but I understand what they need from my hands." },
+    ],
+  },
+  dystopian: {
+    title: "Quiet dystopia",
+    lines: [
+      { speaker: "Clerk",       text: "Permit renewal is simple if your papers match the color of the season." },
+      { speaker: "You",         text: "Every third syllable is a shadow—I answer with nods until the shapes resolve." },
+    ],
+  },
+  surreal: {
+    title: "Surreal / otherworldly",
+    lines: [
+      { speaker: "Guide",       text: "The constellations here are spelled with vowels you have not tasted yet." },
+      { speaker: "You",         text: "Letters float like fish; I follow brightness until a sentence forms." },
+    ],
+  },
+};
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+async function api(path, body) {
+  const r = await fetch(API + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`API ${path} → ${r.status}`);
+  return r.json();
+}
+
+function compClass(v) {
+  if (v < 30) return "blur-strong";
+  if (v < 55) return "blur-mid";
+  if (v < 80) return "blur-light";
+  return "clear";
+}
+
+function renderPips() {
+  const el = document.getElementById("stagePips");
+  el.innerHTML = "";
+  for (let i = 1; i <= 5; i++) {
+    const pip = document.createElement("span");
+    pip.className = "pip" + (i <= state.stage ? " lit" : "");
+    el.appendChild(pip);
+  }
+}
+
+function renderVocab() {
+  const el = document.getElementById("vocabCloud");
+  if (!state.knownWords.length) {
+    el.innerHTML = '<span class="vocab-empty">None yet — practice phrases to build your vocabulary.</span>';
+    return;
+  }
+  el.innerHTML = state.knownWords
+    .map(w => `<span class="vocab-tag">${w}</span>`)
+    .join("");
+}
+
+function addToVocab(words) {
+  const lower = words.map(w => w.toLowerCase().replace(/[¿?.,!¡""«»]/g, ""));
+  lower.forEach(w => {
+    if (w.length > 2 && !state.knownWords.includes(w)) state.knownWords.push(w);
+  });
+  renderVocab();
+}
+
+// ── Dialogue rendering ────────────────────────────────────────────────────────
+function renderDialogue() {
+  const cls    = compClass(state.comp);
+  const dialEl = document.getElementById("dialogue");
+  if (!state.dialogueLines.length) return;
+
+  dialEl.innerHTML = state.dialogueLines.map(line => {
+    let textHtml;
+    if (line.tokens && line.tokens.length) {
+      textHtml = line.tokens.map(t =>
+        `<span class="${t.known ? "w-known" : "w-unknown"}">${t.word} </span>`
+      ).join("").trim();
+    } else {
+      textHtml = `<span class="w-unknown">${line.text}</span>`;
+    }
+    return `<div class="line">
+      <span class="speaker">${line.speaker}</span>
+      <span>${textHtml}</span>
+    </div>`;
+  }).join("");
+
+  // Apply blur class to the whole dialogue container
+  dialEl.className = "dialogue " + cls;
+  document.getElementById("compBar").style.width = state.comp + "%";
+}
+
+// ── Fetch LLM dialogue ────────────────────────────────────────────────────────
+let dialoguePending = false;
+async function fetchDialogue() {
+  if (dialoguePending) return;
+  dialoguePending = true;
+  const noteEl = document.getElementById("dialogueNote");
+  noteEl.style.display = "";
+  noteEl.innerHTML = 'Generating scene… <span class="spinner"></span>';
+
+  try {
+    const result = await api("/api/dialogue", {
+      scenario:     state.scenario,
+      language:     state.language,
+      comprehension: state.comp,
+      knownWords:   state.knownWords,
+    });
+    // result: {npc, npcName, player}
+    const rawLines = [
+      { speaker: result.npcName || "Stranger", text: result.npc   || "" },
+      { speaker: "You (thinking)",             text: result.player || "" },
     ];
-    let phraseIdx = 0;
-    let stage = 1;
 
-    const framesEl = document.getElementById("frames");
-    const dialogueEl = document.getElementById("dialogue");
-    const comp = document.getElementById("comp");
-    const compBar = document.getElementById("compBar");
-    const phraseEl = document.getElementById("phrase");
-    const attemptEl = document.getElementById("attempt");
-    const pronOut = document.getElementById("pronOut");
-    const stageEl = document.getElementById("stage");
-    let currentKey = "contemporary";
-
-    function normalize(s) {
-      return s.toLowerCase().replace(/[¿?.,!¡]/g, "").replace(/\s+/g, " ").trim();
-    }
-
-    function classForLevel(v) {
-      if (v < 30) return "blur-strong";
-      if (v < 55) return "blur-mid";
-      if (v < 80) return "blur-light";
-      return "clear";
-    }
-
-    function renderDialogue() {
-      const sc = scenarios[currentKey];
-      dialogueEl.innerHTML = sc.lines.map((l) => {
-        const cls = classForLevel(+comp.value);
-        return `<div class="line"><span class="speaker">${l.speaker}</span><br/><span class="${cls}">${l.text}</span></div>`;
-      }).join("");
-      compBar.style.width = comp.value + "%";
-    }
-
-    function setPhrase() {
-      const p = phrases[phraseIdx % phrases.length];
-      phraseEl.textContent = p.strict;
-    }
-
-    Object.keys(scenarios).forEach((key) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = scenarios[key].title;
-      b.className = key === currentKey ? "active" : "";
-      b.addEventListener("click", () => {
-        currentKey = key;
-        framesEl.querySelectorAll("button").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        renderDialogue();
-      });
-      framesEl.appendChild(b);
-    });
-
-    comp.addEventListener("input", renderDialogue);
-    document.getElementById("sayBtn").addEventListener("click", () => {
-      const p = phrases[phraseIdx % phrases.length];
-      const a = normalize(attemptEl.value);
-      const easy = normalize(p.easy);
-      const strict = normalize(p.strict);
-      const need = stage >= 4 ? strict : easy;
-      const dist = (function () {
-        if (a === need) return 0;
-        if (a.includes(easy.replace(/\s/g, "")) && stage < 3) return 0;
-        if (a.length < 3) return 99;
-        let score = 0;
-        for (let i = 0; i < Math.min(a.length, need.length); i++) {
-          if (a[i] === need[i]) score++;
-        }
-        return 1 - score / Math.max(need.length, 1);
-      })();
-      const threshold = 0.15 + (stage - 1) * 0.12;
-      if (dist <= threshold) {
-        pronOut.textContent = "They lean in—your meaning landed. Clearer speech opens a quieter detail in their eyes.";
-        stage = Math.min(5, stage + 1);
-        phraseIdx++;
-        setPhrase();
-        attemptEl.value = "";
-      } else {
-        pronOut.textContent = stage <= 2
-          ? "They smile; your shape of the phrase was enough to keep the moment alive. Try once more for nuance."
-          : "They wait kindly—the sounds want a little more precision now that trust is established.";
+    // Now blur-tag each line
+    state.dialogueLines = await Promise.all(rawLines.map(async line => {
+      try {
+        const bRes = await api("/api/blur-words", {
+          sentence:   line.text,
+          knownWords: state.knownWords,
+          language:   state.language,
+        });
+        return { ...line, tokens: bRes.tokens || [] };
+      } catch {
+        return { ...line, tokens: [] };
       }
-      stageEl.value = String(stage);
+    }));
+
+    noteEl.style.display = "none";
+    renderDialogue();
+  } catch (e) {
+    noteEl.textContent = "Could not reach server. Is serve.py running?";
+  } finally {
+    dialoguePending = false;
+  }
+}
+
+// ── Seed dialogue (static, immediate) ────────────────────────────────────────
+function seedDialogue() {
+  const sc = seedScenarios[state.scenario] || seedScenarios.contemporary;
+  state.dialogueLines = sc.lines.map(l => ({
+    ...l,
+    tokens: l.text.split(" ").map(w => ({ word: w, known: false })),
+  }));
+  renderDialogue();
+}
+
+// ── Scenario frame buttons ────────────────────────────────────────────────────
+function buildFrameButtons() {
+  const el = document.getElementById("frames");
+  el.innerHTML = "";
+  Object.entries(seedScenarios).forEach(([key, sc]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = sc.title;
+    b.className = key === state.scenario ? "active" : "";
+    b.addEventListener("click", () => {
+      state.scenario = key;
+      el.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      seedDialogue();
+      fetchDialogue();
+    });
+    el.appendChild(b);
+  });
+}
+
+// ── Generate new AI scene ─────────────────────────────────────────────────────
+document.getElementById("genBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("genBtn");
+  btn.disabled = true;
+  btn.textContent = "Generating…";
+  try {
+    const result = await api("/api/generate-scene", { language: state.language });
+    // result: {title, setting, lines:[{speaker,text}], phrase:{easy,strict}}
+    if (!result.title) throw new Error("empty");
+
+    const key = "ai_" + Date.now();
+    seedScenarios[key] = { title: result.title, lines: result.lines };
+
+    state.scenario = key;
+    if (result.phrase?.strict) {
+      state.currentPhrase = result.phrase;
+      document.getElementById("phraseDisplay").textContent = result.phrase.strict;
+    }
+
+    // Add button for new scenario
+    const framesEl = document.getElementById("frames");
+    framesEl.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = result.title;
+    b.className = "active";
+    b.addEventListener("click", () => {
+      state.scenario = key;
+      framesEl.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      seedDialogue();
+      fetchDialogue();
+    });
+    framesEl.appendChild(b);
+
+    seedDialogue();
+    fetchDialogue();
+  } catch (e) {
+    alert("Scene generation failed. Is the server running?");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "+ Generate new scene with AI";
+  }
+});
+
+// ── Pronunciation check ───────────────────────────────────────────────────────
+document.getElementById("sayBtn").addEventListener("click", async () => {
+  const attempt = document.getElementById("attempt").value.trim();
+  if (!attempt) return;
+
+  const btn    = document.getElementById("sayBtn");
+  const outEl  = document.getElementById("pronOut");
+  const tipEl  = document.getElementById("pronTip");
+  btn.disabled = true;
+  outEl.className = "pron-out";
+  outEl.textContent = "";
+  tipEl.textContent = "";
+  outEl.innerHTML = 'Judging… <span class="spinner"></span>';
+
+  try {
+    const result = await api("/api/evaluate", {
+      target:   state.currentPhrase.strict,
+      attempt,
+      stage:    state.stage,
+      language: state.language,
     });
 
-    setPhrase();
-    renderDialogue();
-  </script>
+    outEl.textContent = result.feedback || "";
+    tipEl.textContent = result.tip     || "";
+
+    if (result.passed) {
+      outEl.className = "pron-out pass";
+      state.stage = Math.min(5, state.stage + 1);
+      renderPips();
+
+      // Extract words from the phrase and add to vocab
+      const words = state.currentPhrase.strict.split(/[\s,¿?!¡.]+/).filter(Boolean);
+      addToVocab(words);
+
+      // Next phrase — fetch new dialogue too (vocab may have changed)
+      await nextPhrase();
+      document.getElementById("attempt").value = "";
+      fetchDialogue();
+    } else {
+      outEl.className = "pron-out fail";
+    }
+  } catch (e) {
+    outEl.className = "pron-out fail";
+    outEl.textContent = "Could not reach server. Is serve.py running?";
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ── Phrase pool (populated from current language defaults + AI scenes) ────────
+const seedPhrases = {
+  Spanish:    [
+    { easy: "hola que tal",     strict: "hola, ¿qué tal?" },
+    { easy: "buenos dias",      strict: "buenos días" },
+    { easy: "gracias amigo",    strict: "gracias, amigo" },
+    { easy: "donde esta",       strict: "¿dónde está?" },
+    { easy: "no entiendo",      strict: "no entiendo" },
+  ],
+  French:     [
+    { easy: "bonjour comment allez vous", strict: "bonjour, comment allez-vous?" },
+    { easy: "merci beaucoup",             strict: "merci beaucoup" },
+    { easy: "ou est",                     strict: "où est-ce?" },
+  ],
+  Arabic:     [
+    { easy: "marhaba",          strict: "مرحبا" },
+    { easy: "shukran",          strict: "شكراً" },
+  ],
+  Japanese:   [
+    { easy: "konnichiwa",       strict: "こんにちは" },
+    { easy: "arigatou",         strict: "ありがとう" },
+  ],
+  Mandarin:   [
+    { easy: "ni hao",           strict: "你好" },
+    { easy: "xie xie",          strict: "谢谢" },
+  ],
+  Portuguese: [
+    { easy: "oi tudo bem",      strict: "oi, tudo bem?" },
+    { easy: "obrigado",         strict: "obrigado" },
+  ],
+  Italian:    [
+    { easy: "ciao come stai",   strict: "ciao, come stai?" },
+    { easy: "grazie mille",     strict: "grazie mille" },
+  ],
+  German:     [
+    { easy: "guten tag",        strict: "Guten Tag" },
+    { easy: "danke schoen",     strict: "danke schön" },
+  ],
+};
+
+let phraseIdx = 0;
+function getPhrasesForLang() {
+  return seedPhrases[state.language] || seedPhrases.Spanish;
+}
+function nextPhrase() {
+  phraseIdx++;
+  const pool = getPhrasesForLang();
+  state.currentPhrase = pool[phraseIdx % pool.length];
+  document.getElementById("phraseDisplay").textContent = state.currentPhrase.strict;
+}
+
+// ── Comprehension slider ──────────────────────────────────────────────────────
+document.getElementById("comp").addEventListener("input", e => {
+  state.comp = +e.target.value;
+  renderDialogue();
+  // Debounce LLM fetch: only call if slider settles for 800ms
+  clearTimeout(window._compTimer);
+  window._compTimer = setTimeout(fetchDialogue, 800);
+});
+
+// ── Language selector ─────────────────────────────────────────────────────────
+document.getElementById("langSel").addEventListener("change", e => {
+  state.language  = e.target.value;
+  phraseIdx       = 0;
+  state.currentPhrase = getPhrasesForLang()[0];
+  document.getElementById("phraseDisplay").textContent = state.currentPhrase.strict;
+  state.knownWords = [];
+  renderVocab();
+  seedDialogue();
+  fetchDialogue();
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+buildFrameButtons();
+renderPips();
+renderVocab();
+document.getElementById("phraseDisplay").textContent = state.currentPhrase.strict;
+document.getElementById("compBar").style.width = state.comp + "%";
+
+// Show seed immediately, detect server/direct mode, then fetch LLM version
+seedDialogue();
+detectMode().then(() => { if (apiMode === "proxy" || directKey) fetchDialogue(); });
+</script>
 </body>
 </html>
