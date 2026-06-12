@@ -235,44 +235,6 @@
     }
     .pip.lit { background: var(--gold); border-color: var(--gold); }
 
-    /* ── API key banner ─────────────────────────────── */
-    .key-banner {
-      background: rgba(212,175,106,0.08);
-      border: 1px solid rgba(212,175,106,0.25);
-      border-radius: 10px;
-      padding: 0.75rem 1.25rem;
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      font-family: system-ui, sans-serif;
-      font-size: 0.85rem;
-      color: var(--dim);
-    }
-    .key-banner input[type="password"] {
-      flex: 1;
-      min-width: 200px;
-      padding: 0.4rem 0.65rem;
-      border-radius: 6px;
-      border: 1px solid rgba(255,255,255,0.15);
-      background: #0f0c18;
-      color: var(--text);
-      font-size: 0.85rem;
-      font-family: monospace;
-    }
-    .key-banner button {
-      padding: 0.4rem 0.9rem;
-      border-radius: 6px;
-      border: none;
-      background: var(--gold);
-      color: #1a1525;
-      font-weight: 700;
-      font-size: 0.82rem;
-      font-family: system-ui, sans-serif;
-      cursor: pointer;
-    }
-    .key-banner.hidden { display: none; }
-
     /* ── Spinner / overlay ───────────────────────────── */
     .spinner {
       display: inline-block;
@@ -314,14 +276,6 @@
   </div>
 </header>
 <main>
-
-  <!-- ── API key banner (hidden when serve.py is running) ── -->
-  <div class="key-banner" id="keyBanner">
-    <span>Enter Anthropic API key to enable AI features (stored in sessionStorage only):</span>
-    <input type="password" id="keyInput" placeholder="sk-ant-…" autocomplete="off" />
-    <button id="keyBtn">Connect</button>
-    <span id="keyStatus"></span>
-  </div>
 
   <!-- ── Vocabulary tracker ── -->
   <section class="panel">
@@ -379,133 +333,18 @@
 </main>
 
 <script>
-// ── API mode ─────────────────────────────────────────────────────────────────
-// Two modes:
-//   "proxy"  — serve.py is running at same origin; use /api/* endpoints
-//   "direct" — call Anthropic API directly from browser with a user-supplied key
-let apiMode = "proxy";
-let directKey = sessionStorage.getItem("maestro_api_key") || "";
-
 async function api(path, body) {
-  if (apiMode === "proxy") {
-    const r = await fetch(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (!r.ok) {
-      const err = await r.json().catch(() => ({}));
-      throw new Error(err.error || `HTTP ${r.status}`);
-    }
-    return r.json();
-  }
-  // direct mode — call Claude API and parse into the same shape serve.py returns
-  return callClaudeDirect(path, body);
-}
-
-async function callClaude(system, user, maxTokens = 300) {
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
+  const r = await fetch(path, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": directKey,
-      "anthropic-version": "2023-06-01",
-      "anthropic-dangerous-direct-browser-access": "true",
-    },
-    body: JSON.stringify({
-      model: "claude-haiku-4-5-20251001",
-      max_tokens: maxTokens,
-      system,
-      messages: [{ role: "user", content: user }],
-    }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   });
-  if (!r.ok) throw new Error(`Claude API ${r.status}`);
-  const d = await r.json();
-  return d.content[0].text.trim();
-}
-
-function tryJSON(text, fallback) {
-  try { return JSON.parse(text); } catch { return fallback; }
-}
-
-async function callClaudeDirect(path, body) {
-  const lang = body.language || "Spanish";
-  const comp = body.comprehension || 25;
-  const known = (body.knownWords || []).slice(0, 30).join(", ") || "none";
-
-  if (path === "/api/dialogue") {
-    const sc = body.scenario || "contemporary";
-    const scDesc = { contemporary:"a river-market at dawn", awareness:"a community sharing scarce resources", dystopian:"a bureaucratic checkpoint", surreal:"an otherworldly dreamlike realm" }[sc] || "a narrative scene";
-    const mix = comp < 30 ? `mostly English, drop 1-3 ${lang} words, player knows: ${known}` : comp < 55 ? `half ${lang} half English, favour known: ${known}` : comp < 80 ? `mostly ${lang}, occasional English for unknowns, known: ${known}` : `entirely ${lang}`;
-    const text = await callClaude(
-      'You are a narrative designer for a language-learning game. Generate two lines of in-scene dialogue: one NPC and one player internal thought. Return ONLY valid JSON: {"npc":"...","npcName":"...","player":"..."}. No markdown.',
-      `Setting: ${scDesc}. Language: ${lang}. Comprehension: ${comp}/100. Mixing: ${mix}.`
-    , 200);
-    return tryJSON(text, { npc: text, npcName: "Stranger", player: "…" });
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}));
+    throw new Error(err.error || `HTTP ${r.status}`);
   }
-
-  if (path === "/api/evaluate") {
-    const stageDesc = ["","very lenient — any approximation passes","lenient — close sounds fine","moderate — most sounds right","strict — accents matter","very strict — near-native"][body.stage || 1];
-    const text = await callClaude(
-      'You are a language tutor in a narrative game. Evaluate the attempt. Return ONLY valid JSON: {"passed":true/false,"feedback":"one sentence in-scene narrative","tip":"short phonetic tip if failed else empty"}. No markdown.',
-      `Language: ${lang}. Target: "${body.target}". Player said: "${body.attempt}". Strictness: ${stageDesc} (stage ${body.stage}/5).`
-    , 150);
-    return tryJSON(text, { passed: false, feedback: text, tip: "" });
-  }
-
-  if (path === "/api/blur-words") {
-    const text = await callClaude(
-      'You are a vocabulary analyser for a language-learning game. Tag each token as known/unknown. Return ONLY valid JSON: {"tokens":[{"word":"...","known":true/false}]}. No markdown.',
-      `Language: ${lang}. Sentence: "${body.sentence}". Player knows: ${known}. Common function words count as known.`
-    , 300);
-    return tryJSON(text, { tokens: body.sentence.split(" ").map(w => ({ word: w, known: false })) });
-  }
-
-  if (path === "/api/generate-scene") {
-    const text = await callClaude(
-      'You are a narrative designer for a language-learning game using "connection through incomplete language". Return ONLY valid JSON: {"title":"...","setting":"...","lines":[{"speaker":"...","text":"..."}],"phrase":{"easy":"...","strict":"..."}}. No markdown.',
-      `Language: ${lang}. Theme: ${body.style || "your choice — be creative"}. 2 NPC lines + 1 player thought. Practice phrase from the scene.`
-    , 400);
-    return tryJSON(text, { title: "New Scene", setting: "", lines: [], phrase: { easy: "", strict: "" } });
-  }
-
-  throw new Error("Unknown path: " + path);
+  return r.json();
 }
-
-// ── Key banner logic ──────────────────────────────────────────────────────────
-async function detectMode() {
-  try {
-    const r = await fetch("/api/dialogue", { method: "OPTIONS" });
-    if (r.status < 500) { apiMode = "proxy"; hideBanner(); return; }
-  } catch {}
-  // proxy not available — use direct if key exists
-  if (directKey) { apiMode = "direct"; hideBanner(); return; }
-  apiMode = "direct";
-  showBanner();
-}
-
-function hideBanner() {
-  document.getElementById("keyBanner").classList.add("hidden");
-}
-function showBanner() {
-  const banner = document.getElementById("keyBanner");
-  banner.classList.remove("hidden");
-  if (directKey) document.getElementById("keyInput").value = directKey;
-}
-
-document.getElementById("keyBtn").addEventListener("click", async () => {
-  const val = document.getElementById("keyInput").value.trim();
-  if (!val.startsWith("sk-")) {
-    document.getElementById("keyStatus").textContent = "Key should start with sk-…";
-    return;
-  }
-  directKey = val;
-  sessionStorage.setItem("maestro_api_key", val);
-  apiMode = "direct";
-  document.getElementById("keyStatus").textContent = "Connected ✓";
-  hideBanner();
-  fetchDialogue();
-});
 
 // ── State ────────────────────────────────────────────────────────────────────
 
@@ -873,9 +712,9 @@ renderVocab();
 document.getElementById("phraseDisplay").textContent = state.currentPhrase.strict;
 document.getElementById("compBar").style.width = state.comp + "%";
 
-// Show seed immediately, detect server/direct mode, then fetch LLM version
+// Show seed immediately, then fetch LLM version
 seedDialogue();
-detectMode().then(() => { if (apiMode === "proxy" || directKey) fetchDialogue(); });
+fetchDialogue();
 </script>
 </body>
 </html>
