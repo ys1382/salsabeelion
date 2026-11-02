@@ -1,0 +1,172 @@
+[
+ {
+  "option": "original",
+  "residual_skin": 0.9833902288880183,
+  "skin_colour": 0.9334303355905013,
+  "skin_colour_all": 0.9324990782437155,
+  "flicker": 1.0,
+  "flicker_self": 1.0,
+  "psnr_outside": Infinity,
+  "sec_per_frame": 0.0
+ },
+ {
+  "option": "A",
+  "residual_skin": 0.11801816926893875,
+  "skin_colour": 0.010580707743391721,
+  "skin_colour_all": 0.057533348669677215,
+  "flicker": 0.6370814340803741,
+  "flicker_self": 0.5621657274118498,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 0.006454845837184361
+ },
+ {
+  "option": "B",
+  "residual_skin": 0.11128770496390397,
+  "skin_colour": 0.3304531124666555,
+  "skin_colour_all": 0.3579660226452672,
+  "flicker": 3.5162686684382427,
+  "flicker_self": 1.9315721399613175,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 2.061068480355399
+ },
+ {
+  "option": "C",
+  "residual_skin": 0.011185106422668682,
+  "skin_colour": 0.10268062006827466,
+  "skin_colour_all": 0.1151328747136253,
+  "flicker": 0.20613372367760746,
+  "flicker_self": 0.20848701512199516,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 0.2660343544823783
+ },
+ {
+  "option": "D-anchored-1.3B-gmask",
+  "residual_skin": 0.047027440446210385,
+  "skin_colour": 0.2398380808476505,
+  "skin_colour_all": 0.2838000939088454,
+  "flicker": 1.797317255740133,
+  "flicker_self": 1.0807541430078131,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 2.1820335694721766
+ },
+ {
+  "option": "D-anchored-1.3B-refine1",
+  "residual_skin": 0.17447721379670567,
+  "skin_colour": 0.24695655418135692,
+  "skin_colour_all": 0.29510697099855354,
+  "flicker": 1.573135640937696,
+  "flicker_self": 1.0282909674021414,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 4.093781747136798
+ },
+ {
+  "option": "D-anchored-1.3B",
+  "residual_skin": 0.14316413901169622,
+  "skin_colour": 0.24350178148376145,
+  "skin_colour_all": 0.2851110361801159,
+  "flicker": 1.6429734259143813,
+  "flicker_self": 1.0083491552031139,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 2.0996890987668717
+ },
+ {
+  "option": "D-anchored-14B-bf16",
+  "residual_skin": 0.15919189658067043,
+  "skin_colour": 0.23767045348555227,
+  "skin_colour_all": 0.2788115804102367,
+  "flicker": 1.7001880876073827,
+  "flicker_self": 1.0794757329715046,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 8.365249790464128
+ },
+ {
+  "option": "D-anchored-14B-gmask",
+  "residual_skin": 0.1572369280131326,
+  "skin_colour": 0.8567836290036749,
+  "skin_colour_all": 0.8626977049056342,
+  "flicker": 2.4287384020406995,
+  "flicker_self": 1.4983900960937324,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 8.356575380052838
+ },
+ {
+  "option": "D-anchored-14B",
+  "residual_skin": 0.1579980226462962,
+  "skin_colour": 0.26042494450351633,
+  "skin_colour_all": 0.301144868574886,
+  "flicker": 3.597733364629502,
+  "flicker_self": 2.5096245036577027,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 8.081654678072248
+ },
+ {
+  "option": "D-draft-1.3B",
+  "residual_skin": 0.1415710634805156,
+  "skin_colour": 0.23700636110955658,
+  "skin_colour_all": 0.2772201721241992,
+  "flicker": 1.8199944359080051,
+  "flicker_self": 1.1830592478181794,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 1.935260568346296
+ },
+ {
+  "option": "D-gray-1.3B-gmask-back",
+  "residual_skin": 0.13872815117428694,
+  "skin_colour": 0.8485533605685824,
+  "skin_colour_all": 0.84660084644013,
+  "flicker": 3.018171862999099,
+  "flicker_self": 1.829449310190142,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 1.9130267211369105
+ },
+ {
+  "option": "D-gray-1.3B-gmask",
+  "residual_skin": 0.04116999645568676,
+  "skin_colour": 0.2417109705822001,
+  "skin_colour_all": 0.2855679751929386,
+  "flicker": 1.2550892140476018,
+  "flicker_self": 0.8696558649034914,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 2.203747231619699
+ },
+ {
+  "option": "D-gray-1.3B-pmask",
+  "residual_skin": 0.03069002182550786,
+  "skin_colour": 0.23552521125972353,
+  "skin_colour_all": 0.27954898543782636,
+  "flicker": 1.1508286903041482,
+  "flicker_self": 0.9640525935368679,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 1.9135846069880895
+ },
+ {
+  "option": "D-gray-1.3B",
+  "residual_skin": 0.1525285876844442,
+  "skin_colour": 0.2493069934896562,
+  "skin_colour_all": 0.2918044048920836,
+  "flicker": 1.6370355547253295,
+  "flicker_self": 1.042330582494763,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 1.870563530921936
+ },
+ {
+  "option": "D-gray-14B",
+  "residual_skin": 0.16187438207696755,
+  "skin_colour": 0.2533213945939896,
+  "skin_colour_all": 0.2966983792845911,
+  "flicker": 3.391671699049179,
+  "flicker_self": 2.1865616085639097,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 7.978387144633702
+ },
+ {
+  "option": "E-1.3B-pmask",
+  "residual_skin": 0.02738448336970918,
+  "skin_colour": 0.048926446173074414,
+  "skin_colour_all": 0.047521657333556025,
+  "flicker": 0.8755946235075344,
+  "flicker_self": 0.5952138159865148,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 3.202673431805202
+ }
+]
