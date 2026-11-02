@@ -26,7 +26,8 @@ def tag(args) -> str:
     if args.option == "D":
         t = f"D-{args.vace_mode}-{args.vace_size}" + (f"-refine{args.refine}" if args.refine else "")
     suffix = {"skin": "", "garment": "-gmask", "people": "-pmask"}[args.mask]
-    return t + suffix + ("-back" if args.closed_back else "")
+    return (t + suffix + ("-back" if args.closed_back else "")
+            + ("-dress" if args.rules == "gendered" else ""))
 
 
 def main():
@@ -41,6 +42,9 @@ def main():
     ap.add_argument("--mask", default="skin", choices=["skin", "garment", "people"],
                     help="edit region: grown skin, a loose garment silhouette, or garment "
                          "silhouettes built per person in enlarged crops (finds small people)")
+    ap.add_argument("--rules", default="level", choices=["level", "gendered"],
+                    help="gendered: men get shirt + trousers, women everything but face and "
+                         "hands (needs --mask people)")
     ap.add_argument("--closed-back", action="store_true",
                     help="also ask for a high neckline and closed back (keyframe and video)")
     ap.add_argument("--refine", type=int, default=0, help="VACE re-check-and-repaint passes")
@@ -49,7 +53,8 @@ def main():
 
     name = Path(args.clip).name
     frames = read_frames(args.clip, args.frames)
-    p = prepare(frames, args.level, Path(args.out) / name / "prep", mask_shape=args.mask)
+    p = prepare(frames, args.level, Path(args.out) / name / "prep", mask_shape=args.mask,
+                rules=args.rules)
     if args.closed_back:
         p.style_prompt += ", with a high neckline and a closed back"
     mod = importlib.import_module(f".{OPTIONS[args.option]}", __package__)

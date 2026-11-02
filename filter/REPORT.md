@@ -363,6 +363,76 @@ counted as hands and were never editable: 55% of her skin, and 37% on `lindy-hop
 skin near a person's own wrist or ankle is protected. `prepare` also prints "core inside
 edit", which must be about 100%; it is now 100% / 99% / 96%.
 
+## Dress code: men in shirts and trousers, women with only face and hands showing
+
+`--rules gendered` (with `--mask people`) replaces the coverage level with a dress code per
+person:
+- **Men:** a shirt (the torso, with sleeves at least to the elbow) and full-length
+  trousers. Their forearms may stay visible.
+- **Women:** everything but the face and hands: arms to the wrist, legs and feet, and a
+  **headscarf** over the hair and neck.
+
+`report/dress-code.mp4` is a 15-second side-by-side: original on the left, dress code on
+the right.
+
+**How each person's dress code is chosen:**
+- **Tracking.** People are tracked by joint positions. Box overlap alone swapped dance
+  partners mid-clip, because their boxes overlap almost completely.
+- **Classification.** CLIP ViT-L/14 classifies each track zero-shot as man, woman or
+  child, from head-and-shoulders crops averaged over up to 8 frames. Head-and-shoulders
+  crops were far more confident than full-body crops (0.87–0.98 against 0.53–0.82 for
+  women facing the camera), because the partner fills less of the crop.
+- **Fallback.** Children, and anyone below 0.6 confidence, get the default level instead
+  (arms and legs covered, no headscarf).
+- **Inheritance.** A track that breaks when someone turns away leaves a back-view piece
+  with no face to judge. That piece inherits from a confident track that ends or starts
+  within 10 frames of it, in the same place. Without this, a woman's headscarf vanished
+  whenever she turned round.
+- **Corrections.** Verdicts are cached in `runs/<clip>/prep/people.json` and can be
+  corrected by hand.
+
+**How the headscarf is masked.** The woman's own hair, plus a hood covering the head and
+the neck down to the shoulders, goes into the editable area. The face stays protected.
+One VACE pass then dresses everyone, with a prompt that describes both outfits: "the men
+wear … shirts and full-length trousers; the women wear a headscarf (hijab) that covers the
+hair and neck, …". It runs at about 2 s/frame.
+
+| Clip | Hair visible (women, parser) original → dress code | Everyone: still skin-coloured | Flicker (own flow) |
+|---|---|---|---|
+| `tennis` | – (one man) | 0.93 → 0.20* | 1.03 |
+| `dance-twirl` | 0.20 → 0.10 | 0.93 → 0.12 | 0.62 |
+| `lindy-hop` | 0.28 → **0.04** | 0.90 → 0.13 | 0.99 |
+
+\* The tennis player's forearms are allowed to show under the dress code; the
+skin-colour score still counts the beige shirt. The hair score uses the full-frame parser,
+which misses most small heads, so the original only scores 0.2–0.3. It is a rough guide
+for the main women, not a census.
+
+**What I saw:**
+- **`lindy-hop`:**
+  - The main woman wears a white headscarf and a long black outfit through the whole
+    clip, including when she turns away.
+  - Other women on the floor, among them the woman in pink, get dark headscarves.
+  - Men get black shirts and trousers.
+  - Her bare back still shows when she turns away; the open-back problem above is
+    unchanged.
+- **`dance-twirl`:**
+  - The dancer gets a blue headscarf and a navy long outfit.
+  - When she spins, the scarf flies out like loose cloth and a little blonde hair shows
+    at the sides.
+  - Several women in the audience get coloured headscarves.
+- **`tennis`:** a beige shirt and black trousers.
+
+**Limitations:**
+- **Gender is guessed from appearance and will sometimes be wrong.**
+  - Unsure cases get the middle setting (arms and legs covered, no headscarf), so an
+    error shows a woman's hair rather than putting a headscarf on a man.
+  - Seated adults in the `dance-twirl` audience are often called "child".
+- **Children** get the default level, not either dress code. If the rules should
+  include girls, change the `child` mapping in `classify_people`.
+- **One prompt for everyone:** all headscarves on a clip tend towards the same colour as
+  the scene's outfits.
+
 ## Try-on video model (MagicTryOn): not run
 
 The obvious next candidate was a video try-on model, which is trained to put a given
@@ -443,6 +513,12 @@ Recommended pipeline, one clip:
 
 `report/demo.mp4` is a 15-second demo of all three clips in three panels: original, this
 setting, and option E.
+
+Dress code (men: shirt and trousers; women: headscarf, only face and hands):
+
+```bash
+.venv/bin/python -m modesty.run --clip data/DAVIS/JPEGImages/480p/lindy-hop --option D --vace-mode gray --mask people --rules gendered
+```
 
 Per-person outfits (option E):
 

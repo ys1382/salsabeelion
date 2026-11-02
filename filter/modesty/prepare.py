@@ -51,6 +51,9 @@ def main():
     ap.add_argument("--out", default="runs")
     ap.add_argument("--vlm-style", action="store_true")
     ap.add_argument("--mask", default="skin", choices=["skin", "garment", "people"])
+    ap.add_argument("--rules", default="level", choices=["level", "gendered"],
+                    help="gendered: men get shirt + trousers, women everything but face and "
+                         "hands (needs --mask people)")
     args = ap.parse_args()
 
     name = Path(args.clip).name
@@ -61,9 +64,11 @@ def main():
         style = vlm_style(frames[len(frames) // 2], args.level)
         cache.mkdir(parents=True, exist_ok=True)
         (cache / "style_prompt.txt").write_text(style)
-    p = prepare(frames, args.level, cache, style, mask_shape=args.mask)
-    stem = f"masks_L{args.level}" + ("" if args.mask == "skin" else f"-{args.mask}")
-    save_npz(cache / f"{stem}.npz", core=p.core, edit=p.edit)
+    p = prepare(frames, args.level, cache, style, mask_shape=args.mask, rules=args.rules)
+    stem = (f"masks_L{args.level}" + ("" if args.mask == "skin" else f"-{args.mask}")
+            + ("-gendered" if args.rules == "gendered" else ""))
+    if args.mask != "people":            # prepare() caches per-person masks itself (+ hair)
+        save_npz(cache / f"{stem}.npz", core=p.core, edit=p.edit)
     vis = [overlay_mask(overlay_mask(f, e, (60, 140, 255), 0.35), c, (255, 0, 80), 0.5)
            for f, c, e in zip(p.frames, p.core, p.edit)]
     write_video(vis, cache / f"{stem}.mp4")

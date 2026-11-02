@@ -22,7 +22,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .common import SKIN_LABELS, Parser, overlay_mask, read_frames, skin_ycrcb, write_video
+from .common import LBL, SKIN_LABELS, Parser, overlay_mask, read_frames, skin_ycrcb, write_video
 from .opt_c_keyframe_flow import Flow, warp
 
 
@@ -106,8 +106,14 @@ def main():
     pm = root / "prep" / f"masks_L{args.level}-people.npz"
     core_all = core | np.load(pm)["core"] if pm.exists() else core
     edit_p = np.load(pm)["edit"] if pm.exists() else edit
-    skin_all = lambda frames: float(sum((skin_ycrcb(o) & c).sum() for o, c in zip(frames, core_all))
-                                    / max(core_all.sum(), 1))
+    skin_all = lambda frames, c_all=core_all: float(
+        sum((skin_ycrcb(o) & c).sum() for o, c in zip(frames, c_all)) / max(c_all.sum(), 1))
+    # dress-code runs (-dress) are scored against their own masks; every run gets a "hair
+    # still visible" score over the women's headscarf area, if that mask exists
+    gd = root / "prep" / f"masks_L{args.level}-people-gendered.npz"
+    dress = np.load(gd) if gd.exists() else None
+    hair_vis = (lambda lab: float((np.isin(lab, (LBL["hair"],)) & dress["hair"]).sum()
+                                  / max(dress["hair"].sum(), 1))) if dress is not None else None
     flows, oks = flow_cache(orig, root / "prep" / "flow.npz")
     parser = Parser()
 
@@ -123,22 +129,27 @@ def main():
         r = dict(option=meta["option"],
                  residual_skin=float((np.isin(labels, SKIN_LABELS) & core).sum() / n_core),
                  skin_colour=float(sum((skin_ycrcb(o) & c).sum() for o, c in zip(out, core)) / n_core),
-                 skin_colour_all=skin_all(out),
+                 skin_colour_all=skin_all(out, dress["core"] if dress is not None and
+                                          "-dress" in meta["option"] else core_all),
+                 hair_visible=hair_vis(labels) if hair_vis else None,
                  flicker=warp_error(out, flows, oks, inner) / base_flicker,
                  flicker_self=self_flicker(out, inner) / base_flicker,
-                 psnr_outside=psnr_outside(out, orig, edit_p if "pmask" in meta["option"] else
+                 psnr_outside=psnr_outside(out, orig, dress["edit"] if "-dress" in meta["option"] else
+                                           edit_p if "pmask" in meta["option"] else
                                            edit_g if "gmask" in meta["option"] else edit),
                  sec_per_frame=meta["sec_per_frame"])
         results.append(r)
         rows.append((meta["option"], out))
     base = dict(option="original", residual_skin=float((np.isin(parser(list(orig)), SKIN_LABELS) & core).sum() / max(core.sum(), 1)),
                 skin_colour=float(sum((skin_ycrcb(o) & c).sum() for o, c in zip(orig, core)) / max(core.sum(), 1)),
-                skin_colour_all=skin_all(orig), flicker=1.0, flicker_self=1.0, psnr_outside=float("inf"), sec_per_frame=0.0)
+                skin_colour_all=skin_all(orig), flicker=1.0,
+                hair_visible=hair_vis(parser(list(orig))) if hair_vis else None, flicker_self=1.0, psnr_outside=float("inf"), sec_per_frame=0.0)
     results.insert(0, base)
     (d / "metrics.json").write_text(json.dumps(results, indent=1))
     for r in results:
         print(f"{name} L{args.level} {r['option']:<18} residual {r['residual_skin']:.3f} "
-              f"skin-col {r['skin_colour']:.3f} everyone {r['skin_colour_all']:.3f} flicker {r['flicker']:.2f}/{r['flicker_self']:.2f} "
+              f"skin-col {r['skin_colour']:.3f} everyone {r['skin_colour_all']:.3f} "
+              f"hair {r['hair_visible'] if r['hair_visible'] is None else round(r['hair_visible'], 3)} flicker {r['flicker']:.2f}/{r['flicker_self']:.2f} "
               f"psnr-out {r['psnr_outside']:.1f} {r['sec_per_frame']:.2f}s/f")
 
     # contact sheet: rows = original, mask, each option; cols = 4 moments

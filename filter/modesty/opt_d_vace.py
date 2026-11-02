@@ -117,8 +117,11 @@ def run(p: Prepared, seed=0, vace_mode="gray", vace_size="1.3B", steps=30, refin
         mask.append(Image.fromarray((mm * 255).astype(np.uint8)).resize((W, H), Image.NEAREST))
 
     pipe = load(vace_size)
-    prompt = (f"A realistic video of a person {p.style_prompt}. The clothing moves naturally "
+    who = "a person " if p.style_prompt.startswith("wearing") else ""
+    prompt = (f"A realistic video of {who}{p.style_prompt}. The clothing moves naturally "
               f"with the body, consistent fabric and colour in every frame.")
+    if "headscarf" in p.style_prompt:
+        neg = "uncovered hair, bare neck, " + neg
     g = torch.Generator("cuda").manual_seed(seed)
     gen = pipe(video=video, mask=mask, prompt=prompt, negative_prompt=neg, height=H, width=W,
                num_frames=n, num_inference_steps=steps, guidance_scale=5.0, generator=g,

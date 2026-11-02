@@ -21,52 +21,24 @@ import cv2
 import numpy as np
 import torch
 from PIL import Image
-from scipy.optimize import linear_sum_assignment
 
 from .common import (AN_L, AN_R, HIP_L, HIP_R, KN_L, KN_R, LBL, PERSON_CROP, SH_L, SH_R,
                      SKIN_LABELS, Parser, Prepared, coverage_mask, feather_composite,
-                     person_box, skin_ycrcb, temporal_stabilise)
+                     person_box, skin_ycrcb, temporal_stabilise, track_ids)
 from . import opt_d_vace
 
 CROP = PERSON_CROP                  # (W, H) = 384x512 for parsing; VACE runs at 480x640
 GEN = (480, 640)
 
 
-def _iou(a, b):
-    x0, y0 = max(a[0], b[0]), max(a[1], b[1])
-    x1, y1 = min(a[2], b[2]), min(a[3], b[3])
-    inter = max(0, x1 - x0) * max(0, y1 - y0)
-    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
-    return inter / max(union, 1e-6)
-
-
-def track_people(kps, conf_min=0.3, iou_min=0.2, max_gap=5):
-    """Link per-frame skeletons into tracks by keypoint-box overlap (Hungarian matching).
-
-    Returns a list of {t: person (17, 3)} dicts."""
-    tracks, boxes, last = [], [], []
-    for t, people in enumerate(kps):
-        dets = []
-        for person in people:
-            ok = person[:, 2] >= conf_min
-            if ok.sum() >= 5:
-                xs, ys = person[ok, 0], person[ok, 1]
-                dets.append(((xs.min(), ys.min(), xs.max(), ys.max()), person))
-        live = [i for i in range(len(tracks)) if t - last[i] <= max_gap]
-        matched = set()
-        if live and dets:
-            cost = np.array([[1 - _iou(boxes[i], d[0]) for d in dets] for i in live])
-            for r, c in zip(*linear_sum_assignment(cost)):
-                if 1 - cost[r, c] >= iou_min:
-                    i = live[r]
-                    tracks[i][t], boxes[i], last[i] = dets[c][1], dets[c][0], t
-                    matched.add(c)
-        for c, (box, person) in enumerate(dets):
-            if c not in matched:
-                tracks.append({t: person})
-                boxes.append(box)
-                last.append(t)
-    return tracks
+def track_people(kps, **kw):
+    """Tracks as a list of {t: person (17, 3)} dicts (see common.track_ids)."""
+    tracks: dict[int, dict] = {}
+    for t, row in enumerate(track_ids(kps, **kw)):
+        for i, k in enumerate(row):
+            if k >= 0:
+                tracks.setdefault(k, {})[t] = kps[t][i]
+    return list(tracks.values())
 
 
 def _crop_boxes(track, n, W, H, smooth=9):
