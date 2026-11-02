@@ -13,11 +13,12 @@ from __future__ import annotations
 
 import os
 
+import cv2
 import numpy as np
 import torch
 from PIL import Image
 
-from .common import SKIN_LABELS, Prepared, feather_composite
+from .common import SKIN_LABELS, Prepared, feather_composite, skin_ycrcb, temporal_stabilise
 from .opt_a_overlay import fabric
 
 NEG = ("bare skin, bare arms, bare legs, shorts, sleeveless, nude, flicker, blurry, "
@@ -67,7 +68,10 @@ def pick_back_keyframe(p: Prepared, n, away_from, min_px=800, gap=8):
 
 
 def run(p: Prepared, seed=0, vace_mode="gray", vace_size="1.3B", steps=30, refine=0,
-        closed_back=False, **_):
+        closed_back=False, cover="none", **_):
+    """cover: a final guarantee that no must-cover skin is left (the model keeps drawing
+    open backs): "fill" paints what is left with the surrounding garment's colour; "vace"
+    first gives the model one more pass with that fabric as a hint, then fills."""
     neg = NEG_BACK + NEG if closed_back else NEG
     T = len(p.frames)
     n = (T - 1) // 4 * 4 + 1                      # Wan needs 4k+1 frames
@@ -121,7 +125,8 @@ def run(p: Prepared, seed=0, vace_mode="gray", vace_size="1.3B", steps=30, refin
     prompt = (f"A realistic video of {who}{p.style_prompt}. The clothing moves naturally "
               f"with the body, consistent fabric and colour in every frame.")
     if "headscarf" in p.style_prompt:
-        neg = "uncovered hair, bare neck, " + neg
+        neg = ("uncovered hair, bare neck, v-neck, low neckline, cleavage, bare chest, "
+               "open back, " + neg)
     g = torch.Generator("cuda").manual_seed(seed)
     gen = pipe(video=video, mask=mask, prompt=prompt, negative_prompt=neg, height=H, width=W,
                num_frames=n, num_inference_steps=steps, guidance_scale=5.0, generator=g,
@@ -133,7 +138,73 @@ def run(p: Prepared, seed=0, vace_mode="gray", vace_size="1.3B", steps=30, refin
         out.append(keys[t] if t in keys else feather_composite(frames[t], g_t, edit[t]))
     for _ in range(refine):
         out = refine_pass(pipe, out, edit, p, n, seed, neg)
+    if cover == "vace":
+        out = cover_pass(pipe, out, p, n, seed, neg)
+    if cover in ("fill", "vace"):
+        out = fill_residual(out, p, n)
     return out + list(p.frames[n:])
+
+
+def residual_skin(out, p: Prepared, n) -> np.ndarray:
+    """Must-cover skin (core) that still looks like skin in the result, grown a little
+    and steadied over neighbouring frames, inside the editable area."""
+    k3, k9 = np.ones((3, 3), np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+    res = []
+    for t in range(n):
+        r = cv2.morphologyEx((skin_ycrcb(out[t]) & p.core[t]).astype(np.uint8), cv2.MORPH_OPEN, k3)
+        res.append((cv2.dilate(r, k9) > 0) & p.edit[t])
+    return temporal_stabilise(np.stack(res))
+
+
+def _fabric_fill(img, region, fallback_rgb):
+    """Each patch of region painted in the colour of the garment around it, keeping the
+    large-scale shading (option A's fabric), so it reads as more of the same top."""
+    from .opt_a_overlay import fabric
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))
+    not_skin = ~skin_ycrcb(img)
+    n_cc, cc = cv2.connectedComponents(region.astype(np.uint8))
+    filled = img.copy()
+    for c in range(1, n_cc):
+        comp = cc == c
+        ring = (cv2.dilate(comp.astype(np.uint8), k) > 0) & ~region & not_skin
+        rgb = np.median(img[ring], 0) if ring.sum() >= 50 else fallback_rgb
+        filled[comp] = fabric(img, rgb, comp)[comp].astype(np.uint8)
+    return filled
+
+
+def fill_residual(out, p: Prepared, n):
+    res = residual_skin(out, p, n)
+    print(f"cover: filling {res.sum() / max(p.core[:n].sum(), 1):.1%} of the must-cover area")
+    return [feather_composite(o, _fabric_fill(o, r, p.garment_rgb), r, px=2) if r.any() else o
+            for o, r in zip(out[:n], res)]
+
+
+def cover_pass(pipe, out, p: Prepared, n, seed, neg):
+    """One more VACE pass over just the leftover skin, pre-filled with the surrounding
+    garment's fabric. VACE sees the masked pixels too, so this is a hint to continue the
+    top, where a grey hole (refine_pass) only got another open back."""
+    res = residual_skin(out, p, n)
+    h, w = out[0].shape[:2]
+    W, H = 832, 480
+    video, mask = [], []
+    for t in range(n):
+        src = _fabric_fill(out[t], res[t], p.garment_rgb) if res[t].any() else out[t]
+        video.append(Image.fromarray(src).resize((W, H), Image.LANCZOS))
+        mask.append(Image.fromarray((res[t] * 255).astype(np.uint8)).resize((W, H), Image.NEAREST))
+    print(f"cover: re-generating {res.sum() / max(p.core[:n].sum(), 1):.1%} of the must-cover area")
+    who = "a person " if p.style_prompt.startswith("wearing") else ""
+    prompt = (f"A realistic video of {who}{p.style_prompt}. The clothes fully cover the back, "
+              f"shoulders and chest; closed back, high neckline, no bare skin.")
+    g = torch.Generator("cuda").manual_seed(seed + 2)
+    gen = pipe(video=video, mask=mask, prompt=prompt, negative_prompt=NEG_BACK + neg,
+               height=H, width=W, num_frames=n, num_inference_steps=30, guidance_scale=6.0,
+               generator=g, output_type="np").frames[0]
+    new = []
+    for t in range(n):
+        g_t = np.asarray(Image.fromarray((gen[t] * 255).clip(0, 255).astype(np.uint8))
+                         .resize((w, h), Image.LANCZOS))
+        new.append(feather_composite(out[t], g_t, res[t]) if res[t].any() else out[t])
+    return new
 
 
 def refine_pass(pipe, out, edit, p: Prepared, n, seed, neg=NEG):

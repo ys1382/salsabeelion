@@ -176,6 +176,7 @@ def coverage_mask(labels: np.ndarray, kps: np.ndarray, rgb: np.ndarray, level: i
     core = np.zeros((h, w), bool)
     person_h = 0.0
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    face = own_faces(labels, kps, conf_min)
     limb_skin = np.isin(labels, SKIN_LABELS)
     garment = np.zeros((h, w), bool)
     hands = np.zeros((h, w), bool)
@@ -245,7 +246,7 @@ def coverage_mask(labels: np.ndarray, kps: np.ndarray, rgb: np.ndarray, level: i
                 cv2.fillConvexPoly(hood, neck, 1)
                 neck_skin = np.zeros((h, w), np.uint8)
                 cv2.fillConvexPoly(neck_skin, neck, 1)
-                phead |= (neck_skin > 0) & skin_ycrcb(rgb) & (labels != LBL["face"])
+                phead |= (neck_skin > 0) & skin_ycrcb(rgb) & ~face
             core |= phead
             pg |= (hood > 0) | cv2.dilate(phead.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
 
@@ -269,6 +270,10 @@ def coverage_mask(labels: np.ndarray, kps: np.ndarray, rgb: np.ndarray, level: i
                 body = ~np.isin(labels, (LBL["face"], LBL["hair"], LBL["bg"]))
                 core |= torso & skin_ycrcb(rgb) & near_ref & body
             pg |= cv2.dilate(torso.astype(np.uint8), np.ones((15, 15), np.uint8)) > 0
+            if prof["head"]:
+                # her whole torso must be covered, skin or not: the skin tests above miss
+                # a bare back when a partner's arm (other skin) sits across it
+                core |= torso & (labels != LBL["bg"]) & ~hair & ~face
         # only re-dress the main people, and only if they have skin to cover; pose also
         # finds the whole (smaller, seated) audience
         if shape == "garment" and (pcore | phead).sum() >= 300 and ph >= 0.5 * max(heights):
@@ -281,7 +286,7 @@ def coverage_mask(labels: np.ndarray, kps: np.ndarray, rgb: np.ndarray, level: i
     grow = int(max(5, 0.035 * person_h))
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * grow + 1, 2 * grow + 1))
     edit = cv2.dilate(core.astype(np.uint8), k) > 0
-    protect = labels == LBL["face"]
+    protect = face.copy()
     if shape == "garment":
         near = cv2.dilate(garment.astype(np.uint8), k) > 0
         edit |= garment | (np.isin(labels, CLOTH_LABELS) & near)
@@ -289,6 +294,40 @@ def coverage_mask(labels: np.ndarray, kps: np.ndarray, rgb: np.ndarray, level: i
     # never repaint faces, or (for garment masks) hands and shoes
     edit &= ~protect
     return core, edit
+
+
+def own_faces(labels, kps, conf_min=0.3) -> np.ndarray:
+    """The faces to protect from editing: a tight oval per person from their eye, nose and
+    ear keypoints (forehead to chin, cheek to cheek), minus hair so a headscarf can still
+    frame it.
+
+    The parser's "face" label is not usable for this. It runs down the neck onto the
+    upper chest (so a woman kept her original low neckline), it misses glasses (labelled
+    "sunglasses", so her eyes were redrawn), and it sometimes calls a bare back "face".
+    """
+    h, w = labels.shape
+    oval = np.zeros((h, w), np.uint8)
+    for person in kps:
+        ok = person[:, 2] >= conf_min
+        if ok.sum() < 5:
+            continue
+        eyes = [j for j in (EYE_L, EYE_R) if ok[j]]
+        ears = [j for j in (EAR_L, EAR_R) if ok[j]]
+        if not eyes and not ok[NOSE]:
+            continue                                   # back of the head: nothing to protect
+        ph = float(np.ptp(person[ok, 1]))
+        d = 0.04 * ph                                  # eye-to-eye distance, if visible
+        if len(eyes) == 2:
+            d = max(d, float(np.linalg.norm(person[EYE_L, :2] - person[EYE_R, :2])))
+        if eyes and ears:
+            d = max(d, 0.6 * float(np.linalg.norm(person[eyes[0], :2] - person[ears[0], :2])))
+        # a face is ~2.5 eye-distances wide; mislocated eyes (fast spins) must not make the
+        # oval swallow the body, so keep it to a plausible size for this person's height
+        d = float(np.clip(d, 0.03 * ph, 0.07 * ph))
+        ref = person[eyes, :2].mean(0) if eyes else person[NOSE, :2] - (0, 0.5 * d)
+        centre = (int(ref[0]), int(ref[1] + 0.4 * d))
+        cv2.ellipse(oval, centre, (int(1.25 * d) + 2, int(1.6 * d) + 2), 0, 0, 360, 1, -1)
+    return (oval > 0) & (labels != LBL["hair"])
 
 
 def temporal_stabilise(masks: np.ndarray, radius=1) -> np.ndarray:
@@ -501,7 +540,7 @@ def people_masks(frames, kps, level, shape="garment", min_h=40, small_frac=0.3, 
             core[t, y0:y0 + bh, x0:x0 + bw] |= back(c & (lab != LBL["hair"]))
             hair[t, y0:y0 + bh, x0:x0 + bw] |= back(c & (lab == LBL["hair"]))
             edit[t, y0:y0 + bh, x0:x0 + bw] |= back(e)
-            faces[t, y0:y0 + bh, x0:x0 + bw] |= back(lab == LBL["face"])
+            faces[t, y0:y0 + bh, x0:x0 + bw] |= back(own_faces(lab, pk[None], conf_min))
     # one person's garment must not paint over another person's face
     edit &= ~faces
     return core, temporal_stabilise(edit), hair
@@ -613,7 +652,8 @@ def dress_code_prompt(rgb, profiles: set) -> str:
     c = colour_name(rgb)
     man = f"the men wear {c} shirts and full-length trousers"
     woman = (f"the women wear a headscarf (hijab) that covers the hair and neck, a {c} "
-             f"long-sleeve top and a long loose skirt or full-length trousers")
+             f"long-sleeve top with a high round neckline and a closed back, and a long loose "
+             f"skirt or full-length trousers")
     if profiles >= {"man", "woman"}:
         return f"people dressed modestly: {man}; {woman}"
     if "woman" in profiles:

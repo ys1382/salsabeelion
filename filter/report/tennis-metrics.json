@@ -144,14 +144,14 @@
  },
  {
   "option": "D-gray-1.3B-pmask-dress",
-  "residual_skin": 0.09261850131512675,
-  "skin_colour": 0.26966254407073703,
-  "skin_colour_all": 0.197200171022299,
+  "residual_skin": 0.09527113996306452,
+  "skin_colour": 0.2637006361109557,
+  "skin_colour_all": 0.19089702958950241,
   "hair_visible": 0.0,
-  "flicker": 1.962674083089553,
-  "flicker_self": 1.0328295626330846,
+  "flicker": 1.7280365898949168,
+  "flicker_self": 0.854615866891301,
   "psnr_outside": 108.13080360867912,
-  "sec_per_frame": 1.8973899568830217
+  "sec_per_frame": 1.9014167955943517
  },
  {
   "option": "D-gray-1.3B-pmask",

@@ -14,13 +14,12 @@ sleeve, the same models draw a sleeve.
 The bigger model (VACE 14B) adds nothing for arms and legs, at 4× the cost.
 
 What is still unsolved:
-- **Open backs** are only partly solved. When a person turns away, VACE 1.3B draws an
-  open back.
-  - A closed-back prompt and a repaint pass did not help.
-  - A second anchor keyframe, verified and taken from a back view, helps: the outfit
-    stays one colour and the lower back is covered, but an off-shoulder neckline still
-    leaves the upper back bare.
-  - 14B with the same two anchors covers the back fully, at 4× the cost.
+- **Open backs are mostly fixed in dress-code mode.** The cause turned out to be a mask
+  hole: the parser called a bare back "face", and faces are never repainted. With that
+  fixed and women's whole torso made must-cover, her back is covered, apart from a small
+  keyhole in one frame (see the dress-code section).
+  - The earlier attempts below (prompt, repaint pass, second anchor, 14B) were made before
+    this bug was found. They should be re-run with the fix before trusting them.
 - **Everyone gets the same outfit** in the recommended single pass: one prompt describes
   the whole scene, so on `lindy-hop` every dancer ends up in black. Option E gives each
   person an outfit in their own colours, but it costs 3–7× and flickers more on crowd
@@ -399,9 +398,9 @@ hair and neck, …". It runs at about 2 s/frame.
 
 | Clip | Hair visible (women, parser) original → dress code | Everyone: still skin-coloured | Flicker (own flow) |
 |---|---|---|---|
-| `tennis` | – (one man) | 0.93 → 0.20* | 1.03 |
-| `dance-twirl` | 0.20 → 0.10 | 0.93 → 0.12 | 0.62 |
-| `lindy-hop` | 0.28 → **0.04** | 0.90 → 0.13 | 0.99 |
+| `tennis` | – (one man) | 0.93 → 0.19* | 0.85 |
+| `dance-twirl` | 0.20 → **0.04** | 0.93 → 0.10 | 0.59 |
+| `lindy-hop` | 0.28 → **0.03** | 0.90 → 0.06 | 0.75 |
 
 \* The tennis player's forearms are allowed to show under the dress code; the
 skin-colour score still counts the beige shirt. The hair score uses the full-frame parser,
@@ -414,14 +413,58 @@ for the main women, not a census.
     clip, including when she turns away.
   - Other women on the floor, among them the woman in pink, get dark headscarves.
   - Men get black shirts and trousers.
-  - Her bare back still shows when she turns away; the open-back problem above is
-    unchanged.
+  - **Her back is covered when she turns away,** and the front has a high, closed
+    neckline. She wears a black headscarf that frames her face, glasses intact.
 - **`dance-twirl`:**
-  - The dancer gets a blue headscarf and a navy long outfit.
-  - When she spins, the scarf flies out like loose cloth and a little blonde hair shows
-    at the sides.
+  - The dancer gets a pink headscarf and a navy long-sleeve dress with a high neck. Her
+    face is intact.
+  - When she spins, the scarf flies out like loose cloth.
   - Several women in the audience get coloured headscarves.
 - **`tennis`:** a beige shirt and black trousers.
+
+**The open back was a mask bug, not the model.** The bare back in the dress-code output
+was *pixel-for-pixel the original*: the editable area had a back-shaped hole. Two things
+combined:
+- In one of the person crops, the parser labelled her bare back "face", and faces are
+  protected from editing for everyone.
+- In the non-dress-code per-person mode, a frame-level mask merged afterwards happened to
+  fill that hole back in, which hid the problem.
+
+Fixes:
+- Only "face" pixels near that person's own head keypoints are protected (`own_faces`).
+- For women, the whole torso between shoulders and hips is must-cover by geometry, not by
+  skin colour. Colour tests miss a bare back when a partner's arm lies across it: his
+  skin is taken as hers.
+
+So the earlier finding that "VACE draws open backs even when the back is editable" should
+be re-checked: some of those failures may have been this same hole.
+
+**Faces and necklines: the parser's "face" label is unusable.** It caused three bugs:
+- **Low neckline front and back:** the label runs down the neck onto the upper chest, so
+  protecting "face" pixels kept the woman's original low neckline.
+- **Broken face:** it misses glasses, which are labelled "sunglasses", so her eyes were
+  inside the hood and got redrawn.
+- **A hole at her back:** it sometimes labels a bare back "face" (above).
+
+Fixes:
+- **Face oval.** The protected face is now a tight oval from the eye, nose and ear
+  keypoints (forehead to chin, cheek to cheek, glasses included), minus hair so the
+  headscarf can frame it. The oval's size is limited to a realistic face width (3–7% of
+  body height): mislocated eye keypoints in a fast spin once made it swallow the
+  dancer's whole body, which then went unedited.
+- **Neckline prompt.** With the neck and chest now editable, VACE first drew a V-neck.
+  The women's prompt now asks for "a high round neckline and a closed back", and the
+  negative prompt adds "v-neck, low neckline, cleavage, bare chest, open back".
+
+**A final coverage pass (`--cover fill|vace`)** finds must-cover skin still showing and
+paints it with the surrounding garment's colour, after one more VACE pass with that fabric
+as a hint in the `vace` variant. On `lindy-hop` it takes the everyone score from 0.07 to
+0.006. It isn't recommended, though:
+- it leaves jagged dark patches where it paints over arms at the edges of people;
+- its feathering changes some pixels just outside the editable area (PSNR outside
+  67 dB).
+
+Use the plain dress-code run.
 
 **Limitations:**
 - **Gender is guessed from appearance and will sometimes be wrong.**

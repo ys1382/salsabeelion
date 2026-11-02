@@ -27,7 +27,8 @@ def tag(args) -> str:
         t = f"D-{args.vace_mode}-{args.vace_size}" + (f"-refine{args.refine}" if args.refine else "")
     suffix = {"skin": "", "garment": "-gmask", "people": "-pmask"}[args.mask]
     return (t + suffix + ("-back" if args.closed_back else "")
-            + ("-dress" if args.rules == "gendered" else ""))
+            + ("-dress" if args.rules == "gendered" else "")
+            + {"none": "", "fill": "-cover", "vace": "-coverv"}[args.cover])
 
 
 def main():
@@ -45,6 +46,10 @@ def main():
     ap.add_argument("--rules", default="level", choices=["level", "gendered"],
                     help="gendered: men get shirt + trousers, women everything but face and "
                          "hands (needs --mask people)")
+    ap.add_argument("--cover", default="none", choices=["none", "fill", "vace"],
+                    help="final guarantee for leftover must-cover skin: fill it with the "
+                         "surrounding fabric, or one VACE pass with that fabric as a hint "
+                         "and then fill")
     ap.add_argument("--closed-back", action="store_true",
                     help="also ask for a high neckline and closed back (keyframe and video)")
     ap.add_argument("--refine", type=int, default=0, help="VACE re-check-and-repaint passes")
@@ -60,7 +65,8 @@ def main():
     mod = importlib.import_module(f".{OPTIONS[args.option]}", __package__)
     t0 = time.time()
     out = mod.run(p, seed=args.seed, vace_mode=args.vace_mode, vace_size=args.vace_size,
-                  refine=args.refine, closed_back=args.closed_back, level=args.level)
+                  refine=args.refine, closed_back=args.closed_back, level=args.level,
+                  cover=args.cover)
     dt = time.time() - t0
     d = Path(args.out) / name / f"L{args.level}"
     write_video(out, d / f"{tag(args)}.mp4")
