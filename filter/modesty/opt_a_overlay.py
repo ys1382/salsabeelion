@@ -13,12 +13,14 @@ from .common import Prepared, feather_composite
 
 
 def fabric(frame: np.ndarray, rgb, mask: np.ndarray) -> np.ndarray:
+    """rgb: one colour, or an (H, W, 3) map of colours (one per pixel)."""
     lum = cv2.cvtColor(frame, cv2.COLOR_RGB2LAB)[..., 0].astype(np.float32)
     ref = np.median(lum[mask]) if mask.any() else 128.0
     # Compress shading so skin texture does not show through, keep large-scale light.
     shade = cv2.GaussianBlur(lum, (0, 0), 3) / max(ref, 1)
     shade = np.clip(shade, 0.55, 1.35) ** 0.6
-    return np.clip(np.array(rgb, np.float32)[None, None] * shade[..., None], 0, 255)
+    rgb = np.asarray(rgb, np.float32)
+    return np.clip((rgb if rgb.ndim == 3 else rgb[None, None]) * shade[..., None], 0, 255)
 
 
 def run(p: Prepared, **_) -> list[np.ndarray]:

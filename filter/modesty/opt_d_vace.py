@@ -112,7 +112,9 @@ def run(p: Prepared, seed=0, vace_mode="gray", vace_size="1.3B", steps=30, refin
         if t in keys:
             src, mm = keys[t], np.zeros_like(m)
         elif vace_mode == "draft":
-            src, mm = feather_composite(f, fabric(f, p.garment_rgb, m), m, px=3), m
+            # per-person hint (each person's own garment colours) when the masks have one
+            hint = p.draft[t] if p.draft is not None else p.garment_rgb
+            src, mm = feather_composite(f, fabric(f, hint, m), m, px=3), m
         else:
             src = f.copy()
             src[m] = 127
@@ -126,7 +128,8 @@ def run(p: Prepared, seed=0, vace_mode="gray", vace_size="1.3B", steps=30, refin
               f"with the body, consistent fabric and colour in every frame.")
     if "headscarf" in p.style_prompt:
         neg = ("uncovered hair, bare neck, v-neck, low neckline, cleavage, bare chest, "
-               "open back, " + neg)
+               "open back, burqa, niqab, abaya, black robe, cloak, nun habit, everyone "
+               "dressed the same, " + neg)
     g = torch.Generator("cuda").manual_seed(seed)
     gen = pipe(video=video, mask=mask, prompt=prompt, negative_prompt=neg, height=H, width=W,
                num_frames=n, num_inference_steps=steps, guidance_scale=5.0, generator=g,

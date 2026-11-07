@@ -371,56 +371,95 @@ person:
 - **Women:** everything but the face and hands: arms to the wrist, legs and feet, and a
   **headscarf** over the hair and neck.
 
-`report/dress-code.mp4` is a 15-second side-by-side: original on the left, dress code on
-the right.
+Two more rules:
+- **Teenagers and adults only.** Children are left exactly as filmed: no mask, and the
+  masks of people around them may not cover them either.
+- **Everyone keeps their own style.** Clothes that already comply are not touched.
+  Only what shows skin is extended, in that person's own colours: a tank top gets long
+  sleeves, khaki shorts become khaki trousers, and a woman's headscarf matches her top.
+  An earlier version repainted every woman's whole outfit, which gave everyone the same
+  long dark robe.
 
-**How each person's dress code is chosen:**
-- **Tracking.** People are tracked by joint positions. Box overlap alone swapped dance
-  partners mid-clip, because their boxes overlap almost completely.
-- **Classification.** CLIP ViT-L/14 classifies each track zero-shot as man, woman or
-  child, from head-and-shoulders crops averaged over up to 8 frames. Head-and-shoulders
-  crops were far more confident than full-body crops (0.87–0.98 against 0.53–0.82 for
-  women facing the camera), because the partner fills less of the crop.
-- **Fallback.** Children, and anyone below 0.6 confidence, get the default level instead
-  (arms and legs covered, no headscarf).
-- **Inheritance.** A track that breaks when someone turns away leaves a back-view piece
-  with no face to judge. That piece inherits from a confident track that ends or starts
-  within 10 frames of it, in the same place. Without this, a woman's headscarf vanished
-  whenever she turned round.
-- **Corrections.** Verdicts are cached in `runs/<clip>/prep/people.json` and can be
-  corrected by hand.
+`report/dress-code.mp4` is a 16-second side-by-side: original on the left, dress code on
+the right. Runs are `D-draft-1.3B-pmask-dress`, at about 2 s/frame.
 
-**How the headscarf is masked.** The woman's own hair, plus a hood covering the head and
-the neck down to the shoulders, goes into the editable area. The face stays protected.
-One VACE pass then dresses everyone, with a prompt that describes both outfits: "the men
-wear … shirts and full-length trousers; the women wear a headscarf (hijab) that covers the
-hair and neck, …". It runs at about 2 s/frame.
+**Who is who: a vision-language model per tracked person.**
+- **Tracking:** people are tracked by joint positions plus clothing colour. Joints alone
+  swapped a dancing couple mid-clip, so the man inherited the woman's verdict and got a
+  headscarf. A navy T-shirt with khaki shorts cannot turn into a grey top with jeans from
+  one frame to the next, so the colour cost settles it.
+- **Classification:** Qwen3.5-4B (vision) sees three crops of each track, with the
+  person outlined and everyone else dimmed, and answers in JSON: age group (child under
+  13, teen, adult), sex, top, bottom and style. For example, "adult, female, grey knit
+  tank top, dark blue jeans, casual dance attire".
+  - Child → `skip`; teen or adult → `man` / `woman`.
+  - The outline is drawn around head, torso and legs only. Drawn around all keypoints,
+    a man's arm reaching to hold his partner's hand put her inside his box, and the model
+    described her.
+  - CLIP zero-shot was tried first. It called the slim adult main dancer a "child" in a
+    third of frames, so it was replaced.
+- **Short pieces** of a broken track inherit the verdict of the track next to them.
+- **Corrections:** verdicts are cached in `runs/<clip>/prep/people.json` and can be
+  edited by hand.
 
-| Clip | Hair visible (women, parser) original → dress code | Everyone: still skin-coloured | Flicker (own flow) |
-|---|---|---|---|
-| `tennis` | – (one man) | 0.93 → 0.19* | 0.85 |
-| `dance-twirl` | 0.20 → **0.04** | 0.93 → 0.10 | 0.59 |
-| `lindy-hop` | 0.28 → **0.03** | 0.90 → 0.06 | 0.75 |
+**How style is kept:**
+- **Per-part masks:** a sleeve, trouser leg or the torso is added to the editable area
+  only where that person shows skin there; existing clothing is not repainted otherwise.
+  - Men: skin on the upper arm counts only on the shoulder half, so a T-shirt or polo
+    already complies.
+  - The torso counts as bare only from skin on the torso itself, not from arms crossing
+    in front of it.
+  - With compliant clothes left alone, the editable area on `lindy-hop` fell from 37% to
+    25% of the frame.
+- **Colour hints:** each editable pixel is pre-filled with the colour of the garment it
+  extends, using that person's own top or bottoms colour. Colours are sampled on their
+  own torso and legs, and fixed per tracked person for the whole clip, because per-frame
+  samples made the hint flicker. VACE runs in draft mode, so it sees this hint.
+- **Prompt:** one generic prompt for the scene: "people in their own … clothes. Every
+  person keeps their own clothing: the same garments, colours, fabrics and style …". Plus
+  the headscarf sentence, and negatives that include "burqa, niqab, abaya, black robe,
+  everyone dressed the same".
 
-\* The tennis player's forearms are allowed to show under the dress code; the
-skin-colour score still counts the beige shirt. The hair score uses the full-frame parser,
-which misses most small heads, so the original only scores 0.2–0.3. It is a rough guide
-for the main women, not a census.
+**Tried and dropped:**
+- **Listing the main people's outfits as examples in the prompt:** they leaked between
+  people, and the dancer came out in an audience member's denim jacket.
+- **Locking colours after generation** (shifting each new garment to its hint colour):
+  it left coloured ghosts on the floor, and made flicker worse (own flow 1.76 → 2.77 on
+  `lindy-hop`).
+- **Gray mode (prompt only):** it changed colours, e.g. the man's navy T-shirt became
+  maroon.
+
+| Clip | Hair visible (women) original → dress code | Everyone: still skin-coloured | Flicker (own flow) | Children's pixels changed |
+|---|---|---|---|---|
+| `tennis` | – (one man) | 0.93 → 0.07 | 0.92 | – (no children) |
+| `dance-twirl` | 0.24 → **0.01** | 0.93 → 0.31* | 1.25 | **7%** (15 children) |
+| `lindy-hop` | 0.28 → **0.03** | 0.90 → 0.09 | 1.76 | – (no children) |
+
+\* Mostly beige and peach fabric that the skin-colour test counts as skin; the parser
+sees 0.03 of the women's and men's skin left. The hair score uses the full-frame parser,
+which misses small heads; it is a guide for the main women.
+
+**On children:** "changed" means pixels inside a child's skeleton silhouette that differ
+from the original. Most of the 7% is where the dancer passes in front of seated children.
+A child is protected from the masks of everyone around them, except someone at least
+2.5× their height in the picture, i.e. clearly in front. The protection is applied again
+after the frame-to-frame smoothing: before that fix, adults sitting next to children
+changed 24–40% of the children's pixels.
 
 **What I saw:**
 - **`lindy-hop`:**
-  - The main woman wears a white headscarf and a long black outfit through the whole
-    clip, including when she turns away.
-  - Other women on the floor, among them the woman in pink, get dark headscarves.
-  - Men get black shirts and trousers.
-  - **Her back is covered when she turns away,** and the front has a high, closed
-    neckline. She wears a black headscarf that frames her face, glasses intact.
+  - The man keeps his navy T-shirt; his khaki shorts become khaki trousers, with no
+    headscarf.
+  - The woman keeps her jeans. Her grey tank top becomes a grey long-sleeved top with a
+    high neckline, plus a matching grey headscarf, also when she turns her back.
+  - The women in pink stay in pink, now with sleeves.
+- **`tennis`:** he keeps his white polo, which picks up a slight pink tint. His black
+  shorts become black trousers.
 - **`dance-twirl`:**
-  - The dancer gets a pink headscarf and a navy long-sleeve dress with a high neck. Her
-    face is intact.
-  - When she spins, the scarf flies out like loose cloth.
-  - Several women in the audience get coloured headscarves.
-- **`tennis`:** a beige shirt and black trousers.
+  - The dancer is covered, arms included, with a headscarf, in a blue-and-pink top and
+    navy trousers. Her original costume is blue with a beige skirt, so the colours are
+    only roughly hers, and it looks costume-like and busy, especially in the spin.
+  - The children in the audience are unchanged; adults in shorts get trousers.
 
 **The open back was a mask bug, not the model.** The bare back in the dress-code output
 was *pixel-for-pixel the original*: the editable area had a back-shaped hole. Two things
@@ -467,14 +506,17 @@ as a hint in the `vace` variant. On `lindy-hop` it takes the everyone score from
 Use the plain dress-code run.
 
 **Limitations:**
-- **Gender is guessed from appearance and will sometimes be wrong.**
-  - Unsure cases get the middle setting (arms and legs covered, no headscarf), so an
-    error shows a woman's hair rather than putting a headscarf on a man.
-  - Seated adults in the `dance-twirl` audience are often called "child".
-- **Children** get the default level, not either dress code. If the rules should
-  include girls, change the `child` mapping in `classify_people`.
-- **One prompt for everyone:** all headscarves on a clip tend towards the same colour as
-  the scene's outfits.
+- **Age and sex are guessed from appearance and will sometimes be wrong.**
+  - A child taken for a teenager gets covered; an adult taken for a child is left
+    uncovered.
+  - Tiny background people and seated audience members are the hardest.
+  - Check and correct `people.json` for anything that matters.
+- **Colours are only hinted.** VACE 1.3B mostly follows the per-person hint, but not
+  always: the dancer's outfit drifted, and the polo got a pink tint.
+- **Flicker is higher than the single-outfit runs** (1.25–1.76 against 0.41–0.65 with the
+  own-flow measure), because the extended garments are drawn in a busy crowd.
+- **Faces and hands are protected by keypoints.** A missed or misplaced face keypoint
+  can let a hood edge touch the face.
 
 ## Try-on video model (MagicTryOn): not run
 
@@ -560,7 +602,7 @@ setting, and option E.
 Dress code (men: shirt and trousers; women: headscarf, only face and hands):
 
 ```bash
-.venv/bin/python -m modesty.run --clip data/DAVIS/JPEGImages/480p/lindy-hop --option D --vace-mode gray --mask people --rules gendered
+.venv/bin/python -m modesty.run --clip data/DAVIS/JPEGImages/480p/lindy-hop --option D --vace-mode draft --mask people --rules gendered
 ```
 
 Per-person outfits (option E):
