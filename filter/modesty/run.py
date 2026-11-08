@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 from .common import prepare, read_frames, write_video
 
@@ -28,7 +29,8 @@ def tag(args) -> str:
     suffix = {"skin": "", "garment": "-gmask", "people": "-pmask"}[args.mask]
     return (t + suffix + ("-back" if args.closed_back else "")
             + ("-dress" if args.rules == "gendered" else "")
-            + {"none": "", "fill": "-cover", "vace": "-coverv"}[args.cover])
+            + {"none": "", "fill": "-cover", "vace": "-coverv"}[args.cover]
+            + {"none": "", "main": "-ref", "redrawn": "-refr"}[args.refs])
 
 
 def main():
@@ -52,6 +54,10 @@ def main():
                          "and then fill")
     ap.add_argument("--closed-back", action="store_true",
                     help="also ask for a high neckline and closed back (keyframe and video)")
+    ap.add_argument("--refs", default="none", choices=["none", "main", "redrawn"],
+                    help="option D with --rules gendered: give the video model cut-outs of "
+                         "the main people's own clothes as reference images (main), or "
+                         "only of those whose tight clothes are redrawn (redrawn)")
     ap.add_argument("--refine", type=int, default=0, help="VACE re-check-and-repaint passes")
     ap.add_argument("--out", default="runs")
     args = ap.parse_args()
@@ -59,7 +65,7 @@ def main():
     name = Path(args.clip).name
     frames = read_frames(args.clip, args.frames)
     p = prepare(frames, args.level, Path(args.out) / name / "prep", mask_shape=args.mask,
-                rules=args.rules)
+                rules=args.rules, refs=args.refs)
     if args.closed_back:
         p.style_prompt += ", with a high neckline and a closed back"
     mod = importlib.import_module(f".{OPTIONS[args.option]}", __package__)
@@ -70,6 +76,8 @@ def main():
     dt = time.time() - t0
     d = Path(args.out) / name / f"L{args.level}"
     write_video(out, d / f"{tag(args)}.mp4")
+    for j, r in enumerate(p.refs or []):           # what the model was shown
+        Image.fromarray(r).save(d / f"{tag(args)}-ref{j}.png")
     np.savez_compressed(d / f"{tag(args)}.npz", frames=np.stack(out))
     (d / f"{tag(args)}.json").write_text(json.dumps(
         {"clip": name, "level": args.level, "option": tag(args), "frames": len(out),

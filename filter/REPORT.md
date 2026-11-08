@@ -379,6 +379,9 @@ Two more rules:
   sleeves, khaki shorts become khaki trousers, and a woman's headscarf matches her top.
   An earlier version repainted every woman's whole outfit, which gave everyone the same
   long dark robe.
+- **Tight clothes are made loose.** Skinny jeans, leggings and fitted tops are redrawn
+  as loose garments in the same colour: jeans become straight wide-leg trousers, and a
+  fitted top becomes a relaxed one.
 
 `report/dress-code.mp4` is a 16-second side-by-side: original on the left, dress code on
 the right. Runs are `D-draft-1.3B-pmask-dress`, at about 2 s/frame.
@@ -401,6 +404,44 @@ the right. Runs are `D-draft-1.3B-pmask-dress`, at about 2 s/frame.
 - **Short pieces** of a broken track inherit the verdict of the track next to them.
 - **Corrections:** verdicts are cached in `runs/<clip>/prep/people.json` and can be
   edited by hand.
+
+**How tight clothes are loosened:**
+- **Which garments:** a second question to the same VLM, on the same three crops, asks
+  how each person's top and bottoms fit: "tight", "regular" or "loose". It is asked
+  separately, so the earlier age/sex verdicts stay as they were. Its answers go into
+  `people.json` as `top_fit` / `bottom_fit`. On `lindy-hop` the woman in jeans is
+  tight/tight and the women in leggings have tight bottoms. The `dance-twirl` dancer has a
+  tight top. Everyone on `tennis` is regular.
+- **Room to draw loose fabric:** the space around a tight garment becomes editable,
+  inside a shape wider than the body:
+  - tight bottoms: trouser legs about twice the normal width, widest at the hem, joined
+    into one piece from the hips to the knees;
+  - a tight top: wider sleeves and a torso widened sideways.
+
+  The garment itself is kept as filmed, so it stays the same fabric. Children and faces
+  stay protected as before.
+- **Trousers: the added width is drawn, not left to VACE.** With only a colour hint, VACE
+  filled the widened area with floor, and the jeans stayed skinny. So the extra width is
+  now painted before VACE runs, then kept fixed:
+  - Each new pixel takes the colour of the nearest pixel well inside her own trousers,
+    blurred vertically into soft folds and slightly darker away from the body.
+  - Colour is sampled only from the inside of the garment, and only pixels that match
+    its median colour. The parser's jeans edge includes floor, and the first try came
+    out brown.
+  - VACE may redraw only a 4-pixel band along the outer edge, to blend it in. Where the
+    new width meets the real jeans, the real jeans are kept as filmed: when the model
+    redrew that strip, it drew light lines inside the trousers.
+- **Tops** still get only the colour hint around them.
+- **Tried and dropped:**
+  - Repainting the tight garment itself: it turned black leggings navy and added
+    flicker.
+  - Making VACE follow the hint harder (`conditioning_scale` 1.5 and 2): the trousers
+    widened, but everything around them turned into red, smeared fabric.
+- **Prompt:** "Nothing is tight or form-fitting: tight clothes are redrawn loose in the
+  same fabric and colour, so skinny jeans or leggings become loose, straight wide-leg
+  trousers …". The negatives add "tight clothes, skinny jeans, leggings, form-fitting".
+- This works only for the main people. The seated audience is masked by skin only, and
+  their outlines are not widened.
 
 **How style is kept:**
 - **Per-part masks:** a sleeve, trouser leg or the torso is added to the editable area
@@ -429,11 +470,18 @@ the right. Runs are `D-draft-1.3B-pmask-dress`, at about 2 s/frame.
 - **Gray mode (prompt only):** it changed colours, e.g. the man's navy T-shirt became
   maroon.
 
+Before → after loosening tight clothes (`D-draft-1.3B-pmask-dress-prefit` →
+`D-draft-1.3B-pmask-dress`, with the drawn trouser width):
+
 | Clip | Hair visible (women) original → dress code | Everyone: still skin-coloured | Flicker (own flow) | Children's pixels changed |
 |---|---|---|---|---|
-| `tennis` | – (one man) | 0.93 → 0.07 | 0.92 | – (no children) |
-| `dance-twirl` | 0.24 → **0.01** | 0.93 → 0.31* | 1.25 | **7%** (15 children) |
-| `lindy-hop` | 0.28 → **0.03** | 0.90 → 0.09 | 1.76 | – (no children) |
+| `tennis` | – (one man) | 0.93 → 0.07 (unchanged) | 0.92 (unchanged) | – (no children) |
+| `dance-twirl` | 0.24 → 0.01, now **0.04** | 0.93 → 0.31, now 0.33* | 1.25 → 1.51 | **7.5%** (15 children) |
+| `lindy-hop` | 0.28 → 0.03, now **0.04** | 0.90 → 0.09, now 0.09 | 1.76 → 2.47 | – (no children) |
+
+Loosening costs some steadiness: the wider areas are larger and include background
+floor, so there is more for VACE to redraw each frame. On `dance-twirl` nobody's
+trousers were widened, so it is the same as the hinted-only version.
 
 \* Mostly beige and peach fabric that the skin-colour test counts as skin; the parser
 sees 0.03 of the women's and men's skin left. The hair score uses the full-frame parser,
@@ -450,15 +498,56 @@ changed 24–40% of the children's pixels.
 - **`lindy-hop`:**
   - The man keeps his navy T-shirt; his khaki shorts become khaki trousers, with no
     headscarf.
-  - The woman keeps her jeans. Her grey tank top becomes a grey long-sleeved top with a
-    high neckline, plus a matching grey headscarf, also when she turns her back.
-  - The women in pink stay in pink, now with sleeves.
+  - The woman's skinny jeans become clearly wide, straight navy trousers in her own
+    denim, down to the shoes.
+  - The added width is painted flat, so it moves stiffly with her legs instead of
+    swinging like real fabric.
+  - The cost is her top: before loosening it stayed grey; now it comes out as a teal
+    long-sleeved top with a matching headscarf.
+  - The women in leggings get wide black trousers.
+
+**Why her top changed colour.** Five `lindy-hop` test runs, with her top's colour hint
+unchanged in all of them (dark grey, `(70, 75, 77)` RGB, which is what her grey tank top
+measures in this dim hall):
+
+| Test | Her top |
+|---|---|
+| top area not widened, only her trousers | navy |
+| no "loose clothes" sentence in the prompt | dark navy |
+| no "tight clothes" negatives | navy |
+| old masks, new prompt | teal |
+| another random seed | bright pink (from the women in pink) |
+
+So no single change is the cause: VACE 1.3B follows this hint only loosely, and almost
+any change to the prompt or masks moves her top's colour. The grey in the earlier run
+was partly luck.
+
+**Reference images make it worse.** VACE can also be given reference images, so I gave it
+cut-outs of real clothes on white (new `--refs` option, off by default): the parser's
+clothing pixels for a person, taken from the frame where they are biggest and overlap no
+one. Three `lindy-hop` runs, done before the trouser width was drawn (the same version
+without references scores 0.088 / 0.025 / 2.24):
+
+| References given | Her top | Everyone skin-coloured | Hair visible | Flicker |
+|---|---|---|---|---|
+| her own grey top and jeans only | navy jacket over a striped top | 0.094 | **0.060** | 2.24 |
+| her, a second track of her, and a woman in a pink blouse | pink, then red-striped | 0.247 | 0.002 | 2.45 |
+| the three biggest people (her partner first) | red-striped | 0.285 | 0.012 | 4.23 |
+
+The 1.3B model does not tie a reference to one person. It mixes the references into
+everyone's clothes: pink from the pink blouse ends up on her, and stripes appear that are
+in none of them. Even her own clean cut-out did not bring the grey back, and it weakened
+the dress code: in some frames her headscarf disappears, and the woman in pink loses
+hers. Skin-coloured clothes push the "everyone" score up, because the score cannot tell
+peach fabric from skin. References stay off.
 - **`tennis`:** he keeps his white polo, which picks up a slight pink tint. His black
   shorts become black trousers.
 - **`dance-twirl`:**
-  - The dancer is covered, arms included, with a headscarf, in a blue-and-pink top and
-    navy trousers. Her original costume is blue with a beige skirt, so the colours are
-    only roughly hers, and it looks costume-like and busy, especially in the spin.
+  - The dancer is covered, arms included, with a headscarf, in a blue-and-red top and
+    wide navy trousers. Her original costume is blue with a beige skirt, so the colours
+    are only roughly hers, and it looks costume-like and busy, especially in the spin.
+    Her headscarf blows about more since loosening, and lets a little more hair show
+    (0.04).
   - The children in the audience are unchanged; adults in shorts get trousers.
 
 **The open back was a mask bug, not the model.** The bare back in the dress-code output
@@ -512,9 +601,18 @@ Use the plain dress-code run.
   - Tiny background people and seated audience members are the hardest.
   - Check and correct `people.json` for anything that matters.
 - **Colours are only hinted.** VACE 1.3B mostly follows the per-person hint, but not
-  always: the dancer's outfit drifted, and the polo got a pink tint.
-- **Flicker is higher than the single-outfit runs** (1.25–1.76 against 0.41–0.65 with the
-  own-flow measure), because the extended garments are drawn in a busy crowd.
+  always: the dancer's outfit drifted, the polo got a pink tint, and the woman's grey
+  top comes out navy, teal or pink depending on small changes to the prompt, mask or
+  random seed. Reference images of the real clothes made it worse (see "Why her top
+  changed colour"). What remains to try is the 14B model, or repainting her top
+  per frame from the original pixels (recolouring rather than redrawing).
+- **Fit is a guess too.** The VLM's tight/regular/loose answers can differ between
+  tracks of similar-looking clothes. For example, on `lindy-hop` one tank top with jeans
+  was called tight/tight and another regular/tight. Edit `top_fit` / `bottom_fit` in `people.json` to correct them. Delete
+  `masks_L2-people-gendered-fit3.npz` afterwards so the masks are rebuilt.
+- **Flicker is higher than the single-outfit runs** (1.51–2.47 against 0.41–0.65 with the
+  own-flow measure), because the extended garments are drawn in a busy
+  crowd, and the loosened garments add to it.
 - **Faces and hands are protected by keypoints.** A missed or misplaced face keypoint
   can let a hood edge touch the face.
 
@@ -576,7 +674,8 @@ Next, in order of expected payoff:
    prompt and seed (or anchor frame) across a shot so the outfit does not drift between
    windows.
 6. **Exact garment choice.** Use MagicTryOn (non-commercial) if the code can be approved
-   to run, or an image-conditioned VACE reference frame.
+   to run. VACE 1.3B reference images did not work for this: they blend into everyone's
+   clothes. The 14B model may tie them to one person better; untested.
 
 ## Reproduce
 

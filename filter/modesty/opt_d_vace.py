@@ -18,7 +18,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from .common import SKIN_LABELS, Prepared, feather_composite, skin_ycrcb, temporal_stabilise
+from .common import LBL, SKIN_LABELS, Prepared, feather_composite, skin_ycrcb, temporal_stabilise
 from .opt_a_overlay import fabric
 
 NEG = ("bare skin, bare arms, bare legs, shorts, sleeveless, nude, flicker, blurry, "
@@ -56,6 +56,22 @@ def load(size="1.3B"):
         pipe.to("cuda")
     pipe.set_progress_bar_config(disable=True)
     return pipe
+
+
+def _kept_worn(p: Prepared, t, px=12):
+    """Filmed trousers next to the drawn width (see _fixed)."""
+    worn = np.isin(p.labels[t], (LBL["pants"], LBL["skirt"], LBL["dress"]))
+    near = cv2.dilate(p.loose[t].astype(np.uint8), np.ones((2 * px + 1,) * 2, np.uint8)) > 0
+    return worn & near & p.edit[t] & ~p.loose[t]
+
+
+def _fixed(p: Prepared, t, px=4):
+    """The drawn trouser width that stays fixed: all of it but a band of px along its
+    outer edge. Where it meets the filmed garment there is no band (the model drew a
+    light seam there)."""
+    worn = np.isin(p.labels[t], (LBL["pants"], LBL["skirt"], LBL["dress"]))
+    whole = (p.loose[t] | worn).astype(np.uint8)
+    return p.loose[t] & (cv2.erode(whole, np.ones((2 * px + 1,) * 2, np.uint8)) > 0)
 
 
 def pick_back_keyframe(p: Prepared, n, away_from, min_px=800, gap=8):
@@ -115,6 +131,16 @@ def run(p: Prepared, seed=0, vace_mode="gray", vace_size="1.3B", steps=30, refin
             # per-person hint (each person's own garment colours) when the masks have one
             hint = p.draft[t] if p.draft is not None else p.garment_rgb
             src, mm = feather_composite(f, fabric(f, hint, m), m, px=3), m
+            if p.loose is not None and p.loose[t].any():
+                # tight trousers' added width, already drawn in their own fabric: fixed,
+                # except a band along its edge where the model blends it in
+                src[p.loose[t]] = p.loose_rgb[t][p.loose[t]]
+                # the edit mask is smoothed over neighbouring frames, so it overlaps the
+                # real trousers by a few pixels; redrawn, that strip came out as light
+                # lines inside the wide trousers, so it stays as filmed
+                kw = _kept_worn(p, t)
+                src[kw] = f[kw]
+                mm = m & ~_fixed(p, t) & ~kw
         else:
             src = f.copy()
             src[m] = 127
@@ -128,17 +154,24 @@ def run(p: Prepared, seed=0, vace_mode="gray", vace_size="1.3B", steps=30, refin
               f"with the body, consistent fabric and colour in every frame.")
     if "headscarf" in p.style_prompt:
         neg = ("uncovered hair, bare neck, v-neck, low neckline, cleavage, bare chest, "
-               "open back, burqa, niqab, abaya, black robe, cloak, nun habit, everyone "
+               "open back, tight clothes, skinny jeans, leggings, form-fitting, "
+               "burqa, niqab, abaya, black robe, cloak, nun habit, everyone "
                "dressed the same, " + neg)
     g = torch.Generator("cuda").manual_seed(seed)
     gen = pipe(video=video, mask=mask, prompt=prompt, negative_prompt=neg, height=H, width=W,
                num_frames=n, num_inference_steps=steps, guidance_scale=5.0, generator=g,
+               reference_images=[Image.fromarray(r) for r in p.refs] if p.refs else None,
                output_type="np").frames[0]
     out = []
     for t in range(n):
         g_t = np.asarray(Image.fromarray((gen[t] * 255).clip(0, 255).astype(np.uint8))
                          .resize((w, h), Image.LANCZOS))
-        out.append(keys[t] if t in keys else feather_composite(frames[t], g_t, edit[t]))
+        o = keys[t] if t in keys else feather_composite(frames[t], g_t, edit[t])
+        if vace_mode == "draft" and p.loose is not None and p.loose[t].any():
+            o = feather_composite(o, p.loose_rgb[t], _fixed(p, t), px=2)
+            kw = _kept_worn(p, t)
+            o[kw] = frames[t][kw]
+        out.append(o)
     for _ in range(refine):
         out = refine_pass(pipe, out, edit, p, n, seed, neg)
     if cover == "vace":

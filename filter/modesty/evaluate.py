@@ -110,7 +110,10 @@ def main():
         sum((skin_ycrcb(o) & c).sum() for o, c in zip(frames, c_all)) / max(c_all.sum(), 1))
     # dress-code runs (-dress) are scored against their own masks; every run gets a "hair
     # still visible" score over the women's headscarf area, if that mask exists
-    gd = root / "prep" / f"masks_L{args.level}-people-gendered.npz"
+    gd = next((root / "prep" / f"masks_L{args.level}-people-gendered{v}.npz"
+               for v in ("-fit3", "-fit2", "-fit", "")
+               if (root / "prep" / f"masks_L{args.level}-people-gendered{v}.npz").exists()),
+              root / "prep" / f"masks_L{args.level}-people-gendered.npz")
     dress = np.load(gd) if gd.exists() else None
     hair_vis = (lambda lab: float((np.isin(lab, (LBL["hair"],)) & dress["hair"]).sum()
                                   / max(dress["hair"].sum(), 1))) if dress is not None else None

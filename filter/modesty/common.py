@@ -163,7 +163,8 @@ def skin_ycrcb(rgb: np.ndarray) -> np.ndarray:
 
 def coverage_mask(labels: np.ndarray, kps: np.ndarray, rgb: np.ndarray, level: int,
                   conf_min=0.3, shape="skin", back_tol=7.0, profile: str | None = None,
-                  info: dict | None = None) -> tuple[np.ndarray, np.ndarray]:
+                  info: dict | None = None, loose: tuple[bool, bool] = (False, False)
+                  ) -> tuple[np.ndarray, np.ndarray]:
     """Return (core, edit) boolean masks for one frame.
 
     core: the exposed skin that must end up covered (used for scoring).
@@ -178,6 +179,13 @@ def coverage_mask(labels: np.ndarray, kps: np.ndarray, rgb: np.ndarray, level: i
           clothing is not repainted otherwise (so jeans stay jeans).
     info: if given, info["part"] is set to a uint8 map of which garment each editable
           pixel extends (PART_TOP, PART_BOTTOM, PART_HEAD), for colour hints.
+    loose: (top, bottom) garments that fit tightly and should be redrawn loose (garment
+          masks with a profile only). The space around that garment, inside a shape wider
+          than the body, becomes editable: wide sleeves and a roomier torso for a top, wide
+          trouser legs joined down to the knees for bottoms. The garment itself is kept,
+          so the video model widens it in its own colour rather than redrawing the outfit.
+          For bottoms, info["loose"] / info["loose_rgb"] also give the added width drawn
+          in the trousers' own pixels, for the video stage to keep fixed.
     """
     prof = PROFILES[profile] if profile else dict(bones=LEVEL_BONES[level], feet=False,
                                                     head=level >= 3)
@@ -189,6 +197,8 @@ def coverage_mask(labels: np.ndarray, kps: np.ndarray, rgb: np.ndarray, level: i
     limb_skin = np.isin(labels, SKIN_LABELS)
     garment = np.zeros((h, w), bool)
     hands = np.zeros((h, w), bool)
+    loose_fill = np.zeros((h, w), bool)            # see loose: fixed trouser extension
+    loose_rgb = np.zeros((h, w, 3), np.uint8)
     bones = prof["bones"]
     all_bones = LEVEL_BONES[2]
     hair = labels == LBL["hair"]
@@ -252,6 +262,83 @@ def coverage_mask(labels: np.ndarray, kps: np.ndarray, rgb: np.ndarray, level: i
                 leg = all_bones[bi][0] >= HIP_L
                 part[cap & (part == 0)] = PART_BOTTOM if leg else PART_TOP
 
+        # Tight garments: a wider shape around them. The garment itself is kept as filmed
+        # (repainting it too let the model redraw the whole outfit, and a grey top next to
+        # repainted jeans came out navy); only the space around it is added, hinted in the
+        # garment's colour, so the model widens the real garment. Core is unchanged.
+        loosened = False
+        if shape == "garment" and profile and any(loose):
+            wide_top, wide_bot = np.zeros((h, w), bool), np.zeros((h, w), bool)
+            for bi, (a_i, b_i) in enumerate(all_bones):
+                leg = a_i >= HIP_L
+                if not (ok[a_i] and ok[b_i]) or (leg and not loose[1]) or (not leg and not loose[0]):
+                    continue
+                a, b = person[a_i, :2], person[b_i, :2]
+                if np.hypot(*(b - a)) >= 0.45 * ph:
+                    continue
+                d, t = _seg_dist(xx, yy, a, b)
+                distal = b_i in (WR_L, WR_R, AN_L, AN_R)
+                r = ph * (0.11 if leg else 0.08)
+                # the far end gets the full width (a wide hem), the near end a bit less
+                r = r * (0.8 + 0.2 * np.clip(t, 0, 1))
+                cap = (d < r) & (t < (0.95 if distal else 1.5))
+                if leg:
+                    wide_bot |= cap
+                else:
+                    wide_top |= cap
+            if loose[1] and ok[[HIP_L, HIP_R, KN_L, KN_R]].all():
+                # one piece from the hips to the knees, so the legs read as wide trousers
+                # (or a long skirt) rather than two padded tubes
+                seat = np.zeros((h, w), np.uint8)
+                cv2.fillConvexPoly(seat, cv2.convexHull(
+                    person[[HIP_L, HIP_R, KN_R, KN_L], :2].astype(np.int32)), 1)
+                wide_bot |= cv2.dilate(seat, np.ones((int(0.08 * ph) | 1,) * 2, np.uint8)) > 0
+            if loose[0] and ok[[SH_L, SH_R, HIP_L, HIP_R]].all():
+                body_q = np.zeros((h, w), np.uint8)
+                cv2.fillConvexPoly(body_q, person[[SH_L, SH_R, HIP_R, HIP_L], :2].astype(np.int32), 1)
+                kw = int(0.10 * ph) | 1                 # mostly sideways: a roomier top
+                wide_top |= cv2.dilate(body_q, np.ones((max(3, kw // 3), kw), np.uint8)) > 0
+            # keep the filmed garment (and anyone's clothing) as it is; add only the space
+            # around it
+            wide_bot &= ~np.isin(labels, (LBL["pants"], LBL["skirt"], LBL["dress"]))
+            wide_top &= ~np.isin(labels, (LBL["upper"], LBL["dress"]))
+            part[wide_bot & (part == 0)] = PART_BOTTOM
+            part[wide_top & (part == 0)] = PART_TOP
+            pg |= wide_top | wide_bot
+            loosened = (wide_top | wide_bot).any()
+            if info is not None and loose[1]:
+                # the video model fills a widened leg with floor whatever the hint says,
+                # so the added width is drawn here: her own trousers extended outward
+                # (each pixel takes the nearest pixel of her garment), kept fixed later
+                own = cv2.dilate(_body_shape(person, h, w, conf_min).astype(np.uint8),
+                                 np.ones((int(0.1 * ph) | 1,) * 2, np.uint8)) > 0
+                worn = np.isin(labels, (LBL["pants"], LBL["skirt"], LBL["dress"])) & own
+                # sample well inside the garment: its labelled edge takes in floor
+                ek = max(5, int(0.04 * ph)) | 1
+                inner = cv2.erode(worn.astype(np.uint8), np.ones((ek, ek), np.uint8)) > 0
+                src = worn
+                if inner.sum() >= 200:
+                    lab_c = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
+                    med = np.median(lab_c[inner], 0)
+                    src = inner & (np.linalg.norm(lab_c - med, axis=-1) < 30)
+                fill = wide_bot & (labels == LBL["bg"])
+                # ...and that edge is redrawn too where the width is added, or a light
+                # seam shows between the real garment and the extension
+                seam = worn & ~inner & (cv2.dilate(fill.astype(np.uint8), np.ones((ek, ek), np.uint8)) > 0)
+                fill |= seam
+                part[seam & (part == 0)] = PART_BOTTOM
+                pg |= seam
+                if src.sum() >= 200 and fill.any():
+                    d, near = cv2.distanceTransformWithLabels(
+                        (~src).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+                    zy, zx = np.nonzero(src)
+                    ext = rgb[zy[near - 1], zx[near - 1]].astype(np.float32)
+                    # soft vertical folds, and a little darker away from the body
+                    ext = cv2.GaussianBlur(ext, (5, 21), 0)
+                    ext *= (1 - 0.18 * np.clip(d / (0.12 * ph), 0, 1))[..., None]
+                    loose_fill |= fill
+                    loose_rgb[fill] = ext[fill].clip(0, 255).astype(np.uint8)
+
         # Headscarf: this person's hair and the bare neck below the face go into core,
         # and a hood (head plus neck down to the shoulders) into the garment.
         phead = np.zeros((h, w), bool)
@@ -313,7 +400,8 @@ def coverage_mask(labels: np.ndarray, kps: np.ndarray, rgb: np.ndarray, level: i
                     core |= body
         # only re-dress the main people, and only if they have skin to cover; pose also
         # finds the whole (smaller, seated) audience
-        if shape == "garment" and (pcore | phead).sum() >= 300 and ph >= 0.5 * max(heights):
+        if shape == "garment" and ((pcore | phead).sum() >= 300 or loosened) \
+                and ph >= 0.5 * max(heights):
             garment |= pg
 
     if level >= 3 and not profile:
@@ -341,6 +429,8 @@ def coverage_mask(labels: np.ndarray, kps: np.ndarray, rgb: np.ndarray, level: i
             part = np.where((part == 0) & edit, grown, part)
         part[edit & (part == 0)] = PART_TOP
         info["part"] = np.where(edit, part, 0).astype(np.uint8)
+        info["loose"] = loose_fill & edit & garment
+        info["loose_rgb"] = loose_rgb
     return core, edit
 
 
@@ -497,6 +587,15 @@ VLM_QUESTION = (
     '"style": 2-4 words for their overall style, e.g. "casual summer streetwear".')
 
 
+FIT_QUESTION = (
+    "These are {n} crops of the same video. Look only at the person outlined in red. Answer "
+    "with one JSON object only, no other text, with keys:\n"
+    '"top_fit": how their upper-body garment fits: "tight" (clings to the body, shows its '
+    'shape: fitted tank top, bodysuit, leotard), "regular" or "loose";\n'
+    '"bottom_fit": how their lower-body garment fits: "tight" (skinny jeans, leggings, '
+    'tights, pencil skirt), "regular" or "loose".')
+
+
 def _vlm_path():
     """Qwen3.5-4B (vision). VLM_PATH overrides; else the HF cache snapshot (works offline)."""
     import glob
@@ -520,6 +619,91 @@ def _parse_person(ans: str) -> dict | None:
     return a
 
 
+def _track_crops(frames, kps, hits, conf_min=0.3):
+    """3 crops of one track (start, middle, end) with the person outlined in red and
+    everyone else dimmed, for the VLM."""
+    from PIL import Image
+    H, W = frames[0].shape[:2]
+    crops = []
+    for t, i in [hits[j] for j in np.linspace(0, len(hits) - 1, 3).astype(int)]:
+        person = kps[t][i]
+        ok = person[:, 2] >= conf_min
+        x0, y0, bw, bh = person_box(person, W, H, conf_min)
+        pad = int(0.35 * bw)                    # some context around them, then outline
+        X0, Y0 = max(0, x0 - pad), max(0, y0 - pad // 2)
+        X1, Y1 = min(W, x0 + bw + pad), min(H, y0 + bh + pad // 2)
+        im = frames[t][Y0:Y1, X0:X1].copy()
+        ph = np.ptp(person[ok, 1])
+        # box from head, torso and legs only: an arm reaching out to hold a partner's
+        # hand would otherwise put the partner inside the box too
+        core_j = ok & np.isin(np.arange(17), [0, 1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15, 16])
+        xs = person[core_j if core_j.sum() >= 3 else ok, 0]
+        box = (int(xs.min() - 0.1 * ph) - X0, int(person[ok, 1].min() - 0.2 * ph) - Y0,
+               int(xs.max() + 0.1 * ph) - X0, int(person[ok, 1].max() + 0.08 * ph) - Y0)
+        inside = np.zeros(im.shape[:2], bool)
+        inside[max(0, box[1]):max(0, box[3]), max(0, box[0]):max(0, box[2])] = True
+        im[~inside] = (im[~inside] * 0.35).astype(np.uint8)   # dim everyone else
+        cv2.rectangle(im, box[:2], box[2:], (255, 0, 0), max(2, im.shape[0] // 120))
+        s = 336 / im.shape[0]
+        crops.append(Image.fromarray(cv2.resize(im, None, fx=s, fy=s,
+                                                interpolation=cv2.INTER_CUBIC)))
+    return crops
+
+
+def _load_vlm():
+    from transformers import AutoModelForImageTextToText, AutoProcessor
+    path = _vlm_path()
+    model = AutoModelForImageTextToText.from_pretrained(path, dtype=torch.bfloat16,
+                                                        device_map=DEVICE).eval()
+    return model, AutoProcessor.from_pretrained(path)
+
+
+def _ask_vlm(model, proc, crops, question) -> str:
+    msgs = [{"role": "user", "content": [{"type": "image"} for _ in crops]
+             + [{"type": "text", "text": question.format(n=len(crops))}]}]
+    text = proc.apply_chat_template(msgs, add_generation_prompt=True, enable_thinking=False)
+    inp = proc(text=[text], images=crops, return_tensors="pt").to(DEVICE)
+    with torch.no_grad():
+        gen = model.generate(**inp, max_new_tokens=120, do_sample=False)
+    return proc.batch_decode(gen[:, inp.input_ids.shape[1]:], skip_special_tokens=True)[0]
+
+
+def _hits(ids):
+    seen: dict[int, list] = {}
+    for t, row in enumerate(ids):
+        for i, k in enumerate(row):
+            if k >= 0:
+                seen.setdefault(k, []).append((t, i))
+    return seen
+
+
+def classify_fit(frames, kps, ids, people, conf_min=0.3) -> dict[int, dict]:
+    """Adds top_fit / bottom_fit ("tight", "regular", "loose") to every teen or adult in
+    people (as from classify_people), asked separately so the earlier verdicts stay as
+    they were. Tracks that inherited their profile inherit the fit too."""
+    model, proc = _load_vlm()
+    seen = _hits(ids)
+    for k, v in people.items():
+        if v.get("profile") in ("man", "woman") and "age" in v and k in seen:
+            ans = _ask_vlm(model, proc, _track_crops(frames, kps, seen[k], conf_min),
+                           FIT_QUESTION)
+            try:
+                a, _ = json.JSONDecoder().raw_decode(ans[ans.index("{"):])
+            except ValueError:
+                a = {}
+            for key in ("top_fit", "bottom_fit"):
+                val = a.get(key) if isinstance(a, dict) else None
+                v[key] = val if val in ("tight", "regular", "loose") else "regular"
+    for v in people.values():
+        src = v.get("inherited_from")
+        if src is not None and src in people:
+            v["top_fit"] = people[src].get("top_fit", "regular")
+            v["bottom_fit"] = people[src].get("bottom_fit", "regular")
+    del model
+    torch.cuda.empty_cache()
+    return people
+
+
 def classify_people(frames, kps, ids, conf_min=0.3, min_frames=5) -> dict[int, dict]:
     """Per tracked person: age group, sex and what they wear, from a small vision-language
     model (Qwen3.5-4B) shown 3 crops of them with their box outlined.
@@ -529,54 +713,15 @@ def classify_people(frames, kps, ids, conf_min=0.3, min_frames=5) -> dict[int, d
     Appearance-based, so it will be wrong sometimes; the result is cached in prep/ and can
     be edited by hand. (CLIP zero-shot was tried first and called slim adult women
     "children" in a third of frames.)"""
-    from PIL import Image
-    from transformers import AutoModelForImageTextToText, AutoProcessor
-    path = _vlm_path()
-    model = AutoModelForImageTextToText.from_pretrained(path, dtype=torch.bfloat16,
-                                                        device_map=DEVICE).eval()
-    proc = AutoProcessor.from_pretrained(path)
-    H, W = frames[0].shape[:2]
-    seen: dict[int, list] = {}
-    for t, row in enumerate(ids):
-        for i, k in enumerate(row):
-            if k >= 0:
-                seen.setdefault(k, []).append((t, i))
+    model, proc = _load_vlm()
+    seen = _hits(ids)
     out = {}
     for k, hits in seen.items():
         out[k] = dict(frames=len(hits), profile=None)
         if len(hits) < min_frames:
             continue
-        crops = []
-        for t, i in [hits[j] for j in np.linspace(0, len(hits) - 1, 3).astype(int)]:
-            person = kps[t][i]
-            ok = person[:, 2] >= conf_min
-            x0, y0, bw, bh = person_box(person, W, H, conf_min)
-            pad = int(0.35 * bw)                    # some context around them, then outline
-            X0, Y0 = max(0, x0 - pad), max(0, y0 - pad // 2)
-            X1, Y1 = min(W, x0 + bw + pad), min(H, y0 + bh + pad // 2)
-            im = frames[t][Y0:Y1, X0:X1].copy()
-            ph = np.ptp(person[ok, 1])
-            # box from head, torso and legs only: an arm reaching out to hold a partner's
-            # hand would otherwise put the partner inside the box too
-            core_j = ok & np.isin(np.arange(17), [0, 1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15, 16])
-            xs = person[core_j if core_j.sum() >= 3 else ok, 0]
-            box = (int(xs.min() - 0.1 * ph) - X0, int(person[ok, 1].min() - 0.2 * ph) - Y0,
-                   int(xs.max() + 0.1 * ph) - X0, int(person[ok, 1].max() + 0.08 * ph) - Y0)
-            inside = np.zeros(im.shape[:2], bool)
-            inside[max(0, box[1]):max(0, box[3]), max(0, box[0]):max(0, box[2])] = True
-            im[~inside] = (im[~inside] * 0.35).astype(np.uint8)   # dim everyone else
-            cv2.rectangle(im, box[:2], box[2:], (255, 0, 0), max(2, im.shape[0] // 120))
-            s = 336 / im.shape[0]
-            crops.append(Image.fromarray(cv2.resize(im, None, fx=s, fy=s,
-                                                    interpolation=cv2.INTER_CUBIC)))
-        msgs = [{"role": "user", "content": [{"type": "image"} for _ in crops]
-                 + [{"type": "text", "text": VLM_QUESTION.format(n=len(crops))}]}]
-        text = proc.apply_chat_template(msgs, add_generation_prompt=True, enable_thinking=False)
-        inp = proc(text=[text], images=crops, return_tensors="pt").to(DEVICE)
-        with torch.no_grad():
-            gen = model.generate(**inp, max_new_tokens=120, do_sample=False)
-        a = _parse_person(proc.batch_decode(gen[:, inp.input_ids.shape[1]:],
-                                            skip_special_tokens=True)[0])
+        a = _parse_person(_ask_vlm(model, proc, _track_crops(frames, kps, hits, conf_min),
+                                   VLM_QUESTION))
         if a is None:
             continue
         out[k].update({kk: a.get(kk) for kk in ("age", "sex", "top", "bottom", "style")})
@@ -675,7 +820,7 @@ def _body_shape(person, h, w, conf_min=0.3):
 
 
 def people_masks(frames, kps, level, shape="garment", min_h=40, small_frac=0.3, conf_min=0.3,
-                 profiles=None, tracks=None):
+                 profiles=None, tracks=None, fits=None):
     """Coverage masks built one person at a time, each in its own enlarged crop.
 
     The frame-level parser sees the whole frame squashed to 512x512, where people in the
@@ -692,16 +837,20 @@ def people_masks(frames, kps, level, shape="garment", min_h=40, small_frac=0.3, 
     each skeleton.
     tracks: optional per-frame track ids (as from track_ids); each tracked person then
     gets one garment colour for the whole clip, so the hint does not flicker.
-    Returns (core, edit, hair, draft): hair is the headscarf part of core, kept apart
+    fits: optional per-frame (top tight, bottom tight) per skeleton; see coverage_mask's
+    loose.
+    Returns (core, edit, hair, draft, loose, loose_rgb): hair is the headscarf part of core, kept apart
     because the skin-colour score cannot see it; draft is an RGB hint per editable pixel,
     the colour of the garment that pixel extends (top, bottoms; a headscarf takes the top's
-    colour), so a video model can continue each person's own clothes.
+    colour), so a video model can continue each person's own clothes. loose / loose_rgb
+    are the added width of tight trousers, already drawn (see coverage_mask's loose).
     """
     parser = Parser()
     H, W = frames[0].shape[:2]
     core = np.zeros((len(frames), H, W), bool)
     edit, faces, hair = np.zeros_like(core), np.zeros_like(core), np.zeros_like(core)
     draft = np.zeros((len(frames), H, W, 3), np.uint8)
+    loose, loose_rgb = np.zeros_like(core), np.zeros_like(draft)
     kid_all, front = np.zeros_like(core), np.zeros_like(core)
     fallback = (90, 90, 110)
     placed = []            # (t, box, part map, track id, top colour, bottom colour)
@@ -723,15 +872,16 @@ def people_masks(frames, kps, level, shape="garment", min_h=40, small_frac=0.3, 
             pk[:, 1] = (pk[:, 1] - y0) * PERSON_CROP[1] / bh
             small = np.ptp(person[ok, 1]) < small_frac * H
             tid = tracks[t][i] if tracks else None
-            jobs.append((crop, pk, (x0, y0, bw, bh), "skin" if small else shape, prof, tid))
+            fit = fits[t][i] if fits else (False, False)
+            jobs.append((crop, pk, (x0, y0, bw, bh), "skin" if small else shape, prof, tid, fit))
         if not jobs:
             continue
         # smallest (furthest) first, so where people overlap the nearer one's hint wins
         jobs.sort(key=lambda j: j[2][3])
-        for (crop, pk, (x0, y0, bw, bh), sh, prof, tid), lab in zip(jobs, parser([j[0] for j in jobs])):
+        for (crop, pk, (x0, y0, bw, bh), sh, prof, tid, fit), lab in zip(jobs, parser([j[0] for j in jobs])):
             info = {}
             c, e = coverage_mask(lab, pk[None], crop, level, conf_min, shape=sh, profile=prof,
-                                 info=info)
+                                 info=info, loose=fit)
             back = lambda m: cv2.resize(m.astype(np.uint8), (bw, bh),
                                         interpolation=cv2.INTER_NEAREST) > 0
             top_c, bot_c = garment_colours(crop, lab, pk, conf_min)
@@ -751,6 +901,11 @@ def people_masks(frames, kps, level, shape="garment", min_h=40, small_frac=0.3, 
                 else:
                     front[t, y0:y0 + bh, x0:x0 + bw] |= e & k_box
             edit[t, y0:y0 + bh, x0:x0 + bw] |= e
+            lz = back(info["loose"]) & e
+            if lz.any():
+                ext = cv2.resize(info["loose_rgb"], (bw, bh), interpolation=cv2.INTER_LINEAR)
+                loose[t, y0:y0 + bh, x0:x0 + bw] |= lz
+                loose_rgb[t, y0:y0 + bh, x0:x0 + bw][lz] = ext[lz]
             faces[t, y0:y0 + bh, x0:x0 + bw] |= back(own_faces(lab, pk[None], conf_min))
     # one colour per tracked person and garment for the whole clip (median of what was
     # seen), then paint the hints smallest-first so a nearer person's hint wins
@@ -774,11 +929,13 @@ def people_masks(frames, kps, level, shape="garment", min_h=40, small_frac=0.3, 
         sub[part > 0] = lut[part[part > 0]]
     # one person's garment must not paint over another person's face
     edit &= ~faces
+    loose &= ~faces
     edit = temporal_stabilise(edit)
     # ...and children stay protected after the temporal union too (which would otherwise
     # bring back pixels from frames where the child was not detected), except where
     # someone clearly in front of them covers them
     edit &= ~(temporal_stabilise(kid_all) & ~temporal_stabilise(front))
+    loose &= edit
     # pixels added by the temporal union take the hint of the neighbouring frame
     for t in range(len(frames)):
         miss = edit[t] & (draft[t].sum(-1) == 0)
@@ -787,7 +944,69 @@ def people_masks(frames, kps, level, shape="garment", min_h=40, small_frac=0.3, 
                 src = miss & (draft[u].sum(-1) > 0)
                 draft[t][src] = draft[u][src]
                 miss &= ~src
-    return core, edit, hair, draft
+    return core, edit, hair, draft, loose, loose_rgb
+
+
+def reference_crops(frames, kps, ids, people, mode="main", max_n=3, conf_min=0.3):
+    """Cut-outs of the main people's own clothes on white, for a video model's reference
+    images (so a redrawn garment keeps its real colour and fabric, not just a colour hint).
+
+    mode "main": the up to max_n biggest men/women (at least half the tallest one's height);
+    "redrawn": only those of them with a tight verdict, whose clothes get redrawn loose.
+    Each person is cut out in the frame where they are big and overlap others least (and
+    not at all if they always overlap someone), once per described outfit.
+    """
+    H, W = frames[0].shape[:2]
+    best: dict = {}                                   # track -> (score, t, i, height)
+    for t, (people_t, row) in enumerate(zip(kps, ids)):
+        shapes = [_body_shape(p, H, W, conf_min) for p in people_t]
+        for i, (person, k) in enumerate(zip(people_t, row)):
+            v = people.get(k, {}) if k >= 0 else {}
+            ok = person[:, 2] >= conf_min
+            if v.get("profile") not in ("man", "woman") or ok.sum() < 10:
+                continue
+            ph = np.ptp(person[ok, 1])
+            others = np.zeros((H, W), bool)
+            for j, sh in enumerate(shapes):
+                if j != i:
+                    others |= sh
+            own = shapes[i]
+            overlap = (own & others).sum() / max(own.sum(), 1)
+            if overlap > 0.1:                         # a partner's clothes would get in
+                continue
+            score = ph * (1 - overlap) ** 2
+            if k not in best or score > best[k][0]:
+                best[k] = (score, t, i, max(ph, best.get(k, (0, 0, 0, 0))[3]))
+    if not best:
+        return []
+    tallest = max(b[3] for b in best.values())
+    keep = [k for k, b in best.items() if b[3] >= 0.5 * tallest]
+    if mode == "redrawn":
+        keep = [k for k in keep if "tight" in (people[k].get("top_fit"), people[k].get("bottom_fit"))]
+    keep = sorted(keep, key=lambda k: -best[k][3])
+    seen = set()                                      # one track per described outfit
+    keep = [k for k in keep if not ((people[k].get("top"), people[k].get("bottom")) in seen
+                                    or seen.add((people[k].get("top"), people[k].get("bottom"))))]
+    keep = keep[:max_n]
+    parser, out = Parser(), []
+    for k in keep:
+        _, t, i, _ = best[k]
+        person = kps[t][i]
+        x0, y0, bw, bh = person_box(person, W, H, conf_min)
+        crop = cv2.resize(frames[t][y0:y0 + bh, x0:x0 + bw], PERSON_CROP, interpolation=cv2.INTER_CUBIC)
+        lab = parser([crop])[0]
+        own = cv2.resize(_body_shape(person, H, W, conf_min)[y0:y0 + bh, x0:x0 + bw].astype(np.uint8),
+                         PERSON_CROP, interpolation=cv2.INTER_NEAREST)
+        own = cv2.dilate(own, np.ones((25, 25), np.uint8)) > 0
+        cloth = np.isin(lab, CLOTH_LABELS) & own
+        if cloth.sum() < 500:
+            continue
+        img = np.full_like(crop, 255)
+        img[cloth] = crop[cloth]
+        ys, xs = np.nonzero(cloth)
+        out.append(img[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
+        print(f"reference: track {k} frame {t} ({people[k].get('top')} | {people[k].get('bottom')})")
+    return out
 
 
 @dataclass
@@ -800,6 +1019,9 @@ class Prepared:
     garment_rgb: tuple[int, int, int]
     style_prompt: str
     draft: np.ndarray | None = None   # (T, H, W, 3) per-pixel garment colour hint, or None
+    loose: np.ndarray | None = None   # (T, H, W) added trouser width, drawn in loose_rgb
+    loose_rgb: np.ndarray | None = None
+    refs: list | None = None          # RGB cut-outs of people's own clothes (reference images)
 
 
 def dominant_garment_colour(frames, labels) -> tuple[int, int, int]:
@@ -815,7 +1037,7 @@ def dominant_garment_colour(frames, labels) -> tuple[int, int, int]:
 
 
 def prepare(frames, level, cache: Path, style_prompt: str | None = None,
-            mask_shape="skin", rules="level") -> Prepared:
+            mask_shape="skin", rules="level", refs="none") -> Prepared:
     """rules="gendered" (with mask_shape="people") applies PROFILES per person, chosen by
     classify_people; its verdicts are cached in prep/people.json and can be corrected."""
     cache.mkdir(parents=True, exist_ok=True)
@@ -838,19 +1060,27 @@ def prepare(frames, level, cache: Path, style_prompt: str | None = None,
             people = {int(k): v for k, v in json.loads(f_people.read_text()).items()}
         else:
             people = classify_people(frames, kps, ids)
-            f_people.write_text(json.dumps(people, indent=1))
+        if any(v.get("profile") in ("man", "woman") and "bottom_fit" not in v
+               for v in people.values()):
+            people = classify_fit(frames, kps, ids, people)
+        f_people.write_text(json.dumps(people, indent=1))
     if mask_shape == "people":
         gendered = rules == "gendered"
-        f_pm = cache / f"masks_L{level}-people{'-gendered' if gendered else ''}.npz"
+        f_pm = cache / f"masks_L{level}-people{'-gendered-fit3' if gendered else ''}.npz"
         if f_pm.exists():                              # ~800 crops to parse; cache them
             m = np.load(f_pm)
             core, edit = m["core"], m["edit"]
             draft = m["draft"] if "draft" in m else None
+            loose = m["loose"] if "loose" in m else None
+            loose_rgb = m["loose_rgb"] if "loose" in m else None
         else:
             profiles = ([[people[k]["profile"] if k >= 0 else None for k in row] for row in ids]
                         if gendered else None)
-            core, edit, hair, draft = people_masks(frames, kps, level, profiles=profiles,
-                                                   tracks=ids if gendered else None)
+            tight = lambda v: (v.get("top_fit") == "tight", v.get("bottom_fit") == "tight")
+            fits = ([[tight(people[k]) if k >= 0 else (False, False) for k in row]
+                     for row in ids] if gendered else None)
+            core, edit, hair, draft, loose, loose_rgb = people_masks(frames, kps, level, profiles=profiles,
+                                                   tracks=ids if gendered else None, fits=fits)
             if not gendered:
                 # plus the frame-level garment mask, which sometimes catches more of the
                 # main people (e.g. where partners overlap and one crop holds both). Not
@@ -858,9 +1088,12 @@ def prepare(frames, level, cache: Path, style_prompt: str | None = None,
                 fc, fe = zip(*[coverage_mask(l, k, f, level, shape="garment")
                                for l, k, f in zip(labels, kps, frames)])
                 core, edit = core | np.stack(fc), edit | temporal_stabilise(np.stack(fe))
-            save_npz(f_pm, core=core, edit=edit, hair=hair, draft=draft)
+            if not gendered:
+                loose = loose_rgb = None
+            save_npz(f_pm, core=core, edit=edit, hair=hair, draft=draft,
+                     **({"loose": loose, "loose_rgb": loose_rgb} if loose is not None else {}))
     else:
-        draft = None
+        draft = loose = loose_rgb = None
         core, edit = zip(*[coverage_mask(l, k, f, level, shape=mask_shape)
                            for l, k, f in zip(labels, kps, frames)])
         core, edit = np.stack(core), temporal_stabilise(np.stack(edit))
@@ -872,7 +1105,10 @@ def prepare(frames, level, cache: Path, style_prompt: str | None = None,
         style_prompt = dress_code_prompt(people)
     if style_prompt is None:
         style_prompt = default_style_prompt(colour, level)
-    return Prepared(frames, labels, core, edit, kps, colour, style_prompt, draft)
+    ref_imgs = (reference_crops(frames, kps, ids, people, refs)
+                if refs != "none" and people is not None else None)
+    return Prepared(frames, labels, core, edit, kps, colour, style_prompt, draft,
+                    loose, loose_rgb, ref_imgs)
 
 
 def colour_name(rgb) -> str:
@@ -911,6 +1147,11 @@ def dress_code_prompt(people: dict) -> str:
                 "wrapped over all of her hair and her neck, in a colour that matches her own "
                 "top, with her face visible; no hair shows. Her top has a high round neckline "
                 "and a closed back")
+    if any(v.get("top_fit") == "tight" or v.get("bottom_fit") == "tight" for v in main):
+        out += (". Nothing is tight or form-fitting: tight clothes are redrawn loose in the "
+                "same fabric and colour, so skinny jeans or leggings become loose, straight "
+                "wide-leg trousers, and a fitted top becomes a loose, relaxed top that hangs "
+                "away from the body")
     return out
 
 

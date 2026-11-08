@@ -118,7 +118,40 @@
   "flicker": 1.243593551510225,
   "flicker_self": 0.9243665077158515,
   "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 1.9131694861820765
+ },
+ {
+  "option": "D-draft-1.3B-pmask-dress",
+  "residual_skin": 0.1013487044602384,
+  "skin_colour": 0.16303840916298246,
+  "skin_colour_all": 0.06551300078017905,
+  "hair_visible": 0.0,
+  "flicker": 1.243593551510225,
+  "flicker_self": 0.9243665077158515,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 1.9556528806686402
+ },
+ {
+  "option": "D-draft-1.3B-pmask-dress",
+  "residual_skin": 0.1013487044602384,
+  "skin_colour": 0.16303840916298246,
+  "skin_colour_all": 0.06551300078017905,
+  "hair_visible": 0.0,
+  "flicker": 1.243593551510225,
+  "flicker_self": 0.9243665077158515,
+  "psnr_outside": 108.13080360867912,
   "sec_per_frame": 1.9346934114183698
+ },
+ {
+  "option": "D-draft-1.3B-pmask-dress",
+  "residual_skin": 0.1013487044602384,
+  "skin_colour": 0.16303840916298246,
+  "skin_colour_all": 0.06551300078017905,
+  "hair_visible": 0.0,
+  "flicker": 1.243593551510225,
+  "flicker_self": 0.9243665077158515,
+  "psnr_outside": 108.13080360867912,
+  "sec_per_frame": 1.8700261967522758
  },
  {
   "option": "D-draft-1.3B",
