@@ -801,10 +801,11 @@
  titleRe: /\bbrown girl dreaming\b/i,
  authorRe: /woodson|jacqueline/i,
  detail: bookNote("Brown Girl Dreaming (Jacqueline Woodson)", [
- "Hand-verified for Halalit’s family shelf—memoir in verse for older kids and up.",
- "No fantasy magic—nonfiction poetry narrative.",
- "Real religious life on the page: she grows up as one of Jehovah’s Witnesses; her mother’s brother becomes Muslim while in jail—see catalog belief notes.",
- "Preview if your family avoids memoir with real-world religion."
+  "Hand-verified for Halalit’s family shelf—memoir in verse for older kids and up.",
+  "No fantasy magic—nonfiction poetry narrative.",
+  "Owner pass: no romantic storyline and no immodesty.",
+  "Real religious life on the page: she grows up as one of Jehovah’s Witnesses; her mother’s brother becomes Muslim while in jail—see catalog belief notes.",
+  "Preview if your family avoids memoir with real-world religion."
  ]),
  },
  {
@@ -836,12 +837,22 @@
  authorRe: /gaiman|neil/i,
  requiresMagicOptIn: true,
  detail: bookNote("Fortunately, the Milk (Neil Gaiman)", [
- "Hand-verified clean overall.",
- "No alcohol or drug mentions.",
- "Owner Father’s Week pick.",
- "Illustrated short novel—not a board book or a full chapter book; best as read-aloud for young children; older kids can enjoy it too.",
- "Whimsical fantasy (pirates, dinosaurs, time-travel aliens)—Book Quest includes when otherwise clean; exclude magic in Advanced recommendations settings on the play page if needed.",
- "Tall-tale adventure also tosses in gods and other mythic figures played for laughs—not meant as real theology; preview if your family avoids deity or mythology in kids’ fiction."
+  "Hand-verified clean overall.",
+  "No alcohol or drug mentions.",
+  "Owner Father’s Week pick.",
+  "Illustrated short novel—not a board book or a full chapter book; best as read-aloud for young children; older kids can enjoy it too.",
+  "Whimsical fantasy (pirates, dinosaurs, time-travel aliens)—Book Quest includes when otherwise clean; exclude magic in Advanced recommendations settings on the play page if needed.",
+  "Tall-tale adventure also tosses in gods and other mythic figures played for laughs—not meant as real theology; preview if your family avoids deity or mythology in kids’ fiction."
+ ]),
+ },
+ {
+ titleRe: /\bcoraline\b/i,
+ authorRe: /gaiman|neil/i,
+ requiresMagicOptIn: true,
+ detail: bookNote("Coraline (Neil Gaiman)", [
+  "Hand-verified clean on Halalit’s romance and immodesty rules—owner pass: no romantic storyline and no immodesty.",
+  "Fantasy horror (Other World, button eyes)—very scary for younger readers; preview scariness in catalog notes.",
+  "Book Quest includes when otherwise clean—exclude magic in Advanced recommendations settings on the play page if needed."
  ]),
  },
  {
@@ -962,8 +973,9 @@
  titleRe: /\bopposites\b/i,
  authorRe: /boynton|sandra/i,
  detail: bookNote("Opposites (Sandra Boynton)", [
- "Hand-verified clean—board book for young children.",
- "No fantasy magic or religious-belief focus in owner recall."
+  "Hand-verified clean—board book for young children.",
+  "No fantasy magic or religious-belief focus in owner recall.",
+  "Owner pass: no romantic storyline and no immodesty."
  ]),
  },
  {
@@ -2069,11 +2081,12 @@
  authorRe: /winfield\s*martin|emily\s*winfield/i,
  requiresMagicOptIn: true,
  detail: bookNote("Snow and Rose (Emily Winfield Martin)", [
- "Hand-verified clean—great family read; sisters, mother, and a father who vanishes into the woods.",
- "Owner Mother’s Week and Father’s Week pick.",
- "Some scary beats—a huntsman who enjoys killing forest animals, not only for food; preview for sensitive readers.",
- "Fairy-tale fantasy (enchanted woods, spells)—Book Quest includes when otherwise clean; exclude magic in Advanced recommendations settings on the play page if needed.",
- "Best for Older kids—not a learn-to-read picture book."
+  "Hand-verified clean—great family read; sisters, mother, and a father who vanishes into the woods.",
+  "Owner Mother’s Week and Father’s Week pick.",
+  "Owner pass: no romantic storyline and no immodesty.",
+  "Some scary beats—a huntsman who enjoys killing forest animals, not only for food; preview for sensitive readers.",
+  "Fairy-tale fantasy (enchanted woods, spells)—Book Quest includes when otherwise clean; exclude magic in Advanced recommendations settings on the play page if needed.",
+  "Best for Older kids—not a learn-to-read picture book."
  ]),
  },
  {
@@ -2249,9 +2262,10 @@
  authorRe: /park|linda sue/i,
  requiresMagicOptIn: true,
  detail: bookNote("Wing & Claw (Linda Sue Park, trilogy)", [
- "Hand-verified clean across the series—botanical/animal fantasy with herbal magic.",
- "Book Quest includes when otherwise clean—exclude magic in Advanced recommendations settings on the play page if needed.",
- "Owner unsure whether the line belongs on an Earth Week stewardship list—fine for general shelf and Book Quest."
+  "Hand-verified clean across the series—botanical/animal fantasy with herbal magic.",
+  "Owner pass: no romantic storyline and no immodesty across the trilogy.",
+  "Book Quest includes when otherwise clean—exclude magic in Advanced recommendations settings on the play page if needed.",
+  "Owner unsure whether the line belongs on an Earth Week stewardship list—fine for general shelf and Book Quest."
  ]),
  }
 
@@ -2925,16 +2939,6 @@
  "Sibling stress and moving.",
  "Nursing-mother modesty beat is only one panel—easy to miss if you don’t read the whole book; still flagged."
  ]),
- },
- {
- titleRe: /\bcoraline\b/i,
- authorRe: /gaiman/i,
- tier: "user_discretion",
- detail: bookNote("Coraline", [
- "Parent discretion leaning reject—not a hardest auto-reject.",
- "Serious immodesty scene—two female characters undressing (book and film).",
- "Not on Book Quest; Halalit won’t auto-recommend—read the flag and decide for your home."
- ], "Parent discretion leaning reject—preview the immodesty beat; Halalit won’t Book Quest."),
  },
  {
  titleRe: /\bdiary of a wimpy kid\b|\bwimpy kid\b/i,
@@ -6339,10 +6343,10 @@
  "Religious life is on the page: she is raised as one of Jehovah’s Witnesses; meetings and belief are woven into the memoir.",
  "Her mother’s brother becomes Muslim while in jail—a family member’s faith change, described in real life, not make-believe."
  ],
- romance: ["No romantic storyline in owner recall."],
+ romance: ["Owner pass: no romantic storyline and no immodesty."],
  familyNegativity: [
- "Family and community are complicated but formative—not an anti-family polemic.",
- "Preview age and sensitivity for memoir themes."
+  "Family and community are complicated but formative—not an anti-family polemic.",
+  "Preview age and sensitivity for memoir themes."
  ],
  },
  {
@@ -6370,10 +6374,10 @@
  ],
  language: ["No foul or harsh language.", "No alcohol or drug mentions."],
  violence: ["No violence or scary peril—board-book play only."],
- romance: ["No romantic storyline.", "Cartoon animals only—no human immodesty."],
+ romance: ["Owner pass: no romantic storyline and no immodesty."],
  familyNegativity: [
- "Family and parents are not on the page.",
- "No negative family message."
+  "Family and parents are not on the page.",
+  "No negative family message."
  ],
  },
  {
@@ -6420,7 +6424,7 @@
  "Fantasy magic and creature peril are central—not real-world religion.",
  "Book Quest respects magic comfort settings."
  ],
- romance: ["No romantic storyline or immodesty in owner recall."],
+ romance: ["Owner pass: no romantic storyline and no immodesty."],
  familyNegativity: ["Family may be strained in places—preview if you avoid negative family portrayal."]
  },
  {
@@ -6472,10 +6476,10 @@
  "Fairy-tale scariness and enchanted-wood magic—not real-world religion.",
  "Book Quest respects magic comfort settings."
  ],
- romance: ["No romantic storyline in owner recall."],
+ romance: ["Owner pass: no romantic storyline and no immodesty."],
  familyNegativity: [
- "Father vanishes into the woods—loss and worry, not anti-family preaching.",
- "Mother and sisters stay central."
+  "Father vanishes into the woods—loss and worry, not anti-family preaching.",
+  "Mother and sisters stay central."
  ],
  },
  {
@@ -6499,13 +6503,13 @@
  positiveRepresentation: ["Brave child rescues her real parents and learns to appreciate ordinary love."],
  language: ["No foul or harsh language in owner recall."],
  violence: [
- "Psychological horror and an Other World—fantasy magic, very scary for younger readers.",
- "Not real-world religion; preview immodesty and horror in hand-check."
+  "Psychological horror and an Other World—fantasy magic, very scary for younger readers.",
+  "Not real-world religion; preview scariness for younger readers."
  ],
- romance: ["No romantic storyline."],
+ romance: ["Owner pass: no romantic storyline and no immodesty."],
  familyNegativity: [
- "Coraline’s real parents love her; the Other Mother is a monstrous fake.",
- "Not an anti-family book—the arc values real family."
+  "Coraline’s real parents love her; the Other Mother is a monstrous fake.",
+  "Not an anti-family book—the arc values real family."
  ],
  },
  {
