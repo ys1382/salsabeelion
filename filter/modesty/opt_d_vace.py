@@ -84,7 +84,7 @@ def pick_back_keyframe(p: Prepared, n, away_from, min_px=800, gap=8):
 
 
 def run(p: Prepared, seed=0, vace_mode="gray", vace_size="1.3B", steps=30, refine=0,
-        closed_back=False, cover="none", **_):
+        closed_back=False, cover="none", pipe=None, **_):
     """cover: a final guarantee that no must-cover skin is left (the model keeps drawing
     open backs): "fill" paints what is left with the surrounding garment's colour; "vace"
     first gives the model one more pass with that fabric as a hint, then fills."""
@@ -148,7 +148,8 @@ def run(p: Prepared, seed=0, vace_mode="gray", vace_size="1.3B", steps=30, refin
         video.append(Image.fromarray(src).resize((W, H), Image.LANCZOS))
         mask.append(Image.fromarray((mm * 255).astype(np.uint8)).resize((W, H), Image.NEAREST))
 
-    pipe = load(vace_size)
+    if pipe is None:
+        pipe = load(vace_size)
     who = "a person " if p.style_prompt.startswith("wearing") else ""
     prompt = (f"A realistic video of {who}{p.style_prompt}. The clothing moves naturally "
               f"with the body, consistent fabric and colour in every frame.")
