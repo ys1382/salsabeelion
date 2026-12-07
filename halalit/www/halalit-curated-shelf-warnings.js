@@ -246,7 +246,8 @@
  requiresMagicOptIn: true,
  detail: bookNote("The Prince of Nowhere (Rochelle Hassan)", [
  "Hand-verified clean cover to cover.",
- "Enchanted mist, magic letters, and a shape-shifting friend. A pass if your family doesn’t read fantasy magic."
+ "Enchanted mist, magic letters, and a shape-shifting friend. A pass if your family doesn’t read fantasy magic.",
+ "No alcohol or drug focus in owner recall—see catalog notes."
  ]),
  },
  {
@@ -1358,7 +1359,11 @@
  {
  titleRe: /\bthe enormous crocodile\b|\benormous crocodile\b/i,
  authorRe: /dahl|roald/i,
- detail: "Hand-verified for Halalit’s family shelf: The Enormous Crocodile reads as clean.",
+ detail: bookNote("The Enormous Crocodile (Roald Dahl)", [
+ "Hand-verified for Halalit’s family shelf.",
+ "Cartoon villainy—a greedy crocodile plots to eat children; his tricks fail.",
+ "No alcohol or drug mentions in owner recall."
+ ]),
  },
  {
  titleRe: /\bthe magic finger\b|\bmagic finger\b/i,
@@ -1690,7 +1695,8 @@
  requiresSubstanceOptIn: true,
  detail: bookNote("Happily for Now (Kelly Jones)", [
  "Hand-verified clean.",
- "Family negativity and addiction/rehab themes for a parent character.",
+ "The heroine stays with her great-aunt while her mother is in rehab; mother’s addiction is implied, not glamorized.",
+ "See catalog family and substance notes.",
  "Book Quest includes when otherwise clean—exclude negative family portrayal and/or alcohol/drug-related content in Advanced recommendations settings on the play page if needed."
  ]),
  },
@@ -1857,8 +1863,9 @@
  detail: bookNote("To Kill a Mockingbird (Harper Lee)", [
  "Hand-verified.",
  "Owner Father’s Week pick—Atticus/father figure central.",
- "Racism and drugs shown; story condemns them.",
- "Morphine-for-the-dying beat—parent discretion.",
+ "Racism and injustice are central; the story condemns them.",
+ "Mrs. Dubose breaks free from morphine (opium-related medicine) before she dies—not glamorized.",
+ "Dolphus Raymond lets people believe he drinks from a bag in public; he is actually drinking soda.",
  "Book Quest includes when otherwise clean—exclude alcohol/drug-related content in Advanced recommendations settings on the play page if needed."
  ]),
  },
@@ -6181,6 +6188,98 @@
  "No anti-family message; the mother is briefly away, not portrayed as distant or dismissed.",
  "The father’s relationship with his son and daughter is warm, attentive, and good-humored throughout.",
  "Shared storytelling between parent and child is framed positively—present fatherhood rather than neglect or family conflict."
+ ],
+ },
+ {
+ titleRe: /\bto kill a mockingbird\b/i,
+ authorRe: /lee|harper/i,
+ positiveRepresentation: [
+ "Atticus models standing up for justice even when the town turns cruel—fatherhood and moral courage are central.",
+ "The story condemns racism and mob injustice; compassion is held up over prejudice."
+ ],
+ language: [
+ "Period-appropriate racist language appears and is framed as wrong—preview with sensitive readers.",
+ "Mrs. Dubose is dying and fights to break free from morphine (opium-related medicine)—struggle shown, not glamorized.",
+ "Dolphus Raymond lets Maycomb think he drinks liquor from a paper bag in public; he is actually drinking soda—illusion only, not drunkard culture."
+ ],
+ violence: [
+ "Racist violence and trial injustice are central themes—not graphic splatter in owner recall, but serious and scary for younger readers.",
+ "Preview court, jail, and attack beats with age and sensitivity in mind."
+ ],
+ romance: ["No romantic storyline for the child protagonists.", "No immodesty focus in owner recall."],
+ familyNegativity: [
+ "Atticus is a devoted single father—Scout and Jem are loved and guided, not dismissed.",
+ "Some townspeople and relatives carry prejudice; that is social cruelty, not an anti-family series message.",
+ "Mrs. Dubose is harsh on the surface but her private morphine battle complicates the portrait."
+ ],
+ },
+ {
+ titleRe: /\bhappily for now\b/i,
+ authorRe: /jones|kelly/i,
+ positiveRepresentation: [
+ "Slice-of-life warmth with a great-aunt household while the heroine waits out a hard season at home.",
+ "Hope that families can heal when a parent seeks help."
+ ],
+ language: [
+ "No foul or harsh language in owner recall.",
+ "Parent addiction and rehab are on the page—mother is away getting treatment; substance use is not glamorized."
+ ],
+ violence: ["No scary violence or gore in owner recall."],
+ romance: ["No romantic storyline or immodesty in owner recall."],
+ familyNegativity: [
+ "Mother is absent in rehab; the heroine lives with her great-aunt for a while—strain and worry, not “family is bad.”",
+ "Great-aunt care is the safe landing in owner recall; preview if you avoid negative family portrayal or substance themes."
+ ],
+ },
+ {
+ titleRe: /\bthe enormous crocodile\b|\benormous crocodile\b/i,
+ authorRe: /dahl|roald/i,
+ positiveRepresentation: [
+ "Roald Dahl humor—the crocodile’s greedy schemes are thwarted; the tone is playful menace, not nihilism."
+ ],
+ language: ["No foul or harsh language.", "No alcohol or drug mentions."],
+ violence: [
+ "Cartoon scariness—a crocodile plots to eat children; tricks and chomping are played for laughs more than gore.",
+ "Preview very young readers who are sensitive to “eat you” villainy."
+ ],
+ romance: ["No romantic storyline."],
+ familyNegativity: [
+ "Family and parents are not on the page.",
+ "No anti-family message."
+ ],
+ },
+ {
+ titleRe: /\bprince of nowhere\b/i,
+ authorRe: /hassan|rochelle/i,
+ positiveRepresentation: [
+ "Friendship, letters, and patience—a heroine chases belonging and finds allies in unexpected places."
+ ],
+ language: ["No foul or harsh language.", "No alcohol or drug mentions."],
+ violence: [
+ "Middle-grade fantasy peril in owner recall—not mature gore.",
+ "Enchanted mist, magic letters, and a shape-shifting friend imply fantasy magic throughout."
+ ],
+ romance: ["No romantic storyline or immodesty in owner recall."],
+ familyNegativity: [
+ "Family and parents are not the main focus in owner recall.",
+ "No anti-family sermon—strain may appear, but the arc is adventure and connection."
+ ],
+ },
+ {
+ titleRe: /\bmoo,?\s*baa,?\s*la la la\b|\bmoo baa la la la\b/i,
+ authorRe: /boynton|sandra/i,
+ positiveRepresentation: [
+ "Toddler-friendly animal sounds and silliness—each creature says its natural noise until the silly “La la la” punchline."
+ ],
+ language: ["No foul or harsh language.", "No alcohol or drug mentions."],
+ violence: ["No violence or scary peril—board-book play only."],
+ romance: [
+ "No romantic storyline.",
+ "Cartoon animals only—no human immodesty on the page."
+ ],
+ familyNegativity: [
+ "Family and parents are not on the page.",
+ "No negative family message—pure read-aloud fun."
  ],
  },
  ];
