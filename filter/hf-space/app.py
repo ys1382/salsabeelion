@@ -19,7 +19,11 @@ try:
 except ImportError:  # local dev without HF runtime
     spaces = None
 
-FILTER_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parent
+if (_ROOT / "modesty").is_dir():
+    FILTER_ROOT = _ROOT
+else:
+    FILTER_ROOT = _ROOT.parent
 sys.path.insert(0, str(FILTER_ROOT))
 
 from modesty.common import prepare, read_frames, write_video  # noqa: E402
