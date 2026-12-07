@@ -127,6 +127,75 @@
     return true;
   }
 
+  function noteLinesHaveContent(lines) {
+    return !!(lines && lines.length);
+  }
+
+  /** All-clear / absent phrasing — show inline, not expandable. */
+  function isClearanceNoteLine(line) {
+    var s = String(line || "")
+      .replace(/<[^>]+>/g, "")
+      .trim();
+    if (!s) return true;
+    if (/^nothing noted yet\.?$/i.test(s)) return true;
+    if (/\bnot present\b/i.test(s)) return true;
+    if (/^no\s+/i.test(s) && !/^no\s+anti-family/i.test(s)) return true;
+    return false;
+  }
+
+  function shouldExpandHalalitNotes(lines) {
+    if (!noteLinesHaveContent(lines)) return false;
+    for (var i = 0; i < lines.length; i++) {
+      if (!isClearanceNoteLine(lines[i])) return true;
+    }
+    return false;
+  }
+
+  function expandNoteSummary(lines) {
+    var first = String(lines[0] || "").replace(/<[^>]+>/g, "").trim();
+    if (first.length > 76) first = first.slice(0, 76) + "…";
+    if (lines.length > 1) return first + " · +" + (lines.length - 1) + " more";
+    return first || lines.length + " notes";
+  }
+
+  function renderFlagListHtml(lines) {
+    if (!noteLinesHaveContent(lines)) return '<p class="muted">Nothing noted yet.</p>';
+    if (!shouldExpandHalalitNotes(lines)) {
+      var plain = "<ul>";
+      for (var p = 0; p < lines.length; p++) {
+        plain += "<li>" + formatHalalitFlagLine(lines[p]) + "</li>";
+      }
+      return plain + "</ul>";
+    }
+    var inner = "<ul>";
+    for (var j = 0; j < lines.length; j++) {
+      inner += "<li>" + formatHalalitFlagLine(lines[j]) + "</li>";
+    }
+    inner += "</ul>";
+    return (
+      '<details class="halalit-note-expand">' +
+      '<summary class="halalit-note-expand__sum">' +
+      escapeHtml(expandNoteSummary(lines)) +
+      "</summary>" +
+      '<div class="halalit-note-expand__body">' +
+      inner +
+      "</div></details>"
+    );
+  }
+
+  function formatHalalitFlagLine(line) {
+    var s = String(line || "");
+    var idx = s.indexOf(":");
+    if (idx > 0 && idx < 56) {
+      var label = s.slice(0, idx);
+      var rest = s.slice(idx + 1).replace(/^\s+/, "");
+      if (rest && label.indexOf("\n") === -1) {
+        return "<strong>" + escapeHtml(label) + ":</strong> " + escapeHtml(rest);
+      }
+    }
+    return escapeHtml(s);
+  }
+
   function escapeHtml(s) {
     return String(s)
       .replace(/&/g, "&amp;")
@@ -2057,7 +2126,13 @@
     var label = String(row.label || "");
     for (var i = 0; i < boxes.length; i++) {
       var key = boxes[i].id;
-      if (key === "language" && (id === "crude_profanity" || label === "Language" || label === "Harsh swearing or slurs"))
+      if (
+        key === "language" &&
+        (id === "crude_profanity" ||
+          label === "Language" ||
+          label === "Foul and harsh language" ||
+          label === "Harsh swearing or slurs")
+      )
         return true;
       if (
         key === "violence" &&
@@ -2071,6 +2146,15 @@
         return true;
       if (key === "positiveRepresentation" && (id === "positive_representation" || label === "Positive representation"))
         return true;
+      if (
+        key === "familyNegativity" &&
+        (id === "family_portrayed_negatively" ||
+          id === "family_tone" ||
+          label === "Family portrayed harshly" ||
+          label === "Family and parents" ||
+          label === "Family is portrayed negatively")
+      )
+        return true;
     }
     return false;
   }
@@ -2080,12 +2164,19 @@
     var labels =
       (Cur && Cur.categoryClarifyingLabels) || {
         positiveRepresentation: "Positive representation",
-        language: "Language",
+        language: "Foul and harsh language",
         violence: "Violence and scariness",
         romance: "Romance",
+        familyNegativity: "Family and parents",
       };
     var order =
-      (Cur && Cur.categoryClarifyingOrder) || ["positiveRepresentation", "language", "violence", "romance"];
+      (Cur && Cur.categoryClarifyingOrder) || [
+        "positiveRepresentation",
+        "language",
+        "violence",
+        "romance",
+        "familyNegativity",
+      ];
     var written = {};
     var hit = ownerCategoryBoxes(report);
     for (var i = 0; i < hit.length; i++) {
@@ -2106,15 +2197,9 @@
       var box = boxes[i];
       var lines = box.lines || [];
       html += '<div class="bookcheck-halalit-note">';
-      html += '<p class="bookcheck-halalit-note-title">' + escapeHtml(box.label) + "</p><ul>";
-      if (!lines.length) {
-        html += '<li class="muted">No note yet.</li>';
-      } else {
-        for (var n = 0; n < lines.length; n++) {
-          html += "<li>" + escapeHtml(lines[n]) + "</li>";
-        }
-      }
-      html += "</ul></div>";
+      html += '<p class="bookcheck-halalit-note-title">' + escapeHtml(box.label) + "</p>";
+      html += renderFlagListHtml(lines);
+      html += "</div>";
     }
     return html;
   }
