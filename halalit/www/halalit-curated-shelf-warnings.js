@@ -802,7 +802,9 @@
  authorRe: /woodson|jacqueline/i,
  detail: bookNote("Brown Girl Dreaming (Jacqueline Woodson)", [
  "Hand-verified for Halalit’s family shelf—memoir in verse for older kids and up.",
- "No fantasy magic in owner recall; not a belief-or-mythology focused title."
+ "No fantasy magic—nonfiction poetry narrative.",
+ "Real religious life on the page: she grows up as one of Jehovah’s Witnesses; her mother’s brother becomes Muslim while in jail—see catalog belief notes.",
+ "Preview if your family avoids memoir with real-world religion."
  ]),
  },
  {
@@ -6327,12 +6329,15 @@
  titleRe: /\bbrown girl dreaming\b/i,
  authorRe: /woodson|jacqueline/i,
  positiveRepresentation: [
- "Memoir in verse about growing up Black in the 1960s–70s—family, place, and finding a writer’s voice."
+ "Memoir in verse about growing up Black in the 1960s–70s—family, place, and finding a writer’s voice.",
+ "Faith and community are part of how she remembers childhood—not a fantasy story."
  ],
  language: ["No foul or harsh language in owner recall.", "No alcohol or drug mentions in owner recall."],
  violence: [
  "Real-history hardship and racism appear—not graphic splatter, but emotional weight for younger readers.",
- "No fantasy magic; not a religious-belief or mythology-centered book in owner recall."
+ "No fantasy magic—nonfiction poetry throughout.",
+ "Religious life is on the page: she is raised as one of Jehovah’s Witnesses; meetings and belief are woven into the memoir.",
+ "Her mother’s brother becomes Muslim while in jail—a family member’s faith change, described in real life, not make-believe."
  ],
  romance: ["No romantic storyline in owner recall."],
  familyNegativity: [
