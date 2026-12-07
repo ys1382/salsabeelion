@@ -1,0 +1,9 @@
+# Media credits — Bane of Extinction
+
+Codex art for learned organisms comes from the camera scan path:
+a new semi-realistic field-guide still matched to the identified species
+(and life stage when known). Raw camera photos are not kept.
+
+Earlier demo subject cutouts (California poppy, common sunflower,
+sweetheart philodendron) and an unused Kaldari poppy reference photo
+were removed once Demo shortcuts left the wildlife codex.

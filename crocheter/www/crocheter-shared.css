@@ -6,6 +6,10 @@
   --accent: #6b8f71;
   --line: #e5dfd4;
 }
+html {
+  overscroll-behavior-x: none;
+}
+
 * { box-sizing: border-box; }
 body {
   margin: 0;
@@ -501,4 +505,8 @@ body.focus-mode .steps li.current { display: grid; border: none; padding: 1.5rem
 .toast.show {
   transform: translateX(-50%) translateY(0);
   opacity: 1;
+}
+
+html.auth-checking body {
+  visibility: hidden;
 }

@@ -1,0 +1,1261 @@
+{
+  "title": "Dragon's Brew",
+  "premise": "You live on this block. Before you head out, a community elder wants to see you \u2014 then Dragon's Brew is the kindest place to start the week.",
+  "hidden_truth": "The neighborhood already decided you belong here. The learning card is how they show it, not a test.",
+  "seed": "maestro-odyssey-dragons-brew-week-one",
+  "goal": {
+    "summary": "settle in at Dragon's Brew",
+    "detail": "Talk with the elder, go inside the caf\u00e9, meet Mara, and read the menu and house rules. Listening in a public room counts."
+  },
+  "items": [
+    {
+      "id": "learning_card",
+      "name": "a prepaid learning card",
+      "text": "About a week's meals at the counter \u2014 400 pesos. When the balance reads zero, that's the end of it. No borrowing past zero."
+    },
+    {
+      "id": "logs",
+      "name": "a bundle of logs",
+      "text": "Wood from the dead tree, carried in your sack."
+    }
+  ],
+  "map": {
+    "width": 40,
+    "height": 30,
+    "base_terrain": "grass",
+    "regions": [
+      {
+        "terrain": "dirt",
+        "x": 6,
+        "y": 12,
+        "w": 26,
+        "h": 12
+      },
+      {
+        "terrain": "water",
+        "x": 32,
+        "y": 3,
+        "w": 6,
+        "h": 5
+      }
+    ],
+    "paths": [
+      {
+        "points": [
+          {
+            "x": 4,
+            "y": 20
+          },
+          {
+            "x": 20,
+            "y": 20
+          },
+          {
+            "x": 20,
+            "y": 13
+          }
+        ],
+        "width": 2
+      }
+    ],
+    "shade_paths": [
+      {
+        "id": "forest_path",
+        "enters": "forest_clearing",
+        "mouth": {
+          "x": 0,
+          "y": 6,
+          "w": 2,
+          "h": 4
+        },
+        "return": {
+          "x": 3,
+          "y": 8
+        }
+      }
+    ]
+  },
+  "player_start": {
+    "x": 10,
+    "y": 11
+  },
+  "objects": [
+    {
+      "id": "dragons_brew",
+      "asset": "building.house_hay_2",
+      "x": 14,
+      "y": 5
+    },
+    {
+      "id": "sugarplum_tree",
+      "asset": "tree.tree_emerald_2",
+      "x": 28,
+      "y": 9
+    },
+    {
+      "id": "elder_house",
+      "asset": "building.house_hay_1",
+      "x": 2,
+      "y": 16
+    },
+    {
+      "id": "player_house",
+      "asset": "building.house_hay_1",
+      "x": 8,
+      "y": 4
+    },
+    {
+      "id": "tree_n",
+      "asset": "tree.tree_emerald_4",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "border_tree_nw",
+      "asset": "tree.tree_emerald_2",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "id": "border_tree_s",
+      "asset": "tree.tree_emerald_4",
+      "x": 0,
+      "y": 10
+    },
+    {
+      "id": "border_tree_s_front",
+      "asset": "tree.tree_emerald_2",
+      "x": 3,
+      "y": 10
+    },
+    {
+      "id": "border_bush_elder_a",
+      "asset": "tree.bush_emerald_3",
+      "x": 0,
+      "y": 16
+    },
+    {
+      "id": "border_bush_elder_b",
+      "asset": "tree.bush_emerald_3",
+      "x": 0,
+      "y": 18
+    },
+    {
+      "id": "border_bush_elder_c",
+      "asset": "tree.bush_emerald_4",
+      "x": 0,
+      "y": 20
+    },
+    {
+      "id": "border_tree_s2",
+      "asset": "tree.tree_emerald_2",
+      "x": 0,
+      "y": 22
+    },
+    {
+      "id": "tree_s",
+      "asset": "tree.tree_emerald_2",
+      "x": 0,
+      "y": 26
+    },
+    {
+      "id": "tree_e",
+      "asset": "tree.tree_emerald_4",
+      "x": 34,
+      "y": 22
+    },
+    {
+      "id": "bush_a",
+      "asset": "tree.bush_emerald_1",
+      "x": 12,
+      "y": 24
+    },
+    {
+      "id": "bush_b",
+      "asset": "tree.bush_emerald_3",
+      "x": 24,
+      "y": 24
+    },
+    {
+      "id": "lamp_w",
+      "asset": "prop.lamppost_3",
+      "x": 9,
+      "y": 12
+    },
+    {
+      "id": "lamp_e",
+      "asset": "prop.lamppost_3",
+      "x": 25,
+      "y": 12
+    },
+    {
+      "id": "well",
+      "asset": "building.well_hay_1",
+      "x": 28,
+      "y": 16
+    }
+  ],
+  "interactables": [
+    {
+      "id": "cafe_door",
+      "asset": "building.house_hay_2",
+      "x": 14,
+      "y": 5,
+      "text": "Warm light, a counter, and the smell of coffee. Every species is welcome here.",
+      "beat": "",
+      "on": "dragons_brew",
+      "gives_item": "",
+      "needs_item": "",
+      "locked_text": ""
+    },
+    {
+      "id": "cafe_sign",
+      "asset": "prop.sign_1",
+      "x": 24,
+      "y": 10,
+      "text": "Dragon's Brew \u2014 neighborhood caf\u00e9. Come in. Sit. Order at the counter.",
+      "beat": "",
+      "on": "",
+      "gives_item": "",
+      "needs_item": "",
+      "locked_text": ""
+    },
+    {
+      "id": "card_basket",
+      "asset": "prop.basket_empty",
+      "x": 8,
+      "y": 16,
+      "text": "A prepaid learning card, waiting where the elder said it would be.",
+      "beat": "card_granted",
+      "on": "",
+      "gives_item": "learning_card",
+      "needs_item": "",
+      "locked_text": ""
+    },
+    {
+      "id": "street_bench",
+      "asset": "prop.bench_1",
+      "x": 22,
+      "y": 14,
+      "text": "A bench on the dirt path, facing Dragon's Brew. Good for catching your breath.",
+      "beat": "",
+      "on": "",
+      "gives_item": "",
+      "needs_item": "",
+      "locked_text": ""
+    },
+    {
+      "id": "home_door",
+      "asset": "building.house_hay_1",
+      "x": 8,
+      "y": 4,
+      "text": "Your place on the block. Small, and yours.",
+      "beat": "",
+      "on": "player_house",
+      "gives_item": "",
+      "needs_item": "",
+      "locked_text": ""
+    }
+  ],
+  "npcs": [
+    {
+      "id": "elder",
+      "x": 9,
+      "y": 18,
+      "name": "Elder",
+      "role": "block elder",
+      "persona": "Warm, practical, looks after the block without making a fuss.",
+      "secret": "Glad the neighborhood still looks after people who want to learn it properly.",
+      "could_know": "Lives on this street and keeps the learning cards; sends newcomers to Dragon's Brew first",
+      "opener": "Good morning, dear. I'm one of the elders who helps look after this block. You've been part of the neighborhood for a while now.",
+      "movement": "idle",
+      "tint": "#d4af6a",
+      "takes": ["gooseberries"],
+      "wants_item": "",
+      "gives_item": "",
+      "reveal_beat": "",
+      "scripted_lines": [
+        "Good morning, dear. I'm one of the elders who helps look after this block. You've been part of the neighborhood for a while now.",
+        "When someone wants to learn the block properly \u2014 not just pass through like a tourist \u2014 the community keeps a learning card for them. I'd like you to have one.",
+        "I'm loading yours with about a week's worth of meals at the counter \u2014 400 pesos. Use it when you order. When the balance reads zero, that's the end of it. We don't borrow past zero, so you never owe more than what's on the card.",
+        "Dragon's Brew down the path is the kindest place to start. It's a warm room with a good counter, and every species is welcome there. Take your mornings there when you're ready.",
+        "While you're there, notice the menu, the house rules on the wall, and the people who share the room \u2014 not gossip, nothing like that. Just what a good neighbor would notice, with kind eyes.",
+        "On the same weekday next week, I'll check in with you. Tell me your favorite drink and your favorite food \u2014 the way they say it there, with something extra like con leche.",
+        "The card is in the basket by my door \u2014 take it when you're ready. The street is waiting."
+      ]
+    },
+    {
+      "id": "mara",
+      "x": 19,
+      "y": 13,
+      "inside": "dragons_brew",
+      "inside_x": 7,
+      "inside_y": 4,
+      "name": "Mara",
+      "role": "barista",
+      "persona": "Smart, gentle, keeps her mouth shut when she wants. Makes the room feel safe.",
+      "secret": "Notices more than she says, and will not pass table talk.",
+      "could_know": "Works the counter at Dragon's Brew every morning and sees who comes through the door",
+      "opener": "You're fine \u2014 take your time. The board is there when you're ready.",
+      "movement": "idle",
+      "tint": "#241c1e",
+      "look": "campire",
+      "wants_item": "",
+      "reveal_beat": "mara_campire",
+      "scripted_lines": [
+        "Laughs gently, and waves a hand as if waving away your nervousness. \"You're fine, there's not a lot of my kind in this area. I'm a \u00c7ampire\u2014vampire and werecat somewhere down the line. The wings plus the tail are a fun conversation starter.\"",
+        "When you're ready, the drink menu is on the wall. Have a look \u2014 then I can take your order.",
+        "What's your order?"
+      ]
+    },
+    {
+      "id": "iguana_neighbor",
+      "x": 24,
+      "y": 16,
+      "inside": "dragons_brew",
+      "inside_x": 11,
+      "inside_y": 7,
+      "facing": "up",
+      "weekdays": ["Monday", "Tuesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "name": "Iguana neighbor",
+      "role": "marine iguana lizardfolk",
+      "species": "lizardfolk",
+      "persona": "Plain-spoken, tired of policy talk, not looking for a fight.",
+      "secret": "Worried the sea routes are getting harder for ordinary people, not because merfolk started it.",
+      "could_know": "Sits at Dragon's Brew on Mondays with her riverfolk friend; hears ferry and sea-region news",
+      "opener": "Morning. We're just talking ferries \u2014 nothing dramatic.",
+      "movement": "idle",
+      "tint": "#3f8f5a",
+      "wants_item": "",
+      "reveal_beat": "sea_talk",
+      "scripted_lines": [
+        "They're not ferrying people in the sea region the way they used to. Policy, not a brawl.",
+        "Merfolk aren't picking fights. Humans tightened the lines. She's curt because she's tired, not because she hates the room."
+      ]
+    },
+    {
+      "id": "riverfolk_neighbor",
+      "x": 26,
+      "y": 17,
+      "inside": "dragons_brew",
+      "inside_x": 11,
+      "inside_y": 3,
+      "facing": "down",
+      "weekdays": ["Monday", "Tuesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "name": "Riverfolk neighbor",
+      "role": "river merfolk",
+      "species": "riverfolk",
+      "persona": "Steady, low voice, careful with other people's business.",
+      "secret": "Would rather keep the caf\u00e9 a warm room than a news desk.",
+      "could_know": "Monday mornings at the caf\u00e9 with the iguana neighbor; knows the river and the coast both",
+      "opener": "Coffee first. News second, if you want it.",
+      "movement": "idle",
+      "tint": "#4a6b4e",
+      "wants_item": "",
+      "scripted_lines": [
+        "I work the water. People still need to get home. Closing ferries doesn't make anyone safer \u2014 it just makes them late.",
+        "Give the sea table room if you see it later this week. Respect, not fear. They're not the ones starting trouble."
+      ]
+    },
+    {
+      "id": "werewolf_fiance",
+      "x": 22,
+      "y": 16,
+      "inside": "dragons_brew",
+      "inside_x": 1,
+      "inside_y": 8,
+      "facing": "right",
+      "weekdays": [
+        "Tuesday"
+      ],
+      "name": "Werewolf fianc\u00e9",
+      "role": "werewolf fianc\u00e9, here as a person",
+      "species": "werewolf",
+      "persona": "Calm, plain, keeps the table easy.",
+      "secret": "His other shape stays home. The caf\u00e9 gets the person.",
+      "could_know": "Sits at Dragon's Brew on Tuesdays with his sister and a vampire friend",
+      "opener": "Morning. This is me \u2014 no wolf shape.",
+      "movement": "idle",
+      "tint": "#6e6e72",
+      "wants_item": "",
+      "scripted_lines": [
+        "My sister came with me. We're here for the tea.",
+        "My sister came with us. That's how we sit in public."
+      ]
+    },
+    {
+      "id": "werewolf_sister",
+      "x": 23,
+      "y": 15,
+      "inside": "dragons_brew",
+      "inside_x": 5,
+      "inside_y": 8,
+      "facing": "left",
+      "weekdays": [
+        "Tuesday"
+      ],
+      "name": "Werewolf sister",
+      "role": "werewolf sister and chaperone, here as a person",
+      "species": "werewolf",
+      "persona": "Steady, looks after the table without making a fuss.",
+      "secret": "She can hold a person-shape when she wants. Today she simply does.",
+      "could_know": "Comes to Dragon's Brew on Tuesdays with her brother and their vampire friend",
+      "opener": "I'm his sister. I came with them.",
+      "movement": "idle",
+      "tint": "#6e6e72",
+      "wants_item": "",
+      "scripted_lines": [
+        "I came with my brother. He likes this table.",
+        "The tea is good. We'll stay on this side."
+      ]
+    },
+    {
+      "id": "vampire_neighbor",
+      "x": 25,
+      "y": 16,
+      "inside": "dragons_brew",
+      "inside_x": 0,
+      "inside_y": 7,
+      "facing": "right",
+      "weekdays": [
+        "Tuesday"
+      ],
+      "name": "Vampire neighbor",
+      "role": "vampire woman",
+      "species": "vampire",
+      "persona": "Quiet, polite, pale, not trying to be dramatic.",
+      "secret": "She likes the room because nobody treats pale as a costume.",
+      "could_know": "Shares the Tuesday table with the werewolf pair; orders like everyone else",
+      "opener": "I'm a vampire. The pale is just how I look.",
+      "movement": "idle",
+      "tint": "#e8e6ee",
+      "wants_item": "",
+      "scripted_lines": [
+        "T\u00e9 is a good idea, when you're ready to order.",
+        "We're not here to make a fuss. Just the table."
+      ]
+    },
+    {
+      "id": "family_neighbor",
+      "x": 21,
+      "y": 16,
+      "inside": "dragons_brew",
+      "inside_x": 10,
+      "inside_y": 2,
+      "facing": "down",
+      "weekdays": ["Wednesday"],
+      "name": "Family neighbor",
+      "role": "human, here with family",
+      "persona": "Warm, ordinary, glad to sit down for a meal.",
+      "secret": "Nothing hidden. Breakfast is the whole visit.",
+      "could_know": "Comes to Dragon's Brew on Wednesday mornings with two relatives",
+      "opener": "Morning. We came in for breakfast.",
+      "movement": "idle",
+      "takes": ["blueberries", "gooseberries"],
+      "wants_item": "",
+      "scripted_lines": [
+        "Morning. We came in for breakfast.",
+        "Café con leche is my favorite."
+      ]
+    },
+    {
+      "id": "family_brother",
+      "x": 22,
+      "y": 17,
+      "inside": "dragons_brew",
+      "inside_x": 10,
+      "inside_y": 7,
+      "facing": "up",
+      "weekdays": ["Wednesday"],
+      "name": "Family brother",
+      "role": "human brother",
+      "persona": "Easy, hungry, not in a hurry.",
+      "secret": "He just likes the food.",
+      "could_know": "Shares the Wednesday table with his sister and their aunt",
+      "opener": "The tostada is my favorite.",
+      "movement": "idle",
+      "takes": ["logs", "gooseberries"],
+      "wants_item": "",
+      "scripted_lines": [
+        "The tostada is my favorite.",
+        "I'm glad this room has space for everyone, humans included."
+      ]
+    },
+    {
+      "id": "family_aunt",
+      "x": 23,
+      "y": 16,
+      "inside": "dragons_brew",
+      "inside_x": 12,
+      "inside_y": 2,
+      "facing": "left",
+      "weekdays": ["Wednesday"],
+      "name": "Family aunt",
+      "role": "human aunt",
+      "persona": "Settled, kind, content to linger.",
+      "secret": "She likes a quiet table.",
+      "could_know": "Sits with the Wednesday family and is not looking for news",
+      "opener": "We'll take our time.",
+      "movement": "idle",
+      "takes": ["gooseberries"],
+      "wants_item": "",
+      "scripted_lines": [
+        "We'll take our time.",
+        "The food is warm, and that's enough."
+      ]
+    },
+    {
+      "id": "family_child",
+      "x": 24,
+      "y": 16,
+      "inside": "dragons_brew",
+      "inside_x": 10,
+      "inside_y": 5,
+      "facing": "right",
+      "weekdays": ["Wednesday"],
+      "name": "Family child",
+      "role": "human child",
+      "persona": "Busy, happy, stays near the family table.",
+      "secret": "Nothing hidden. They just want to run.",
+      "could_know": "Runs around the Wednesday family table",
+      "opener": "I'm staying by the table.",
+      "movement": "table_run",
+      "look": "child",
+      "takes": [],
+      "wants_item": "",
+      "scripted_lines": [
+        "I'm staying by the table."
+      ]
+    }
+  ],
+  "enemies": [],
+  "beats": [
+    {
+      "id": "card_granted",
+      "desc": "The community elder granted a prepaid learning card for about a week of neighborhood meals.",
+      "hint": "Someone on this block wanted to see you before you headed out."
+    },
+    {
+      "id": "mara_campire",
+      "desc": "Mara, the barista, is a \u00c7ampire \u2014 vampire and werecat somewhere down the line.",
+      "hint": "The woman at the counter has wings and a cat tail, and she laughs gently."
+    },
+    {
+      "id": "menu_read",
+      "desc": "Dragon's Brew serves a small generic menu that opens through the week, priced in pesos.",
+      "hint": "There's a drink board on the wall inside."
+    },
+    {
+      "id": "house_rules",
+      "desc": "The house will not serve customer blood, bovine blood, or lizard or cow meat, and it refuses racism, fighting, smoking, and alcohol.",
+      "hint": "An erasable board and a fixed sign hang in the caf\u00e9."
+    },
+    {
+      "id": "sea_talk",
+      "desc": "Sea-region ferries are tightening because of human policy, not because merfolk started fights.",
+      "hint": "Two neighbors at a table are talking about the water, not gossiping."
+    }
+  ],
+  "ending": {
+    "condition_beats": [
+      "card_granted",
+      "mara_campire",
+      "menu_read",
+      "house_rules"
+    ],
+    "finale": "You've found your mornings. Dragon's Brew will still be here tomorrow \u2014 same counter, same pesos, same warm room. The elder will want to hear what you noticed, with kind eyes."
+  },
+  "rival": {},
+  "interiors": {
+    "dragons_brew": {
+      "room": {
+        "x": 14,
+        "y": 10
+      },
+      "objects": [
+        {
+          "id": "cafe_table",
+          "asset": "prop.table_medium_1",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "cafe_neighbors_table",
+          "asset": "prop.table_medium_1",
+          "x": 10,
+          "y": 4
+        },
+        {
+          "id": "cafe_plant",
+          "asset": "prop.plant_2",
+          "x": 1,
+          "y": 5
+        },
+        {
+          "id": "dish_cart",
+          "asset": "prop.crate_large_empty",
+          "x": 4,
+          "y": 2
+        }
+      ],
+      "interactables": [
+        {
+          "id": "drink_menu",
+          "asset": "prop.sign_2",
+          "x": 9,
+          "y": 1,
+          "text": "Hoy / today\n\ncaf\u00e9 \u2014 35 pesos (coffee)\nt\u00e9 \u2014 30 pesos (tea)\nmuffin \u2014 28 pesos\n\nMore of the board opens as the week goes on. One language at a time on the wall.",
+          "beat": "menu_read",
+          "on": "",
+          "gives_item": "",
+          "needs_item": "",
+          "locked_text": ""
+        },
+        {
+          "id": "house_board",
+          "asset": "prop.bulletinboard_1",
+          "x": 1,
+          "y": 1,
+          "text": "House rules\n\nNo customer (sentient / people) blood served here.\nNo bovine blood served here.\nNo lizard or cow meat.\nFish is fine.\n\nWe reserve the right to refuse service due to\n- Racism\n- Predator-Attitude\n- Fighting\n- Loud Arguments\n- Smoking\n- Drinking Alcohol\n- And picking on customers for any not-aforementioned reasons.\n\nStrike of the week: the board is blank today \u2014 nothing pulled from the menu.",
+          "beat": "house_rules",
+          "on": "",
+          "gives_item": "",
+          "needs_item": "",
+          "locked_text": ""
+        },
+        {
+          "id": "dish_cart",
+          "asset": "prop.crate_large_empty",
+          "x": 4,
+          "y": 2,
+          "text": "The dish cart. Cups and plates go here to be washed.",
+          "beat": "",
+          "on": "dish_cart",
+          "gives_item": "",
+          "needs_item": "",
+          "locked_text": ""
+        },
+        {
+          "id": "cafe_seat",
+          "asset": "prop.bench_3",
+          "x": 5,
+          "y": 5,
+          "text": "Your table. Sit if you like \u2014 the room is for lingering.",
+          "beat": "",
+          "on": "",
+          "gives_item": "",
+          "needs_item": "",
+          "locked_text": ""
+        }
+      ]
+    },
+    "player_house": {
+      "floor": "planks",
+      "room": {
+        "x": 12,
+        "y": 8
+      },
+      "objects": [
+        {
+          "id": "home_table",
+          "asset": "prop.table_medium_1",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "home_crate",
+          "asset": "prop.crate_medium_closed",
+          "x": 10,
+          "y": 1
+        },
+        {
+          "id": "home_barrel",
+          "asset": "prop.barrel_small_empty",
+          "x": 1,
+          "y": 5
+        }
+      ],
+      "interactables": [
+        {
+          "id": "home_seat",
+          "asset": "prop.bench_3",
+          "x": 5,
+          "y": 5,
+          "text": "Your bench. Sit if you like \u2014 the room will wait.",
+          "beat": "",
+          "on": "",
+          "gives_item": "",
+          "needs_item": "",
+          "locked_text": ""
+        },
+        {
+          "id": "home_crate_look",
+          "asset": "prop.crate_medium_closed",
+          "x": 10,
+          "y": 1,
+          "text": "A closed crate in the back corner. Yours when you need it.",
+          "beat": "",
+          "on": "home_crate",
+          "gives_item": "",
+          "needs_item": "",
+          "locked_text": ""
+        },
+        {
+          "id": "home_table_look",
+          "asset": "prop.table_medium_1",
+          "x": 1,
+          "y": 2,
+          "text": "A plain table. Room for a cup, later.",
+          "beat": "",
+          "on": "home_table",
+          "gives_item": "",
+          "needs_item": "",
+          "locked_text": ""
+        },
+        {
+          "id": "home_barrel_look",
+          "asset": "prop.barrel_small_empty",
+          "x": 1,
+          "y": 5,
+          "text": "An empty barrel in the corner.",
+          "beat": "",
+          "on": "home_barrel",
+          "gives_item": "",
+          "needs_item": "",
+          "locked_text": ""
+        }
+      ]
+    }
+  },
+  "clearings": {
+    "forest_clearing": {
+      "room": {
+        "x": 48,
+        "y": 30
+      },
+      "entry": {
+        "x": 43,
+        "y": 14
+      },
+      "exit": {
+        "x": 46,
+        "y": 12,
+        "w": 2,
+        "h": 6
+      },
+      "objects": [
+        {
+          "id": "dead_tree",
+          "asset": "tree.tree_emerald_1",
+          "x": 16,
+          "y": 12
+        },
+        {
+          "id": "berry_bush_0",
+          "asset": "tree.bush_emerald_1",
+          "x": 33,
+          "y": 14
+        },
+        {
+          "id": "berry_bush_1",
+          "asset": "tree.bush_emerald_3",
+          "x": 22,
+          "y": 9
+        },
+        {
+          "id": "berry_bush_2",
+          "asset": "tree.bush_emerald_1",
+          "x": 29,
+          "y": 9
+        },
+        {
+          "id": "clearing_tree_n0",
+          "asset": "tree.tree_emerald_1",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "clearing_tree_1",
+          "asset": "tree.tree_emerald_2",
+          "x": 8,
+          "y": 1
+        },
+        {
+          "id": "clearing_tree_2",
+          "asset": "tree.tree_emerald_1",
+          "x": 15,
+          "y": 1
+        },
+        {
+          "id": "clearing_tree_3",
+          "asset": "tree.tree_emerald_2",
+          "x": 22,
+          "y": 1
+        },
+        {
+          "id": "clearing_tree_4",
+          "asset": "tree.tree_emerald_1",
+          "x": 29,
+          "y": 1
+        },
+        {
+          "id": "clearing_tree_5",
+          "asset": "tree.tree_emerald_2",
+          "x": 36,
+          "y": 1
+        },
+        {
+          "id": "clearing_tree_6",
+          "asset": "tree.tree_emerald_2",
+          "x": 4,
+          "y": 7
+        },
+        {
+          "id": "clearing_tree_7",
+          "asset": "tree.tree_emerald_1",
+          "x": 11,
+          "y": 7
+        },
+        {
+          "id": "clearing_tree_8",
+          "asset": "tree.tree_emerald_2",
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": "clearing_tree_9",
+          "asset": "tree.tree_emerald_1",
+          "x": 25,
+          "y": 7
+        },
+        {
+          "id": "clearing_tree_10",
+          "asset": "tree.tree_emerald_2",
+          "x": 32,
+          "y": 7
+        },
+        {
+          "id": "clearing_tree_11",
+          "asset": "tree.tree_emerald_1",
+          "x": 39,
+          "y": 7
+        },
+        {
+          "id": "clearing_tree_12",
+          "asset": "tree.tree_emerald_1",
+          "x": 1,
+          "y": 13
+        },
+        {
+          "id": "clearing_tree_13",
+          "asset": "tree.tree_emerald_2",
+          "x": 8,
+          "y": 13
+        },
+        {
+          "id": "clearing_tree_14",
+          "asset": "tree.tree_emerald_2",
+          "x": 22,
+          "y": 13
+        },
+        {
+          "id": "clearing_tree_15",
+          "asset": "tree.tree_emerald_1",
+          "x": 29,
+          "y": 13
+        },
+        {
+          "id": "clearing_tree_16",
+          "asset": "tree.tree_emerald_2",
+          "x": 4,
+          "y": 19
+        },
+        {
+          "id": "clearing_tree_17",
+          "asset": "tree.tree_emerald_1",
+          "x": 11,
+          "y": 19
+        },
+        {
+          "id": "clearing_tree_18",
+          "asset": "tree.tree_emerald_2",
+          "x": 18,
+          "y": 19
+        },
+        {
+          "id": "clearing_tree_19",
+          "asset": "tree.tree_emerald_1",
+          "x": 25,
+          "y": 19
+        },
+        {
+          "id": "clearing_tree_20",
+          "asset": "tree.tree_emerald_2",
+          "x": 32,
+          "y": 19
+        },
+        {
+          "id": "clearing_tree_21",
+          "asset": "tree.tree_emerald_1",
+          "x": 39,
+          "y": 19
+        },
+        {
+          "id": "clearing_tree_22",
+          "asset": "tree.tree_emerald_1",
+          "x": 1,
+          "y": 25
+        },
+        {
+          "id": "clearing_tree_23",
+          "asset": "tree.tree_emerald_2",
+          "x": 8,
+          "y": 25
+        },
+        {
+          "id": "clearing_tree_24",
+          "asset": "tree.tree_emerald_1",
+          "x": 15,
+          "y": 25
+        },
+        {
+          "id": "clearing_tree_25",
+          "asset": "tree.tree_emerald_2",
+          "x": 22,
+          "y": 25
+        },
+        {
+          "id": "clearing_tree_26",
+          "asset": "tree.tree_emerald_1",
+          "x": 29,
+          "y": 25
+        },
+        {
+          "id": "clearing_tree_27",
+          "asset": "tree.tree_emerald_2",
+          "x": 36,
+          "y": 25
+        },
+        {
+          "id": "clearing_bush_0",
+          "asset": "tree.bush_emerald_6",
+          "x": 2,
+          "y": 5
+        },
+        {
+          "id": "clearing_bush_1",
+          "asset": "tree.bush_emerald_7",
+          "x": 6,
+          "y": 5
+        },
+        {
+          "id": "clearing_bush_2",
+          "asset": "tree.bush_emerald_5",
+          "x": 10,
+          "y": 5
+        },
+        {
+          "id": "clearing_bush_3",
+          "asset": "tree.bush_emerald_6",
+          "x": 14,
+          "y": 5
+        },
+        {
+          "id": "clearing_bush_4",
+          "asset": "tree.bush_emerald_7",
+          "x": 18,
+          "y": 5
+        },
+        {
+          "id": "clearing_bush_5",
+          "asset": "tree.bush_emerald_5",
+          "x": 22,
+          "y": 5
+        },
+        {
+          "id": "clearing_bush_6",
+          "asset": "tree.bush_emerald_6",
+          "x": 26,
+          "y": 5
+        },
+        {
+          "id": "clearing_bush_7",
+          "asset": "tree.bush_emerald_7",
+          "x": 30,
+          "y": 5
+        },
+        {
+          "id": "clearing_bush_8",
+          "asset": "tree.bush_emerald_5",
+          "x": 34,
+          "y": 5
+        },
+        {
+          "id": "clearing_bush_9",
+          "asset": "tree.bush_emerald_6",
+          "x": 38,
+          "y": 5
+        },
+        {
+          "id": "clearing_bush_10",
+          "asset": "tree.bush_emerald_7",
+          "x": 42,
+          "y": 5
+        },
+        {
+          "id": "clearing_bush_11",
+          "asset": "tree.bush_emerald_6",
+          "x": 2,
+          "y": 11
+        },
+        {
+          "id": "clearing_bush_12",
+          "asset": "tree.bush_emerald_7",
+          "x": 6,
+          "y": 11
+        },
+        {
+          "id": "clearing_bush_13",
+          "asset": "tree.bush_emerald_5",
+          "x": 10,
+          "y": 11
+        },
+        {
+          "id": "clearing_bush_14",
+          "asset": "tree.bush_emerald_6",
+          "x": 14,
+          "y": 11
+        },
+        {
+          "id": "clearing_bush_15",
+          "asset": "tree.bush_emerald_5",
+          "x": 22,
+          "y": 11
+        },
+        {
+          "id": "clearing_bush_16",
+          "asset": "tree.bush_emerald_6",
+          "x": 26,
+          "y": 11
+        },
+        {
+          "id": "clearing_bush_17",
+          "asset": "tree.bush_emerald_7",
+          "x": 30,
+          "y": 11
+        },
+        {
+          "id": "clearing_bush_18",
+          "asset": "tree.bush_emerald_5",
+          "x": 34,
+          "y": 11
+        },
+        {
+          "id": "clearing_bush_19",
+          "asset": "tree.bush_emerald_6",
+          "x": 2,
+          "y": 17
+        },
+        {
+          "id": "clearing_bush_20",
+          "asset": "tree.bush_emerald_7",
+          "x": 6,
+          "y": 17
+        },
+        {
+          "id": "clearing_bush_21",
+          "asset": "tree.bush_emerald_5",
+          "x": 10,
+          "y": 17
+        },
+        {
+          "id": "clearing_bush_22",
+          "asset": "tree.bush_emerald_6",
+          "x": 14,
+          "y": 17
+        },
+        {
+          "id": "clearing_bush_23",
+          "asset": "tree.bush_emerald_5",
+          "x": 22,
+          "y": 17
+        },
+        {
+          "id": "clearing_bush_24",
+          "asset": "tree.bush_emerald_6",
+          "x": 26,
+          "y": 17
+        },
+        {
+          "id": "clearing_bush_25",
+          "asset": "tree.bush_emerald_7",
+          "x": 30,
+          "y": 17
+        },
+        {
+          "id": "clearing_bush_26",
+          "asset": "tree.bush_emerald_5",
+          "x": 34,
+          "y": 17
+        },
+        {
+          "id": "clearing_bush_27",
+          "asset": "tree.bush_emerald_6",
+          "x": 2,
+          "y": 23
+        },
+        {
+          "id": "clearing_bush_28",
+          "asset": "tree.bush_emerald_7",
+          "x": 6,
+          "y": 23
+        },
+        {
+          "id": "clearing_bush_29",
+          "asset": "tree.bush_emerald_5",
+          "x": 10,
+          "y": 23
+        },
+        {
+          "id": "clearing_bush_30",
+          "asset": "tree.bush_emerald_6",
+          "x": 14,
+          "y": 23
+        },
+        {
+          "id": "clearing_bush_31",
+          "asset": "tree.bush_emerald_7",
+          "x": 18,
+          "y": 23
+        },
+        {
+          "id": "clearing_bush_32",
+          "asset": "tree.bush_emerald_5",
+          "x": 22,
+          "y": 23
+        },
+        {
+          "id": "clearing_bush_33",
+          "asset": "tree.bush_emerald_6",
+          "x": 26,
+          "y": 23
+        },
+        {
+          "id": "clearing_bush_34",
+          "asset": "tree.bush_emerald_7",
+          "x": 30,
+          "y": 23
+        },
+        {
+          "id": "clearing_bush_35",
+          "asset": "tree.bush_emerald_5",
+          "x": 34,
+          "y": 23
+        },
+        {
+          "id": "clearing_bush_36",
+          "asset": "tree.bush_emerald_6",
+          "x": 38,
+          "y": 23
+        },
+        {
+          "id": "clearing_bush_37",
+          "asset": "tree.bush_emerald_7",
+          "x": 42,
+          "y": 23
+        },
+        {
+          "id": "clearing_bush_38",
+          "asset": "tree.bush_emerald_5",
+          "x": 6,
+          "y": 27
+        },
+        {
+          "id": "clearing_bush_39",
+          "asset": "tree.bush_emerald_7",
+          "x": 14,
+          "y": 27
+        },
+        {
+          "id": "clearing_bush_40",
+          "asset": "tree.bush_emerald_7",
+          "x": 26,
+          "y": 27
+        },
+        {
+          "id": "clearing_bush_41",
+          "asset": "tree.bush_emerald_6",
+          "x": 34,
+          "y": 27
+        },
+        {
+          "id": "clearing_bush_42",
+          "asset": "tree.bush_emerald_5",
+          "x": 42,
+          "y": 27
+        },
+        {
+          "id": "clearing_tree_28",
+          "asset": "tree.tree_emerald_2",
+          "x": 22,
+          "y": 18
+        },
+        {
+          "id": "clearing_rock_a",
+          "asset": "rock.rock_brown_4",
+          "x": 2,
+          "y": 6
+        },
+        {
+          "id": "clearing_rock_b",
+          "asset": "rock.rock_brown_1",
+          "x": 36,
+          "y": 5
+        },
+        {
+          "id": "clearing_rock_c",
+          "asset": "rock.rock_brown_6",
+          "x": 28,
+          "y": 26
+        },
+        {
+          "id": "clearing_front_0",
+          "asset": "tree.tree_emerald_1",
+          "x": 44,
+          "y": 0
+        },
+        {
+          "id": "clearing_front_1",
+          "asset": "tree.tree_emerald_1",
+          "x": 44,
+          "y": 4
+        },
+        {
+          "id": "clearing_front_2",
+          "asset": "tree.tree_emerald_1",
+          "x": 44,
+          "y": 8
+        },
+        {
+          "id": "clearing_front_3",
+          "asset": "tree.tree_emerald_1",
+          "x": 44,
+          "y": 18
+        },
+        {
+          "id": "clearing_front_4",
+          "asset": "tree.tree_emerald_1",
+          "x": 44,
+          "y": 22
+        },
+        {
+          "id": "clearing_front_5",
+          "asset": "tree.tree_emerald_1",
+          "x": 44,
+          "y": 26
+        }
+      ]
+    }
+  },
+  "version": 2
+}

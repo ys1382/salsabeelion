@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+  <title>Wildlife codex — Bane of Extinction</title>
+  <link rel="stylesheet" href="bane.css?v=walk1" />
+  <link rel="stylesheet" href="bane-codex-card.css?v=live7" />
+  <script src="bane-auth-gate.js?v=public2"></script>
+  <style>html.auth-checking body { visibility: hidden; }</style>
+</head>
+<body>
+  <div class="wrap wrap--wide">
+    <nav class="site-tabs" aria-label="Bane pages">
+      <a href="index.html">Home</a>
+      <a href="codex.html" aria-current="page">Wildlife codex</a>
+      <a href="missions.html">Missions</a>
+      <a href="wildlife-scan.html">EcoLens</a>
+      <a href="account.html">Account</a>
+    </nav>
+
+    <header class="hero hero--compact">
+      <p class="eyebrow"><a href="index.html">Bane of Extinction</a> · quiet beta · <a href="account.html">Account</a></p>
+      <h1 class="brand">Wildlife codex</h1>
+      <p class="tagline">
+        Your fact book grows with what you learn — separate from mission levels.
+        Past learns sync to Odd Trove Google sign-in. Art is never your raw photo.
+        Phone: <a href="wildlife-scan.html" style="color:#7ec8d8">EcoLens</a>.
+      </p>
+    </header>
+
+    <p class="codex-sync" id="codexSync" aria-live="polite">Checking Google sign-in…</p>
+
+    <section class="fact-book" id="factBook" aria-label="Fact book progress">
+      <div class="fact-book__cover">
+        <p class="fact-book__eyebrow">Fact book</p>
+        <p class="fact-book__progress" id="factBookProgress">0 / ~8</p>
+        <p class="fact-book__level" id="factBookLevel">Fact level 1 · Curious notice</p>
+        <p class="fact-book__next" id="factBookNext">8 more to unlock Neighbor kindness</p>
+        <p class="fact-book__kinds" id="factBookKinds"></p>
+        <p class="fact-book__note">
+          Soft totals for now — more fun facts keep coming. Mission levels stay on
+          <a href="missions.html">Missions</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="panel place-lens-panel" id="placeLensRoot" aria-label="Looking-at places">
+      <!-- Filled by bane-place-lens.js -->
+    </section>
+
+    <section class="codex-shelf fact-book__pages" id="codexShelf" aria-label="Learned organisms" hidden>
+      <h2 class="codex-shelf__title">Book pages · learned neighbors</h2>
+      <div class="codex-shelf__grid" id="codexShelfGrid"></div>
+    </section>
+
+    <div class="card-toolbar">
+      <label class="chk" id="cultivarRow" hidden>
+        <input type="checkbox" id="cultivarOn" />
+        Prefer Watermelon Heaven notes when useful (poppy only)
+      </label>
+      <label class="chk">
+        <input type="checkbox" id="evidenceOn" />
+        Treat as evidence
+      </label>
+      <label class="focus-mode" title="Same organism, different fact lens. Hiking and Seashore lean into how people relate to forests and shores; Objects leans into everyday built-world noticing (hope first; no named brands); Crops &amp; Domestic Animals deepens with fact level.">
+        <span class="focus-mode__label">Focus</span>
+        <select id="focusMode" aria-label="Fact focus mode">
+          <option value="walk">Walk / wild</option>
+          <option value="garden">Garden</option>
+          <option value="hiking">Hiking</option>
+          <option value="seashore">Seashore</option>
+          <option value="food">Crops &amp; Domestic Animals</option>
+          <option value="objects">Objects / built world</option>
+        </select>
+      </label>
+      <button type="button" class="btn primary" id="loadFacts">Load callouts</button>
+    </div>
+    <p class="status" id="status" aria-live="polite">Scan on a phone, or open a learned entry below.</p>
+    <p class="fact-book__page-progress" id="pageFactProgress" hidden></p>
+
+    <div class="codex-card blueprint" id="codexCard">
+      <div class="blueprint__grid" aria-hidden="true"></div>
+      <div class="codex-card__layout">
+        <div class="codex-card__art">
+          <div class="organism-still-wrap">
+            <img
+              id="organismStill"
+              class="organism-still"
+              width="501"
+              height="501"
+              alt=""
+              hidden
+            />
+            <p class="organism-still-meta" id="organismMeta" hidden></p>
+          </div>
+          <p class="codex-card__names">
+            <strong id="commonOut">No organism yet</strong>
+            <span id="latinOut">—</span>
+          </p>
+          <p class="codex-card__credit" id="artCredit">
+            After a scan, art matches that species and life stage — not your photo.
+          </p>
+        </div>
+        <aside class="codex-card__callouts" id="calloutList" aria-label="Organism callouts">
+          <p class="callout-empty">Callouts will appear here — facts match the identified organism.</p>
+        </aside>
+      </div>
+    </div>
+
+    <section class="fact-book__collected" id="collectedFacts" aria-label="Collected facts for this page" hidden>
+      <h2 class="codex-shelf__title">Collected on this page</h2>
+      <ul class="fact-book__list" id="collectedFactsList"></ul>
+    </section>
+
+    <p class="disclaimer" id="disclaimer" hidden></p>
+
+    <p class="foot">
+      <a href="index.html">← Home</a>
+      · <a href="missions.html">Missions</a>
+      · <a href="wildlife-scan.html">EcoLens</a>
+      · Fact pool + helper callouts
+      · Credits when used:
+        <a href="https://explorer.natureserve.org/" rel="noopener noreferrer" target="_blank">NatureServe Explorer</a> (CC BY),
+        USGS <a href="https://www.usgs.gov/centers/fort-collins-science-center/science/us-register-introduced-and-invasive-species-us-riis" rel="noopener noreferrer" target="_blank">US-RIIS</a> (CC0)
+    </p>
+  </div>
+  <script src="bane-place-lens.js?v=live1"></script>
+  <script src="bane-codex-facts.js?v=live1"></script>
+  <script src="bane-codex-collection.js?v=sync1"></script>
+  <script src="bane-codex-live.js?v=sync1"></script>
+  <script src="bane-owner-tabs.js?v=grid2"></script>
+</body>
+</html>

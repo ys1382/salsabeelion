@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Neighborhood missions — Bane of Extinction</title>
+  <link rel="stylesheet" href="bane.css?v=walk1" />
+  <link rel="stylesheet" href="bane-missions.css?v=live3" />
+  <script src="bane-auth-gate.js?v=public2"></script>
+  <style>html.auth-checking body { visibility: hidden; }</style>
+</head>
+<body>
+  <div class="wrap wrap--wide">
+    <nav class="site-tabs" aria-label="Bane pages">
+      <a href="index.html">Home</a>
+      <a href="codex.html">Wildlife codex</a>
+      <a href="missions.html" aria-current="page">Missions</a>
+      <a href="wildlife-scan.html">EcoLens</a>
+      <a href="account.html">Account</a>
+    </nav>
+
+    <header class="hero hero--compact">
+      <p class="eyebrow"><a href="index.html">Bane of Extinction</a> · quiet beta · <a href="account.html">Account</a></p>
+      <h1 class="brand">Neighborhood missions</h1>
+      <p class="tagline">
+        <strong>Level 1</strong> = scans (meet the neighbor).
+        <strong>Level 2</strong> = beginning missions (homes, signs, care).
+        <strong>Level 3</strong> = place meanings &amp; under-the-hood landscape stories — not tourist postcard facts.
+        No GPS. Don’t get too close.
+      </p>
+      <p class="note" role="note">
+        <strong>Don’t get too close.</strong> No quest needs a risky close-up. A calm yard squirrel a few feet away is one thing;
+        crowding a possum, raccoon, skunk, or anything that can bite or surprise you is another. Stay back, use the path, or scan
+        <em>signs</em> (mounds, feathers, holes) instead.
+      </p>
+    </header>
+
+    <section class="panel place-lens-panel" id="placeLensRoot" aria-label="Looking-at places">
+      <!-- Filled by bane-place-lens.js -->
+    </section>
+
+    <section class="panel mission-unlock" id="missionUnlock" aria-live="polite">
+      <h2 class="mission-unlock__title">Progress</h2>
+      <p class="mission-unlock__copy" id="unlockCopy">Checking your learned finds…</p>
+      <div class="mission-unlock__bar" role="progressbar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="unlockBar">
+        <div class="mission-unlock__fill" id="unlockFill"></div>
+      </div>
+      <p class="mission-unlock__meta" id="unlockMeta"></p>
+      <p class="mission-unlock__meta" id="unlockL3Meta"></p>
+      <button type="button" class="btn secondary" id="peekBtn" hidden>Peek the boards (signed-in beta)</button>
+    </section>
+
+    <section class="mission-board" id="missionBoard" aria-label="Level 2 mission board" hidden>
+      <h2 class="mission-board__title">Level 2 — beginning missions</h2>
+      <p class="mission-board__hint" id="boardHint">
+        Garden and beach signs anyone can meet — same board for every looking-at place (no GPS filter).
+        Nothing here needs a dangerous close-up.
+      </p>
+      <div class="mission-board__grid" id="missionGrid"></div>
+    </section>
+
+    <section class="mission-board mission-board--l3" id="missionBoardL3" aria-label="Level 3 mission board" hidden>
+      <h2 class="mission-board__title">Level 3 — place meanings</h2>
+      <p class="mission-board__hint" id="boardHintL3">
+        Same organism, different meaning by place — healthy, meh, or warning — plus landscape stories you usually miss on vacation.
+      </p>
+      <div class="mission-board__grid" id="missionGridL3"></div>
+    </section>
+
+    <dialog class="mission-dialog" id="missionDialog" aria-labelledby="missionDialogTitle">
+      <form method="dialog" class="mission-dialog__chrome">
+        <button type="submit" class="mission-dialog__close" value="close" aria-label="Close">×</button>
+      </form>
+      <div class="mission-dialog__body" id="missionDialogBody"></div>
+    </dialog>
+
+    <p class="foot">
+      <a href="index.html">← Home</a>
+      · <a href="codex.html">Wildlife codex</a>
+      · <a href="wildlife-scan.html">EcoLens</a>
+    </p>
+  </div>
+  <script src="bane-place-lens.js?v=live1"></script>
+  <script src="bane-codex-collection.js?v=sync1"></script>
+  <script src="bane-missions.js?v=universal2"></script>
+  <script src="bane-owner-tabs.js?v=grid2"></script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Logic grid example — Bane of Extinction</title>
+  <link rel="stylesheet" href="bane.css?v=public1" />
+  <script src="bane-auth-gate.js?v=public2"></script>
+  <style>
+    html.auth-checking body { visibility: hidden; }
+    .grid-wrap { max-width: 72rem; }
+    .how {
+      font-family: system-ui, sans-serif;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin: 0 0 1rem;
+    }
+    .board-scroll {
+      overflow-x: auto;
+      margin: 0 0 1.25rem;
+      padding: 0.2rem 0 0.25rem 0.5rem;
+    }
+    .block-title {
+      margin: 0 0 0.45rem;
+      font-family: system-ui, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .logic-l {
+      display: grid;
+      grid-template-columns: max-content repeat(3, max-content);
+      justify-content: start;
+      align-items: stretch;
+      column-gap: 0;
+      row-gap: 0;
+      font-family: system-ui, sans-serif;
+    }
+    .row-head {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      box-sizing: border-box;
+      border: 1px solid var(--line);
+      border-right: 0;
+      background: rgba(0, 0, 0, 0.22);
+    }
+    .logic-l__skip {
+      background: transparent;
+      border: 0;
+      pointer-events: none;
+    }
+    .col-head {
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      background: rgba(0, 0, 0, 0.22);
+    }
+    .col-head .cat-lab,
+    .row-head .cat-lab {
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 0.35rem 0.3rem;
+    }
+    .row-head .cat-lab {
+      box-sizing: content-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      text-align: center;
+      min-width: 1.25rem;
+      padding: 0.5rem 0.5rem;
+      letter-spacing: 0.03em;
+      background: rgba(107, 196, 138, 0.08);
+      border: 0;
+      flex: 0 0 auto;
+    }
+    .col-head .col-labs {
+      display: grid;
+      grid-template-columns: repeat(4, 2.55rem);
+    }
+    .col-head .col-labs span {
+      box-sizing: border-box;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-weight: 500;
+      color: var(--ink);
+      font-size: 0.72rem;
+      height: 7.2rem;
+      width: 2.55rem;
+      padding: 0.45rem 0.2rem;
+      border-left: 1px solid var(--line);
+      text-align: center;
+    }
+    .col-head .col-labs span:first-child { border-left: 0; }
+    .row-head .names {
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
+      flex: 1 1 auto;
+      border: 0;
+      border-left: 1px solid var(--line);
+    }
+    .row-head .names span {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 7.8rem;
+      min-height: 2.35rem;
+      height: auto;
+      padding: 0 0.45rem;
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 500;
+      border-top: 1px solid var(--line);
+    }
+    .row-head .names span em {
+      font-style: normal;
+      font-weight: 500;
+    }
+    .grid-still {
+      width: 1.7rem;
+      height: 1.7rem;
+      object-fit: cover;
+      border-radius: 4px;
+      flex: 0 0 auto;
+    }
+    .row-head .names span:first-child { border-top: 0; }
+    table.sub {
+      border-collapse: collapse;
+      border-spacing: 0;
+      margin: 0;
+      height: 100%;
+    }
+    table.sub td {
+      box-sizing: border-box;
+      border: 1px solid var(--line);
+      text-align: center;
+      padding: 0;
+      width: 2.55rem;
+      height: 2.35rem;
+    }
+    .cell-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      min-width: 2.55rem;
+      min-height: 2.35rem;
+      border: 0;
+      background: transparent;
+      color: transparent;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: system-ui, sans-serif;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .cell-btn:hover { background: rgba(107, 196, 138, 0.08); }
+    .cell-btn.is-x { color: #e07070; }
+    .cell-btn.is-yes { color: var(--accent); }
+    .clue-list {
+      list-style: none;
+      margin: 0 0 1rem;
+      padding: 0;
+    }
+    .clue-list li { margin: 0 0 0.4rem; }
+    .clue-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.18);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: 0.98rem;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    .clue-btn:hover { border-color: rgba(232, 242, 234, 0.28); }
+    .clue-btn.is-used {
+      text-decoration: line-through;
+      text-decoration-thickness: 1.5px;
+      text-decoration-color: var(--ink);
+      color: var(--muted);
+    }
+    .grid-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin: 0 0 0.75rem;
+    }
+    .board-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin: 0 0 1rem;
+    }
+    .board-bar .hint {
+      flex: 1 1 12rem;
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .loading-note, .need-more {
+      font-family: system-ui, sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: var(--ink);
+      margin: 0 0 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap grid-wrap">
+    <nav class="site-tabs" aria-label="Bane pages">
+      <a href="index.html">Home</a>
+      <a href="codex.html">Wildlife codex</a>
+      <a href="missions.html">Missions</a>
+      <a href="wildlife-scan.html">EcoLens</a>
+      <a href="account.html">Account</a>
+    </nav>
+
+    <header class="hero hero--compact">
+      <h1 class="brand">Logic grid</h1>
+      <p class="tagline">
+        Puzzles from neighbors you’ve already learned — generated stills and facts, never the camera photo.
+        New facts you have not seen yet. Scan more safe wildlife to unlock the next board.
+        Far neighbors (snow leopard and friends) come later.
+      </p>
+    </header>
+
+    <div id="denied" class="note" hidden role="alert">
+      This page is only for the site owner until Logic grid is switched on for players.
+    </div>
+
+    <div id="boardBar" class="board-bar" hidden>
+      <button type="button" class="btn primary" id="codexBtn">Your neighbors</button>
+      <button type="button" class="btn secondary" id="farBtn">Far neighbors</button>
+      <p class="hint" id="farNote"></p>
+    </div>
+
+    <div id="loading" class="loading-note" hidden>Building a puzzle from your wildlife codex…</div>
+
+    <div id="needMore" hidden>
+      <p class="need-more" id="needMoreText"></p>
+      <p>
+        <a class="btn primary" href="wildlife-scan.html">Open EcoLens</a>
+        <a class="btn secondary" href="codex.html">Wildlife codex</a>
+      </p>
+    </div>
+
+    <div id="puzzle" hidden>
+      <p class="how">
+        The board is an L: every pair of different lists meets in one square. Blank space is not a square — a list does not meet itself.
+        A “did not” is an X where those two labels meet.
+        A clue that ties two traits is marked where those two meet — you may not know the species yet.
+        Tap a cell for a red X, tap again to clear.
+        Double-tap to lock a match (green circle). The rest of that row and column in the same little square get red Xs.
+        Other little squares stay as you left them — a lock on prey × place does not fill the species list.
+        Tap a clue when you are done with it: one pen line, and it drops to the bottom if it was not already last.
+      </p>
+
+      <section class="board-scroll" id="boards" aria-label="Logic board"></section>
+
+      <h2 class="block-title">Clues</h2>
+      <ul class="clue-list" id="clueList"></ul>
+
+      <div class="grid-actions">
+        <button type="button" class="btn primary" id="checkBtn">Check matches</button>
+        <button type="button" class="btn secondary" id="resetBtn">Reset board</button>
+        <button type="button" class="btn secondary" id="newBoardBtn">New board</button>
+      </div>
+      <p class="status" id="checkStatus" aria-live="polite"></p>
+    </div>
+  </div>
+  <script src="bane-codex-facts.js?v=live1"></script>
+  <script src="bane-codex-collection.js?v=sync1"></script>
+  <script src="bane-logic-grid.js?v=grid3"></script>
+  <script src="bane-owner-tabs.js?v=grid2"></script>
+</body>
+</html>
