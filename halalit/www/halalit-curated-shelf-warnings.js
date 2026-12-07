@@ -1485,9 +1485,10 @@
  {
  titleRe: /\bguess how much i love you\b/i,
  authorRe: /mcbratney|sam/i,
- detail: bookNote("Guess How Much I Love You", [
+ detail: bookNote("Guess How Much I Love You (Sam McBratney)", [
  "Hand-verified for Halalit’s family shelf.",
- "Owner Parents Week pick."
+ "Owner Parents Week pick—a parent and child rabbit trade “how much I love you” one-upmanship; see catalog notes.",
+ "No foul language, scary beats, substances, romance, or immodesty in owner recall."
  ]),
  },
  {
@@ -6280,6 +6281,24 @@
  familyNegativity: [
  "Family and parents are not on the page.",
  "No negative family message—pure read-aloud fun."
+ ],
+ },
+ {
+ titleRe: /\bguess how much i love you\b/i,
+ authorRe: /mcbratney|sam/i,
+ positiveRepresentation: [
+ "Two rabbits—a child and a parent—playfully compete over who loves whom more, stretching arms wide and hopping high.",
+ "Cheerful, humorous tone; affection is the whole point, not a lecture."
+ ],
+ language: ["No foul or harsh language.", "No alcohol or drug mentions."],
+ violence: ["No violence or scary peril—gentle bedtime picture book."],
+ romance: [
+ "No romantic storyline.",
+ "Parent-and-child love only—not dating or immodesty."
+ ],
+ familyNegativity: [
+ "Centered on warm parent-and-child bond—the game ends with reassurance, not mockery or shame.",
+ "Not an anti-family story; the larger rabbit’s “I love you to the moon and back” lands as safe, present care."
  ],
  },
  ];
