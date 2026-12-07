@@ -527,6 +527,7 @@
  detail: bookNote("Half Moon Investigations (Eoin Colfer)", [
  "Hand-verified clean overall.",
  "Mystery with sharper humor and some heavier beats than light MG—still not a dark teen title.",
+ "No fantasy magic or religious-belief focus in owner recall.",
  "Older kids and up for interest; preview before the youngest readers."
  ]),
  },
@@ -799,7 +800,10 @@
  {
  titleRe: /\bbrown girl dreaming\b/i,
  authorRe: /woodson|jacqueline/i,
- detail: "Hand-verified for Halalit’s family shelf: Brown Girl Dreaming reads as clean.",
+ detail: bookNote("Brown Girl Dreaming (Jacqueline Woodson)", [
+ "Hand-verified for Halalit’s family shelf—memoir in verse for older kids and up.",
+ "No fantasy magic in owner recall; not a belief-or-mythology focused title."
+ ]),
  },
  {
  titleRe: /\bwonder\b/i,
@@ -889,9 +893,8 @@
  authorRe: /cronin|doreen/i,
  detail: bookNote("Diary of a Worm (Doreen Cronin)", [
  "Hand-verified clean—humorous picture book for young children.",
- "No alcohol or drugs, immodesty, foul language, or belief/magic beats in the pages owner recalls.",
- "Family reads warmly—see catalog Family and parents note.",
- "Owner re-check pending for scariness/violence and positive representation (Dec 2026)."
+ "No alcohol or drugs, immodesty, foul language, fantasy magic, or religious-belief focus in owner recall.",
+ "Family reads warmly—see catalog notes."
  ]),
  },
  {
@@ -914,7 +917,8 @@
  titleRe: /\bnate the great\b/i,
  authorRe: /sharmat|weinman|marjorie/i,
  detail: bookNote("Nate the Great (Marjorie Sharmat)", [
- "Hand-verified clean—easy-reader mystery for young kids."
+ "Hand-verified clean—easy-reader mystery for young kids.",
+ "No fantasy magic or religious-belief focus in owner recall."
  ]),
  },
  {
@@ -956,7 +960,8 @@
  titleRe: /\bopposites\b/i,
  authorRe: /boynton|sandra/i,
  detail: bookNote("Opposites (Sandra Boynton)", [
- "Hand-verified clean—board book for young children."
+ "Hand-verified clean—board book for young children.",
+ "No fantasy magic or religious-belief focus in owner recall."
  ]),
  },
  {
@@ -1227,8 +1232,10 @@
  {
  titleRe: /\bwonder\s*light\b|\bunicorns of the mist\b|^(?:the\s+)?unicorn\s+thief\s*$/i,
  authorRe: /russell|r\.?\s*r/i,
+ requiresMagicOptIn: true,
  detail: bookNote("Unicorns of the Mist (R.R. Russell)", [
  "Hand-verified clean overall— <em>Wonder Light</em> and <em>The Unicorn Thief</em> (book 2).",
+ "Fantasy magic and unicorns throughout—Book Quest skips when magic is turned off.",
  "Some family negativity—not only imperfect-family friction."
  ]),
  },
@@ -1308,7 +1315,11 @@
  {
  titleRe: /\bthe twits\b|\btwits\b/i,
  authorRe: /dahl|roald/i,
- detail: "Hand-verified for Halalit’s family shelf: The Twits reads as clean.",
+ detail: bookNote("The Twits (Roald Dahl)", [
+ "Hand-verified for Halalit’s family shelf.",
+ "Hero side includes sentient animals (e.g. the Roly-Poly Bird)—no spellcraft or real-world religion named in owner recall.",
+ "Villain couple is cruel and gross; comeuppance is the point."
+ ]),
  },
  {
  titleRe: /\bthe graveyard book\b|\bgraveyard book\b/i,
@@ -1536,7 +1547,11 @@
  {
  titleRe: /\bdragons in a bag\b|\bdragon thief\b|\bwitch's boy\b|\benchanted bridge\b|\bwar of the witches\b/i,
  authorRe: /elliott|zetta/i,
- detail: "Hand-verified for Halalit’s family shelf: Dragons in a Bag reads as clean.",
+ requiresMagicOptIn: true,
+ detail: bookNote("Dragons in a Bag (Zetta Elliott series)", [
+ "Hand-verified for Halalit’s family shelf.",
+ "Urban fantasy magic throughout the line—Book Quest skips when magic is turned off."
+ ]),
  },
  {
  titleRe: /\beva evergreen\b/i,
@@ -5412,10 +5427,17 @@
  {
  titleRe: /\bdiary of a worm\b/i,
  authorRe: /cronin|doreen/i,
+ positiveRepresentation: [
+ "Humorous school-and-home diary voice—a kid-worm’s everyday worries and jokes, not a moral lecture."
+ ],
+ language: ["No foul or harsh language in owner recall.", "No alcohol or drug mentions."],
+ violence: [
+ "No scary violence or peril—gentle picture-book humor only.",
+ "No fantasy magic or religious-belief focus in owner recall."
+ ],
  romance: [
  "No romantic storyline or immodesty on the page in owner recall."
  ],
- language: ["No foul or harsh language in owner recall."],
  familyNegativity: [
  "Family representation reads good—worm’s family is present and not written as a negative portrayal."
  ],
@@ -6299,6 +6321,200 @@
  familyNegativity: [
  "Centered on warm parent-and-child bond—the game ends with reassurance, not mockery or shame.",
  "Not an anti-family story; the larger rabbit’s “I love you to the moon and back” lands as safe, present care."
+ ],
+ },
+ {
+ titleRe: /\bbrown girl dreaming\b/i,
+ authorRe: /woodson|jacqueline/i,
+ positiveRepresentation: [
+ "Memoir in verse about growing up Black in the 1960s–70s—family, place, and finding a writer’s voice."
+ ],
+ language: ["No foul or harsh language in owner recall.", "No alcohol or drug mentions in owner recall."],
+ violence: [
+ "Real-history hardship and racism appear—not graphic splatter, but emotional weight for younger readers.",
+ "No fantasy magic; not a religious-belief or mythology-centered book in owner recall."
+ ],
+ romance: ["No romantic storyline in owner recall."],
+ familyNegativity: [
+ "Family and community are complicated but formative—not an anti-family polemic.",
+ "Preview age and sensitivity for memoir themes."
+ ],
+ },
+ {
+ titleRe: /half moon investigations/i,
+ authorRe: /eoin\s*colfer/i,
+ positiveRepresentation: [
+ "Kid-run detective agency—clever problem-solving with humorous voice."
+ ],
+ language: ["No foul or harsh language in owner recall.", "No alcohol or drug mentions in owner recall."],
+ violence: [
+ "Mystery peril at middle-grade level—not mature gore in owner recall.",
+ "No fantasy magic or religious-belief focus in owner recall."
+ ],
+ romance: ["No romantic storyline or immodesty in owner recall."],
+ familyNegativity: [
+ "Family is not the main negative theme in owner recall.",
+ "Preview sharper humor and heavier beats for the youngest readers."
+ ],
+ },
+ {
+ titleRe: /\bopposites\b/i,
+ authorRe: /boynton|sandra/i,
+ positiveRepresentation: [
+ "Simple opposite pairs—in and out, light and dark—for toddlers learning concepts."
+ ],
+ language: ["No foul or harsh language.", "No alcohol or drug mentions."],
+ violence: ["No violence or scary peril—board-book play only."],
+ romance: ["No romantic storyline.", "Cartoon animals only—no human immodesty."],
+ familyNegativity: [
+ "Family and parents are not on the page.",
+ "No negative family message."
+ ],
+ },
+ {
+ titleRe: /\bnate the great\b/i,
+ authorRe: /sharmat|weinman|marjorie/i,
+ positiveRepresentation: [
+ "Young detective solves small mysteries with calm logic—good for early independent readers."
+ ],
+ language: ["No foul or harsh language.", "No alcohol or drug mentions."],
+ violence: [
+ "No scary violence—cozy mystery stakes only.",
+ "No fantasy magic or religious-belief focus in owner recall."
+ ],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+ "Family and parents are mostly in the background in owner recall.",
+ "No anti-family message."
+ ],
+ },
+ {
+ titleRe: /\bthe twits\b|\btwits\b/i,
+ authorRe: /dahl|roald/i,
+ positiveRepresentation: [
+ "Cruel villains get their comeuppance—the Muggle-Wumps and animal allies are sympathetic."
+ ],
+ language: ["No foul or harsh language.", "No alcohol or drug mentions in owner recall."],
+ violence: [
+ "Gross-out and mean pranks—cartoon cruelty, not realistic gore.",
+ "Talking animals and the Roly-Poly Bird are storybook fantasy; no spellcraft or named real-world religion in owner recall."
+ ],
+ romance: ["No romantic storyline."],
+ familyNegativity: [
+ "The Twits are a villain couple—marriage shown as mean-spirited, not as a model for readers.",
+ "Not a general ‘families are bad’ message—their awfulness is the joke."
+ ],
+ },
+ {
+ titleRe:
+ /\bwing & claw\b|\bwing and claw\b|\bforest of wonders\b|\bcavern of secrets\b|\bbeast of stone\b/i,
+ authorRe: /park|linda sue/i,
+ positiveRepresentation: ["Botanical/animal fantasy adventure—friendship and courage in a magical world."],
+ language: ["No foul or harsh language in owner recall.", "No alcohol or drug mentions in owner recall."],
+ violence: [
+ "Fantasy magic and creature peril are central—not real-world religion.",
+ "Book Quest respects magic comfort settings."
+ ],
+ romance: ["No romantic storyline or immodesty in owner recall."],
+ familyNegativity: ["Family may be strained in places—preview if you avoid negative family portrayal."]
+ },
+ {
+ titleRe:
+ /\bthe unwanteds\b(?!\s*quests)|\bisland of silence\b|\bisland of fire\b|\bisland of legends\b|\bisland of shipwrecks\b|\bisland of graves\b|\bisland of dragons\b/i,
+ authorRe: /mcmann|lisa/i,
+ positiveRepresentation: ["Creative kids find belonging when a harsh world tries to discard them."],
+ language: ["No foul or harsh language in owner recall."],
+ violence: [
+ "Fantasy magic-school adventure with serious stakes—not real-world religion.",
+ "Book Quest respects magic comfort settings."
+ ],
+ romance: ["Light crush or romance may appear—still middle-grade in owner scope."],
+ familyNegativity: [
+ "Strong parent-bashing tone in places—see hand-check family note.",
+ "Preview if you exclude negative family portrayal."
+ ],
+ },
+ {
+ titleRe: /\bdragons in a bag\b|\bdragon thief\b|\benchanted bridge\b|\bwar of the witches\b/i,
+ authorRe: /elliott|zetta/i,
+ positiveRepresentation: ["Urban fantasy adventure—friendship and responsibility with dragons in the real world."],
+ language: ["No foul or harsh language in owner recall."],
+ violence: [
+ "Fantasy magic and witchcraft beats are central—not real-world religious practice.",
+ "Book Quest respects magic comfort settings."
+ ],
+ romance: ["No romantic storyline or immodesty in owner recall."],
+ familyNegativity: ["Family may be imperfect—preview hand-check if you avoid family strain."]
+ },
+ {
+ titleRe: /\bthe gilded girl\b|\btarnished garden\b|\bgilded magic\b/i,
+ authorRe: /colman|alyssa/i,
+ positiveRepresentation: ["School-for-magic friendship and perseverance."],
+ language: ["No foul or harsh language in owner recall."],
+ violence: [
+ "Fantasy magic is the premise—not real-world religion.",
+ "Book Quest respects magic comfort settings."
+ ],
+ romance: ["Light romance may appear in book 2—preview hand-check."],
+ familyNegativity: ["Grief and absent-parent beats—preview hand-check."]
+ },
+ {
+ titleRe: /\bsnow and rose\b|\bsnow & rose\b/i,
+ authorRe: /winfield\s*martin|emily\s*winfield/i,
+ positiveRepresentation: ["Sister bond carries a fairy-tale retelling—loyalty and bravery."],
+ language: ["No foul or harsh language in owner recall."],
+ violence: [
+ "Fairy-tale scariness and enchanted-wood magic—not real-world religion.",
+ "Book Quest respects magic comfort settings."
+ ],
+ romance: ["No romantic storyline in owner recall."],
+ familyNegativity: [
+ "Father vanishes into the woods—loss and worry, not anti-family preaching.",
+ "Mother and sisters stay central."
+ ],
+ },
+ {
+ titleRe: /\bthe magic finger\b|\bmagic finger\b/i,
+ authorRe: /dahl|roald/i,
+ positiveRepresentation: ["Poaching family faces magical comeuppance—animals matter."],
+ language: ["No foul or harsh language.", "No alcohol or drug mentions."],
+ violence: [
+ "Fantasy magic finger transforms people—played for lesson, not gore.",
+ "Book Quest respects magic comfort settings."
+ ],
+ romance: ["No romantic storyline."],
+ familyNegativity: [
+ "Hunting family portrayed negatively as cruel antagonists—see hand-check negative family flag.",
+ "Preview if you exclude negative family portrayal."
+ ],
+ },
+ {
+ titleRe: /\bcoraline\b/i,
+ authorRe: /gaiman/i,
+ positiveRepresentation: ["Brave child rescues her real parents and learns to appreciate ordinary love."],
+ language: ["No foul or harsh language in owner recall."],
+ violence: [
+ "Psychological horror and an Other World—fantasy magic, very scary for younger readers.",
+ "Not real-world religion; preview immodesty and horror in hand-check."
+ ],
+ romance: ["No romantic storyline."],
+ familyNegativity: [
+ "Coraline’s real parents love her; the Other Mother is a monstrous fake.",
+ "Not an anti-family book—the arc values real family."
+ ],
+ },
+ {
+ titleRe: /\bwonder\s*light\b|\bunicorns of the mist\b|^(?:the\s+)?unicorn\s+thief\s*$/i,
+ authorRe: /russell|r\.?\s*r/i,
+ positiveRepresentation: ["Found family at a unicorn sanctuary—healing and hope amid hurt."],
+ language: ["No foul or harsh language in owner recall."],
+ violence: [
+ "Fantasy magic and unicorns throughout—not real-world religion.",
+ "Book Quest respects magic comfort settings."
+ ],
+ romance: ["No romantic storyline or immodesty in owner recall."],
+ familyNegativity: [
+ "Some family negativity in owner recall—preview hand-check and Book Quest family settings."
  ],
  },
  ];
