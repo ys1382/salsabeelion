@@ -1137,10 +1137,36 @@
       .replace(/"/g, "&quot;");
   }
 
+  function marketplaceDuaCollapsibleHtml() {
+    return (
+      '<details class="halalit-affiliate__dua">' +
+      '<summary class="halalit-affiliate__dua-summary">Marketplace Du\u2019a for Free Rewards</summary>' +
+      '<div class="halalit-affiliate__dua-body">' +
+      '<p class="halalit-affiliate__dua-ar" dir="rtl" lang="ar">' +
+      "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لاِ يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ" +
+      "</p>" +
+      '<p class="halalit-affiliate__dua-translit" lang="en">' +
+      "L\u0101 il\u0101ha ill\u0101 ll\u0101hu wa\u1e25dahu l\u0101 shar\u012bka lahu, lahu l-mulku, walahu l-\u1e25amdu, yu\u1e25y\u012b wa yum\u012btu, wahuwa \u1e25ayyun l\u0292i yam\u016btu, bi-yadihi l-khayru, wahuwa \u0292al\u0101 kulli shay\u0292in qad\u012br" +
+      "</p>" +
+      '<p class="halalit-affiliate__dua-en">' +
+      escapeHtml(
+        "None has the right to be worshipped except Allah, alone, without partner, to Him belongs all sovereignty and praise. He gives life and causes death, and He is living and does not die. In His hand is all good and He is over all things, omnipotent."
+      ) +
+      "</p>" +
+      '<p class="halalit-affiliate__dua-note">' +
+      escapeHtml(
+        "It is stated that whoever recites this du\u2019a in the marketplace, then Allah (swt) will reward him with a million hasanat, remove a million sins from his record, and elevate his rank by a million in paradise. It is also stated that a house will be built for him in Jannah. Recorded by Tirmidhi 5:291."
+      ) +
+      "</p>" +
+      "</div></details>"
+    );
+  }
+
   /** Sentence on every book. Amazon button only when this title has an owner URL. */
   function blockHtml(title, author) {
     var hit = linkForBook(title, author);
     var linkRow = "";
+    var duaRow = "";
     if (hit && hit.url) {
       var label = hit.label || "View on Amazon";
       linkRow =
@@ -1152,6 +1178,7 @@
         "</a> " +
         '<span class="halalit-affiliate__tag">(paid link)</span>' +
         "</p>";
+      duaRow = marketplaceDuaCollapsibleHtml();
     }
     return (
       '<div class="halalit-affiliate">' +
@@ -1159,6 +1186,7 @@
       escapeHtml(SITE_STATEMENT) +
       "</p>" +
       linkRow +
+      duaRow +
       "</div>"
     );
   }
