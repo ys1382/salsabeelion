@@ -229,7 +229,9 @@
  titleRe: /\bunicorn quest\b|\bsecret in the stone\b|\bfire in the star\b/i,
  authorRe: /benko|kamilla/i,
  detail: bookNote("The Unicorn Quest trilogy (Kamilla Benko)", [
- "Hand-verified clean— <em>The Unicorn Quest</em>, <em>Secret in the Stone</em>, and <em>Fire in the Star</em>."
+ "Hand-verified clean— <em>The Unicorn Quest</em>, <em>Secret in the Stone</em>, and <em>Fire in the Star</em>.",
+ "Fantasy magic and sister adventure throughout—see catalog flags.",
+ "No foul or harsh language or insults in owner Dec 10 pass."
  ]),
  },
  {
@@ -722,9 +724,13 @@
  ]),
  },
  {
- titleRe: /\bthe cat in the hat\b|\bcat in the hat\b/i,
+ titleRe: /\bthe cat in the hat\b(?!\s+comes back)|\bcat in the hat\b(?!\s+comes back)/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
- detail: "Hand-verified for Halalit’s family shelf: The Cat in the Hat reads as clean.",
+ detail: bookNote("The Cat in the Hat (Dr. Seuss)", [
+ "Hand-verified clean—classic mischief-day picture book.",
+ "No foul or harsh language or insults in owner Dec 10 pass—see catalog flags.",
+ "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ]),
  },
  {
  titleRe: /\bmysterious benedict society\b|\bextraordinary education of nicholas benedict\b/i,
@@ -1290,7 +1296,11 @@
  {
  titleRe: /\bchicka chicka boom boom\b/i,
  authorRe: /martin|archambault|ehlert/i,
- detail: "Hand-verified for Halalit’s family shelf: Chicka Chicka Boom Boom reads as clean.",
+ detail: bookNote("Chicka Chicka Boom Boom", [
+ "Hand-verified clean—alphabet rhyme for young children.",
+ "No foul or harsh language or insults in owner Dec 10 pass—see catalog flags.",
+ "No alcohol focus, scary violence, romance, or anti-family message in owner recall."
+ ]),
  },
  {
  titleRe: /\bbrown bear, brown bear\b|\bbrown bear\b.*\bwhat do you see\b/i,
@@ -1364,12 +1374,20 @@
  {
  titleRe: /\bthe sneetches\b|\bsneetches and other stories\b|\bsneetches\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
- detail: "Hand-verified for Halalit’s family shelf: The Sneetches and Other Stories reads as clean.",
+ detail: bookNote("The Sneetches and Other Stories (Dr. Seuss)", [
+ "Hand-verified clean—picture-story collection for young readers.",
+ "No foul or harsh language or insults in owner Dec 10 pass—see catalog flags.",
+ "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ]),
  },
  {
  titleRe: /\bfox in socks\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
- detail: "Hand-verified for Halalit’s family shelf: Fox in Socks reads as clean.",
+ detail: bookNote("Fox in Socks (Dr. Seuss)", [
+ "Hand-verified clean—tongue-twister read-aloud.",
+ "No foul or harsh language or insults in owner Dec 10 pass—see catalog flags.",
+ "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ]),
  },
  {
  titleRe: /\bhop on pop\b/i,
@@ -1426,13 +1444,20 @@
  {
  titleRe: /\bone fish two fish red fish blue fish\b|\bone fish, two fish\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
- detail:
- "Hand-verified for Halalit’s family shelf: One Fish Two Fish Red Fish Blue Fish reads as clean.",
+ detail: bookNote("One Fish Two Fish Red Fish Blue Fish (Dr. Seuss)", [
+ "Hand-verified clean—silly early-reader rhyme parade.",
+ "No foul or harsh language or insults in owner Dec 10 pass—see catalog flags.",
+ "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ]),
  },
  {
  titleRe: /\bthe cat in the hat comes back\b|\bcat in the hat comes back\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
- detail: "Hand-verified for Halalit’s family shelf: The Cat in the Hat Comes Back reads as clean.",
+ detail: bookNote("The Cat in the Hat Comes Back (Dr. Seuss)", [
+ "Hand-verified clean—sequel mess-and-cleanup rhyme story.",
+ "No foul or harsh language or insults in owner Dec 10 pass—see catalog flags.",
+ "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ]),
  },
  {
  titleRe: /\byertle the turtle\b|\byertle the turtle and other stories\b/i,
@@ -1495,7 +1520,11 @@
  {
  titleRe: /\bhorton hears a who\b|\bhorton hears a who!\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
- detail: "Hand-verified for Halalit’s family shelf: Horton Hears a Who! reads as clean.",
+ detail: bookNote("Horton Hears a Who! (Dr. Seuss)", [
+ "Hand-verified clean—a person’s a person no matter how small.",
+ "No foul or harsh language or insults in owner Dec 10 pass—see catalog flags.",
+ "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ]),
  },
  {
  titleRe: /\bdr\.?\s*seuss'?s sleep book\b/i,
@@ -1523,8 +1552,35 @@
  detail: "Hand-verified for Halalit’s family shelf: If I Ran the Circus reads as clean.",
  },
  {
+ titleRe: /\bthe king'?s stilts\b|\bking'?s stilts\b/i,
+ authorRe: /seuss|dr\.?\s*seuss|geisel/i,
+ detail: bookNote("The King's Stilts (Dr. Seuss)", [
+ "Hand-verified clean—longer Seuss story with a joyful king and stolen stilts.",
+ "No foul or harsh language or insults in owner Dec 10 pass—see catalog flags.",
+ "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ]),
+ },
+ {
+ titleRe: /\bi can read with my eyes shut\b/i,
+ authorRe: /seuss|dr\.?\s*seuss|geisel/i,
+ detail: bookNote("I Can Read With My Eyes Shut! (Dr. Seuss)", [
+ "Hand-verified clean—playful reading pep-talk for kids.",
+ "No foul or harsh language or insults in owner Dec 10 pass—see catalog flags.",
+ "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ]),
+ },
+ {
+ titleRe: /\boh, the places you'?ll go\b/i,
+ authorRe: /seuss|dr\.?\s*seuss|geisel/i,
+ detail: bookNote("Oh, the Places You'll Go! (Dr. Seuss)", [
+ "Hand-verified clean—upbeat life-journey encouragement for readers big and small.",
+ "No foul or harsh language or insults in owner Dec 10 pass—see catalog flags.",
+ "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ]),
+ },
+ {
  titleRe:
- /\bthe king'?s stilts\b|\bon beyond zebra\b|\bscrambled eggs super\b|\bthe foot book\b|\bthidwick the big[- ]hearted moose\b|\bdid i ever tell you how lucky you are\b|\bi can read with my eyes shut\b|\boh, the places you'?ll go\b/i,
+ /\bon beyond zebra\b|\bscrambled eggs super\b|\bthe foot book\b|\bthidwick the big[- ]hearted moose\b|\bdid i ever tell you how lucky you are\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
  detail:
  "Hand-verified for Halalit’s family shelf: these Dr. Seuss titles read as clean.",
@@ -1576,7 +1632,8 @@
  detail: bookNote("Book Scavenger series (Jennifer Chambliss Bertman)", [
  "Hand-verified clean— all three books.",
  "Book Scavenger, The Unbreakable Code, and The Alcatraz Escape.",
- "Light parent friction about moving—not sustained parent-bashing."
+ "Light parent friction about moving—not sustained parent-bashing.",
+ "No foul or harsh language or insults in owner Dec 10 pass—see catalog flags."
  ]),
  },
  {
@@ -2051,16 +2108,6 @@
  detail: bookNote("Geniuses (Michael Dante DiMartino)", [
  "Hand-verified largely clean.",
  "Darker tone—preview intensity; books 1–2 read cleaner—preview the rest."
- ]),
- },
- {
- titleRe: /\boh, the places you'?ll go\b/i,
- authorRe: /seuss|dr\.?\s*seuss|geisel/i,
- requiresSubstanceOptIn: true,
- detail: bookNote("Oh, the Places You'll Go! (Dr. Seuss)", [
- "Hand-verified with caution notes.",
- "Human-worship framing, alcohol, and racism beats—parent preview.",
- "Book Quest includes when otherwise clean—exclude alcohol/drug-related content in Advanced recommendations settings on the play page if needed."
  ]),
  },
  {
@@ -5665,6 +5712,227 @@
  familyNegativity: [
   "Human family returns to their house—the moment is not an anti-parent sermon.",
   "No negative family message in owner recall."
+ ],
+ },
+ {
+ titleRe: /\bchicka chicka boom boom\b/i,
+ authorRe: /martin|archambault|ehlert/i,
+ positiveRepresentation: [
+  "Alphabet letters race up a coconut tree—silly, catchy early-literacy fun for toddlers and preschoolers."
+ ],
+ language: ["No foul or harsh language or insults in owner Dec 10 pass."],
+ violence: [
+  "Letters tumble in a cartoon bump—“boom boom” is playful, not injury horror.",
+  "No scary violence or peril beyond slapstick alphabet chaos."
+ ],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "Family and parents are not on the page.",
+  "No anti-family message."
+ ],
+ },
+ {
+ titleRe: /\bthe sneetches\b|\bsneetches and other stories\b/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: [
+  "The Sneetches learn star-bellied snobbery was pointless—acceptance beats cliques.",
+  "Classic Seuss moral fables in one collection—see individual stories for tiny preview beats."
+ ],
+ language: [
+  "No foul or harsh language or insults in owner Dec 10 pass.",
+  "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ],
+ violence: [
+  "Mild cartoon menace in companion stories (e.g. Sylvester McMonkey McBean’s machine)—silly peril, not gore.",
+  "Preview very sensitive readers if a story beat feels too dark."
+ ],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "Not an anti-parent book in owner recall.",
+  "No negative family or parenting message."
+ ],
+ },
+ {
+ titleRe: /\bthe king'?s stilts\b|\bking'?s stilts\b/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: [
+  "A busy king needs play and stilts to stay kind—joy and balance matter.",
+  "When the stilts are stolen he grows stern; getting them back restores warmth."
+ ],
+ language: [
+  "No foul or harsh language or insults in owner Dec 10 pass.",
+  "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ],
+ violence: [
+  "Low stakes—no battles; the king’s gloom is emotional, not violent.",
+  "A young hero helps recover the stilts—gentle adventure tone."
+ ],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "Not an anti-parent story—adults can be wrongheaded but are not bashed as a theme.",
+  "No negative family message in owner recall."
+ ],
+ },
+ {
+ titleRe: /\bfox in socks\b/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: ["Tongue-twister teamwork—rhyme speed-run fun for read-aloud practice."],
+ language: [
+  "No foul or harsh language or insults in owner Dec 10 pass.",
+  "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ],
+ violence: ["No violence or scary peril—just comic pacing."],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "Not an anti-parent book in owner recall.",
+  "No negative family message."
+ ],
+ },
+ {
+ titleRe: /\bhorton hears a who\b|\bhorton hears a who!\b/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: [
+  "Horton protects tiny Whos—patience, loyalty, and “a person’s a person no matter how small.”"
+ ],
+ language: [
+  "No foul or harsh language or insults in owner Dec 10 pass.",
+  "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ],
+ violence: [
+  "Mild peril—monkeys and kangaroos harass Horton and threaten the clover; no graphic harm.",
+  "Boiling the speck is talked about but averted—preview if cruelty-to-Horton tone worries you."
+ ],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "Not an anti-parent book—community adults include bullies, not family villains.",
+  "No anti-family message in owner recall."
+ ],
+ },
+ {
+ titleRe: /\bi can read with my eyes shut\b/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: [
+  "Cheerful nudge that reading opens worlds—playful hype for new readers."
+ ],
+ language: [
+  "No foul or harsh language or insults in owner Dec 10 pass.",
+  "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ],
+ violence: ["No violence or scary peril in owner recall."],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "Not an anti-parent book in owner recall.",
+  "No negative family message."
+ ],
+ },
+ {
+ titleRe: /\boh, the places you'?ll go\b/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: [
+  "Encouragement to step out, try, and keep moving through life’s ups and downs.",
+  "Graduation-gift tone—hope-forward, not grim."
+ ],
+ language: [
+  "No foul or harsh language or insults in owner Dec 10 pass.",
+  "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ],
+ violence: [
+  "Emotional slumps and “waiting” stretches—life feels hard sometimes, not violent.",
+  "No scary violence or bodily harm in owner recall."
+ ],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "Not an anti-family book—the journey is solo-adventure framed, not parent-bashing.",
+  "No negative family message in owner recall."
+ ],
+ },
+ {
+ titleRe: /\bone fish two fish red fish blue fish\b|\bone fish, two fish\b/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: ["Silly creature parade—early-reader rhyme and imagination sparks."],
+ language: [
+  "No foul or harsh language or insults in owner Dec 10 pass.",
+  "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ],
+ violence: ["No violence or scary peril—absurd vignettes only."],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "Family and parents are not a focus.",
+  "No anti-family message."
+ ],
+ },
+ {
+ titleRe: /\bthe cat in the hat comes back\b|\bcat in the hat comes back\b/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: [
+  "Mess gets undone before Mother returns—responsibility and cleanup win."
+ ],
+ language: [
+  "No foul or harsh language or insults in owner Dec 10 pass.",
+  "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ],
+ violence: [
+  "Comic chaos—pink snow spreads; cleanup escalates but stays cartoon.",
+  "No scary violence in owner recall."
+ ],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "Mother is away, not mocked—the kids worry about the mess, not hating parents.",
+  "No anti-family message."
+ ],
+ },
+ {
+ titleRe: /\bthe cat in the hat\b(?!\s+comes back)|\bcat in the hat\b(?!\s+comes back)/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: [
+  "Wild visitor on a rainy day—mischief, then cleanup before Mother gets home."
+ ],
+ language: [
+  "No foul or harsh language or insults in owner Dec 10 pass.",
+  "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ ],
+ violence: [
+  "Cartoon mischief—balancing stunts and mess; Thing One and Thing Two run wild but do not hurt the kids.",
+  "Not horror—preview if chaos overload bothers very young readers."
+ ],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "Mother is trusted authority—the story ends with hiding evidence of mess, but not anti-parent preaching.",
+  "No sustained family-bashing in owner recall."
+ ],
+ },
+ {
+ titleRe: /\bbook scavenger\b|\bunbreakable code\b|\balcatraz escape\b/i,
+ authorRe: /bertman|chambliss/i,
+ positiveRepresentation: [
+  "Puzzle-hunt mysteries—bookish adventure, friendship, and clever ciphers across San Francisco and beyond."
+ ],
+ language: ["No foul or harsh language or insults in owner Dec 10 pass."],
+ violence: [
+  "Mystery-adventure peril—chases, puzzles, and tension; not graphic gore in owner recall.",
+  "Preview if your reader dislikes kidnapping-adjacent stakes."
+ ],
+ romance: ["No romantic storyline in owner Dec 10 pass."],
+ familyNegativity: [
+  "Light friction about moving and parents’ choices—not sustained parent-bashing.",
+  "Families are present; see hand note for tone."
+ ],
+ },
+ {
+ titleRe: /\bunicorn quest\b|\bsecret in the stone\b|\bfire in the star\b/i,
+ authorRe: /benko|kamilla/i,
+ positiveRepresentation: [
+  "Sister heroines in a magical artisan world—courage, craft, and loyalty across three books."
+ ],
+ language: ["No foul or harsh language or insults in owner Dec 10 pass."],
+ violence: [
+  "Fantasy adventure stakes—magical threats and battles; preview intensity for younger readers.",
+  "Unicorn-and-spell fantasy throughout—Book Quest includes when magic is allowed."
+ ],
+ romance: ["No romantic storyline in owner Dec 10 pass."],
+ familyNegativity: [
+  "Family bonds drive the plot—not an anti-parent series in owner recall.",
+  "See hand note for sister and parent relationships."
  ],
  },
  {
