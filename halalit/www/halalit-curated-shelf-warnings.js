@@ -679,15 +679,21 @@
  {
  titleRe: /\bedgar\b.*\ballen\b.*\bpoe\b|\bedgar and allen poe\b/i,
  authorRe: /mcalpine|gordon/i,
- detail:
- "Hand-verified for Halalit’s family shelf: Edgar and Allan Poe (the kids' twins series) is clean overall.",
+ detail: bookNote("Edgar and Allan Poe (Gordon McAlpine)", [
+  "Hand-verified for Halalit’s family shelf—the kid-twin mystery series.",
+  "Owner recall: no immodesty; romance not a focus—owner is unsure whether a fictional Poe twin has a crush on Emily Dickinson.",
+  "See catalog romance note; otherwise clean in owner recall."
+ ]),
  },
  {
  titleRe:
  /\bnevermore\b|\bthe tell-tale start\b|\bthe pet and the pendulum\b|\bonce upon a midnight eerie\b|\bonce upon a midnight dreary\b|\bbest of all possible worlds\b|\btell-tale surprise\b|\bpoe must die\b|\bjoin the club\b/i,
  authorRe: /mcalpine|gordon/i,
- detail:
- "Hand-verified for Halalit’s family shelf: Edgar and Allan Poe (the kids' twins series) is clean overall.",
+ detail: bookNote("Edgar and Allan Poe (Gordon McAlpine)", [
+  "Hand-verified for Halalit’s family shelf—the kid-twin mystery series.",
+  "Owner recall: no immodesty; romance not a focus—owner is unsure whether a fictional Poe twin has a crush on Emily Dickinson.",
+  "See catalog romance note; otherwise clean in owner recall."
+ ]),
  },
  {
  titleRe: /\bthat can be arranged\b/i,
@@ -1131,12 +1137,20 @@
  {
  titleRe: /\bmarvin k\.?\s*mooney\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
- detail: "Hand-verified for Halalit’s family shelf: Marvin K. Mooney Will You Please Go Now! reads as clean.",
+ detail: bookNote("Marvin K. Mooney Will You Please Go Now! (Dr. Seuss)", [
+  "Hand-verified clean—funny rhyming read-aloud for young children.",
+  "Marvin is nudged to leave for something unstated—not a “leave your family forever” message in owner recall.",
+  "No alcohol, foul language, romance, immodesty, or anti-family tone—see catalog notes."
+ ]),
  },
  {
  titleRe: /\bin a people house\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel|eastman/i,
- detail: "Hand-verified for Halalit’s family shelf: In a People House reads as clean.",
+ detail: bookNote("In a People House (Dr. Seuss)", [
+  "Hand-verified clean—easy-reader tour of household objects.",
+  "Cat and mouse guests are shooed out when the people come home—cartoon chase, not animal-abuse horror in owner recall.",
+  "No romance, immodesty, anti-parent tone, or foul language—see catalog notes."
+ ]),
  },
  {
  titleRe: /\bgreat day for up\b/i,
@@ -1419,7 +1433,11 @@
  {
  titleRe: /\byertle the turtle\b|\byertle the turtle and other stories\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
- detail: "Hand-verified for Halalit’s family shelf: Yertle the Turtle and Other Stories reads as clean.",
+ detail: bookNote("Yertle the Turtle and Other Stories (Dr. Seuss)", [
+  "Hand-verified clean—story collection for young readers.",
+  "No alcohol, foul language, romance, or immodesty in owner recall; not an anti-parent book.",
+  "Collection includes cartoon peril—a rabbit faces a bear who wants to eat him and tricks his way free; not graphic eating horror."
+ ]),
  },
  {
  titleRe: /\bbartholomew and the oobleck\b|\boobleck\b/i,
@@ -1494,7 +1512,7 @@
  },
  {
  titleRe:
- /\bthe king'?s stilts\b|\bon beyond zebra\b|\bscrambled eggs super\b|\bthe foot book\b|\bthidwick the big[- ]hearted moose\b|\bdid i ever tell you how lucky you are\b|\bi can read with my eyes shut\b|\boh, the places you'?ll go\b|\bmarvin k\.?\s*mooney\b|\bin a people house\b|\bgreat day for up\b/i,
+ /\bthe king'?s stilts\b|\bon beyond zebra\b|\bscrambled eggs super\b|\bthe foot book\b|\bthidwick the big[- ]hearted moose\b|\bdid i ever tell you how lucky you are\b|\bi can read with my eyes shut\b|\boh, the places you'?ll go\b|\bgreat day for up\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
  detail:
  "Hand-verified for Halalit’s family shelf: these Dr. Seuss titles read as clean.",
@@ -5539,6 +5557,74 @@
  familyNegativity: [
  "Family and parents are not a focus.",
  "No negative family message—the conflict is industry versus nature, not anti-family."
+ ],
+ },
+ {
+ titleRe: /\byertle the turtle\b|\byertle the turtle and other stories\b/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: [
+  "Dr. Seuss story collection with playful morals—stacking turtles, fairness gags, and other classic beats."
+ ],
+ language: ["No foul or harsh language in owner recall.", "No alcohol or drug mentions in owner recall."],
+ violence: [
+  "Cartoon scariness at most—a rabbit faces a bear who wants to eat him and tricks his way free; not graphic predator horror.",
+  "Other stories use silly peril and comeuppance—preview very sensitive readers if needed."
+ ],
+ romance: ["No romantic storyline or immodesty in owner recall."],
+ familyNegativity: [
+  "Not an anti-parent book in owner recall.",
+  "Parents and family are not framed as villains."
+ ],
+ },
+ {
+ titleRe: /\bmarvin k\.?\s*mooney\b/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: [
+  "Silly rhyming momentum—playful urgency to get Marvin moving without a grim lesson."
+ ],
+ language: ["No foul or harsh language in owner recall.", "No alcohol or drug mentions in owner recall."],
+ violence: ["No violence or scary peril—just comic repetition."],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "Marvin is told to go somewhere not spelled out—not a “leave your family forever” vibe in owner recall.",
+  "No anti-family or anti-parent message."
+ ],
+ },
+ {
+ titleRe: /\bin a people house\b/i,
+ authorRe: /seuss|geisel|eastman/i,
+ positiveRepresentation: [
+  "Cat and mouse friends name household objects—a cheerful early-reader tour of everyday stuff."
+ ],
+ language: ["No foul or harsh language in owner recall.", "No alcohol or drug mentions in owner recall."],
+ violence: [
+  "Mild cartoon chase when the people come home—the bird and mouse guests are shooed out of the house.",
+  "Not animal-abuse horror in owner recall—more slapstick escape than hurt."
+ ],
+ romance: ["No romantic storyline or immodesty in owner recall."],
+ familyNegativity: [
+  "Human family returns to their house—the moment is not an anti-parent sermon.",
+  "No negative family message in owner recall."
+ ],
+ },
+ {
+ titleRe:
+ /\bedgar\b.*\ballen\b.*\bpoe\b|\bedgar and allen poe\b|\bthe tell-tale start\b|\bthe pet and the pendulum\b|\bonce upon a midnight eerie\b/i,
+ authorRe: /mcalpine|gordon/i,
+ positiveRepresentation: [
+  "Twin-boy mystery adventures with macabre-humor nods to Poe—clever puzzles and sibling teamwork."
+ ],
+ language: ["No foul or harsh language in owner recall.", "No alcohol or drug focus in owner recall."],
+ violence: [
+  "Spooky-funny stakes—not graphic gore in owner recall; preview if your reader dislikes creepy mystery tone."
+ ],
+ romance: [
+  "No immodesty in owner recall.",
+  "Owner is unsure whether a fictional Poe twin has a crush on Emily Dickinson—if present, it reads as light kid mystery, not a romance arc."
+ ],
+ familyNegativity: [
+  "Family and parents are not an anti-family focus in owner recall.",
+  "No sustained parent-bashing tone flagged."
  ],
  },
  {
