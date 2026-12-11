@@ -1155,7 +1155,11 @@
  {
  titleRe: /\bgreat day for up\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
- detail: "Hand-verified for Halalit’s family shelf: Great Day for Up! reads as clean.",
+ detail: bookNote("Great Day for Up! (Dr. Seuss)", [
+  "Hand-verified clean—upbeat read-aloud about rising and getting going.",
+  "Pro-productivity, get-out-of-bed energy without grim preachiness—see catalog positive note.",
+  "No scary beats, romance, immodesty, alcohol, foul language, or anti-parent tone in owner recall."
+ ]),
  },
  {
  titleRe: /\bthe lorax\b|\blorax\b/i,
@@ -1440,9 +1444,13 @@
  ]),
  },
  {
- titleRe: /\bbartholomew and the oobleck\b|\boobleck\b/i,
+ titleRe: /\bbartholomew and the oobleck\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
- detail: "Hand-verified for Halalit’s family shelf: Bartholomew and the Oobleck reads as clean.",
+ detail: bookNote("Bartholomew and the Oobleck (Dr. Seuss)", [
+  "Hand-verified clean—King Derwin learns not to mess with what nature never meant to fall from the sky.",
+  "Sticky green oobleck rains like a gluey natural disaster; see catalog scariness note—not body horror.",
+  "No romance, immodesty, alcohol, foul language, or anti-parent message in owner recall."
+ ]),
  },
  {
  titleRe: /\bthe very busy spider\b|\bvery busy spider\b/i,
@@ -1490,9 +1498,13 @@
  detail: "Hand-verified for Halalit’s family shelf: Horton Hears a Who! reads as clean.",
  },
  {
- titleRe: /\bdr\.?\s*seuss'?s sleep book\b|\bsleep book\b/i,
+ titleRe: /\bdr\.?\s*seuss'?s sleep book\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
- detail: "Hand-verified for Halalit’s family shelf: Dr. Seuss’s Sleep Book reads as clean.",
+ detail: bookNote("Dr. Seuss's Sleep Book (Dr. Seuss)", [
+  "Hand-verified clean—soothing bedtime read that cheers healthy sleep for children.",
+  "No scary beats, romance, immodesty, alcohol, foul language, or anti-parent tone in owner recall.",
+  "See catalog positive representation note."
+ ]),
  },
  {
  titleRe: /\b500 hats of bartholomew cubbins\b|\bthe 500 hats of bartholomew cubbins\b|\bbartholomew cubbins\b/i,
@@ -1512,7 +1524,7 @@
  },
  {
  titleRe:
- /\bthe king'?s stilts\b|\bon beyond zebra\b|\bscrambled eggs super\b|\bthe foot book\b|\bthidwick the big[- ]hearted moose\b|\bdid i ever tell you how lucky you are\b|\bi can read with my eyes shut\b|\boh, the places you'?ll go\b|\bgreat day for up\b/i,
+ /\bthe king'?s stilts\b|\bon beyond zebra\b|\bscrambled eggs super\b|\bthe foot book\b|\bthidwick the big[- ]hearted moose\b|\bdid i ever tell you how lucky you are\b|\bi can read with my eyes shut\b|\boh, the places you'?ll go\b/i,
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
  detail:
  "Hand-verified for Halalit’s family shelf: these Dr. Seuss titles read as clean.",
@@ -5574,6 +5586,54 @@
  familyNegativity: [
   "Not an anti-parent book in owner recall.",
   "Parents and family are not framed as villains."
+ ],
+ },
+ {
+ titleRe: /\bdr\.?\s*seuss'?s sleep book\b/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: [
+  "Soothing bedtime picture book—cheers children settling down and sleeping at a healthy pace.",
+  "Gentle, drowsy rhythm meant to calm, not frighten."
+ ],
+ language: ["No foul or harsh language in owner recall.", "No alcohol or drug mentions in owner recall."],
+ violence: ["No violence or scary peril in owner recall—quiet yawns and sleepiness only."],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "Not an anti-parent book in owner recall.",
+  "No negative family or parenting message."
+ ],
+ },
+ {
+ titleRe: /\bgreat day for up\b/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: [
+  "Upbeat morning energy—getting up, moving, and being productive in a playful Dr. Seuss way.",
+  "Similar soothing-to-active tone as other Seuss read-alouds, but focused on rising and going."
+ ],
+ language: ["No foul or harsh language in owner recall.", "No alcohol or drug mentions in owner recall."],
+ violence: ["No violence or scary peril in owner recall."],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "No anti-parent or anti-family message in owner recall.",
+  "Parents are not portrayed as villains."
+ ],
+ },
+ {
+ titleRe: /\bbartholomew and the oobleck\b/i,
+ authorRe: /seuss|geisel/i,
+ positiveRepresentation: [
+  "Cautionary fable—meddling with nature backfires; the king admits wrong and seeks a fix.",
+  "Can read as pro-stewardship or light environmentalism—don’t conjure what the sky was never meant to hold."
+ ],
+ language: ["No foul or harsh language in owner recall.", "No alcohol or drug mentions in owner recall."],
+ violence: [
+  "Cartoon disaster stakes—green oobleck falls like super-sticky glue rain; people and things get stuck.",
+  "Someone tries eating oobleck and his mouth glues shut—he can still breathe; not body-horror gore in owner recall."
+ ],
+ romance: ["No romantic storyline or immodesty."],
+ familyNegativity: [
+  "No anti-parent message—the king’s folly is the problem, not family as a theme.",
+  "Bartholomew is a brave child voice; not an anti-family story."
  ],
  },
  {
