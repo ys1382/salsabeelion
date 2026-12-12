@@ -1649,12 +1649,16 @@
  ]),
  },
  {
- titleRe: /\bdragons in a bag\b|\bdragon thief\b|\bwitch's boy\b|\benchanted bridge\b|\bwar of the witches\b/i,
+ titleRe: /\bdragons in a bag\b|\bthe dragon thief\b|\bdragon thief\b|\benchanted bridge\b|\bwar of the witches\b/i,
  authorRe: /elliott|zetta/i,
  requiresMagicOptIn: true,
- detail: bookNote("Dragons in a Bag (Zetta Elliott series)", [
- "Hand-verified for Halalit’s family shelf.",
- "Urban fantasy magic throughout the line—Book Quest skips when magic is turned off."
+ detail: bookNote("Dragons in a Bag (Zetta Elliott, books 1–4)", [
+ "Hand-verified clean— <em>Dragons in a Bag</em>, <em>The Dragon Thief</em>, <em>The Enchanted Bridge</em>, and <em>The War of the Witches</em>.",
+ "Urban fantasy magic throughout—Book Quest skips when magic is turned off.",
+ "Owner Dec 11 pass—no foul language; drugs neither focused nor glamorized; no romance or immodesty.",
+ "Family is complicated but basically pro-family—see catalog family note.",
+ "Non-graphic fighting; late-series battle for reality with deaths—see catalog scariness note.",
+ "<em>The Witch’s Boy</em> is a separate volume—not covered by this owner pass."
  ]),
  },
  {
@@ -6916,16 +6920,26 @@
  ],
  },
  {
- titleRe: /\bdragons in a bag\b|\bdragon thief\b|\benchanted bridge\b|\bwar of the witches\b/i,
+ titleRe: /\bdragons in a bag\b|\bthe dragon thief\b|\bdragon thief\b|\benchanted bridge\b|\bwar of the witches\b/i,
  authorRe: /elliott|zetta/i,
- positiveRepresentation: ["Urban fantasy adventure—friendship and responsibility with dragons in the real world."],
- language: ["No foul or harsh language in owner recall."],
- violence: [
- "Fantasy magic and witchcraft beats are central—not real-world religious practice.",
- "Book Quest respects magic comfort settings."
+ positiveRepresentation: [
+  "Kids fight for what matters—family and saving the world—even when they are young.",
+  "Dragon-keeping and urban fantasy adventure stress responsibility, courage, and loyalty."
  ],
- romance: ["No romantic storyline or immodesty in owner recall."],
- familyNegativity: ["Family may be imperfect—preview hand-check if you avoid family strain."]
+ language: [
+  "Owner Dec 11 pass—no foul or harsh language.",
+  "Drugs are neither a focus nor something the story treats positively."
+ ],
+ violence: [
+  "Fantasy magic and witchcraft—not real-world religious practice.",
+  "Lots of fighting, but not graphic gore in owner recall.",
+  "Late arc is a battle for reality—at least one death and sustained peril; preview sensitive readers."
+ ],
+ romance: ["No romantic storyline or immodesty in owner Dec 11 pass."],
+ familyNegativity: [
+  "Family relationships are complicated in places, but the series reads basically pro-family in owner recall.",
+  "Not a sustained parent-bashing line—strain serves the adventure, not “family is bad.”"
+ ],
  },
  {
  titleRe: /\bthe gilded girl\b|\btarnished garden\b|\bgilded magic\b/i,
