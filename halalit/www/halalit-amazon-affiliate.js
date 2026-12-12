@@ -550,6 +550,11 @@
       url: "https://link.amazon/B07u2Hqso",
     },
     {
+      titleRe: /\bpay attention,?\s*carter jones\b|\bcarter jones\b/i,
+      authorRe: /schmidt|gary\s*d\.?\s*schmidt/i,
+      url: "https://link.amazon/B0f8iCKFh",
+    },
+    {
       titleRe: /\bdon'?t let the pigeon drive the bus\b|\bpigeon drive the bus\b/i,
       authorRe: /willems|mo/i,
       url: "https://link.amazon/B02p4wQN7",

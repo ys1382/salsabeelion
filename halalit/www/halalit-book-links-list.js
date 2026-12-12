@@ -79,6 +79,7 @@
     ["Fablehaven", "Brandon Mull"],
     ["Manatee Summer", "Evan Griffith"],
     ["Mrs. Smith's Spy School for Girls", "Beth McMullen"],
+    ["Pay Attention, Carter Jones", "Gary D. Schmidt"],
     ["Piper McCloud", "Victoria Forester"],
     ["Savvy", "Ingrid Law"],
     ["Seekers of the Wild Realm", "Alexandra Ott"],

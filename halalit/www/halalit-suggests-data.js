@@ -180,6 +180,13 @@
       spotlight: true,
     },
     {
+      title: "Pay Attention, Carter Jones",
+      author: "Gary D. Schmidt",
+      ageBand: BAND.older_child_young_teen,
+      themeIds: ["fathers", "cozy_family", "mothers"],
+      spotlight: true,
+    },
+    {
       title: "To Kill a Mockingbird",
       author: "Harper Lee",
       ageBand: BAND.older_teen_adult,

@@ -59,6 +59,7 @@
     "julie-wolves": BAND.OLDER_TEEN_ADULT,
     "brians-winter": BAND.OLDER_TEEN_ADULT,
     "echo-mountain": BAND.OLDER_CHILD_YOUNG_TEEN,
+    "pay-attention-carter-jones": BAND.OLDER_CHILD_YOUNG_TEEN,
     "tuck-everlasting": BAND.OLDER_CHILD_YOUNG_TEEN,
     "wrinkle-in-time": BAND.OLDER_TEEN_ADULT,
     "when-you-reach-me": BAND.OLDER_CHILD_YOUNG_TEEN,
@@ -323,6 +324,11 @@
     { band: BAND.OLDER_CHILD_YOUNG_TEEN, titleRe: /brown girl dreaming/i },
     { band: BAND.OLDER_CHILD_YOUNG_TEEN, titleRe: /\bwonder\b/i, authorRe: /palacio|r\.?\s*j\.?\s*palacio/i },
     { band: BAND.OLDER_CHILD_YOUNG_TEEN, titleRe: /echo mountain/i, authorRe: /wolk|lauren\s*wolk/i },
+    {
+      band: BAND.OLDER_CHILD_YOUNG_TEEN,
+      titleRe: /pay attention,?\s*carter jones|\bcarter jones\b/i,
+      authorRe: /schmidt|gary\s*d\.?\s*schmidt/i,
+    },
     { band: BAND.OLDER_CHILD_YOUNG_TEEN, titleRe: /\bmanatee summer\b/i, authorRe: /griffith|evan/i },
     {
       band: BAND.OLDER_CHILD_YOUNG_TEEN,

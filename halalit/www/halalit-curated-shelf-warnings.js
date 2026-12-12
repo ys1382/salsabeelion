@@ -1825,7 +1825,7 @@
  "Hand-verified clean—middle-grade realistic fiction.",
  "No alcohol or drug focus in owner Dec 11 pass—see catalog language note.",
  "Mild language: one “crap,” repeated “pain in the glutes,” and schoolmates’ “Tory” / “Tory traitor” insults—see catalog language note.",
- "Mixed family thread: father stationed abroad has been close to another mother and son in Germany; mother and sisters are supportive—see catalog family note.",
+ "Mixed family thread: father in Germany has been close to another mother and son there while his own family is left behind emotionally; mother and sisters are supportive—see catalog family and positive notes.",
  "Past grief—a younger brother died after a fever; father shoots a snake that nearly bites him—see catalog scariness note.",
  "Shirt-off victory cheer after cricket success—no illustrated immodesty in owner recall.",
  "Book Quest includes when otherwise clean—exclude negative family portrayal in Advanced recommendations settings on the play page if needed."
@@ -6702,8 +6702,9 @@
  titleRe: /\bpay attention carter jones\b|\bcarter jones\b/i,
  authorRe: /schmidt|gary\s*d\.?\s*schmidt/i,
  positiveRepresentation: [
-  "Carter grows through cricket, school, and an unexpected English butler—perseverance and humor in a hard year.",
-  "Mother and sisters stay caring and present while Carter sorts out painful truths."
+  "Supportive family anchors the story—mother and sisters stay caring while Carter faces a hard year.",
+  "Carter grows into a gentleman through the butler’s guidance—and becomes more supportive of his own family as he does.",
+  "He learns to accept survival, move on, and heal—to a real extent—from his father’s distance and other grief."
  ],
  language: [
   "Owner Dec 11 pass—no alcohol or drug focus.",
@@ -6722,8 +6723,8 @@
  ],
  familyNegativity: [
   "Mixed in owner recall—mother and sisters are supportive and loving.",
-  "Carter learns his father has been spending time with another woman and her son in Germany—emotional betrayal and distance, not explicit adult affair scenes.",
-  "Preview if you avoid complicated father figures or negative family portrayal toggles."
+  "Carter learns his father, stationed in Germany, has been spending time with another family there—another mother and her son—while leaving his own family behind emotionally; not explicit adult affair scenes.",
+  "He works toward healing and acceptance by the end, but preview if you avoid complicated fathers or negative family portrayal toggles."
  ],
  },
  {
