@@ -776,9 +776,11 @@
  {
  titleRe: /\bgirl with the silver eyes\b|\bthe girl with the silver eyes\b/i,
  authorRe: /willo\s*davis\s*roberts|w\.?\s*d\.?\s*roberts/i,
+ requiresSubstanceOptIn: true,
  detail: bookNote("The Girl with the Silver Eyes (Willo Davis Roberts)", [
  "Hand-verified clean for this title only.",
  "Illustrated novel—not a board book; older kids and up for interest.",
+ "Brief alcohol mention—someone drinks a glass of wine; not glamorized drinking culture.",
  "Other Willo Davis Roberts books are not hand-vetted on Halalit—preview each title separately."
  ]),
  },
@@ -7104,6 +7106,35 @@
   "None of the family reads as uncaring or cold by default—ties look better in book 2 after her name is cleared.",
   "Book 2—Ben is son of a queen and a unicorn herder; father died off-page in book 1, separated but not divorced from his mother.",
   "Ben’s mother cares for family but is polite, cold, and tyrannical; his brother has a complex but loving bond with him."
+ ],
+ },
+ {
+ titleRe: /\bgirl with the silver eyes\b|\bthe girl with the silver eyes\b/i,
+ authorRe: /willo\s*davis\s*roberts|w\.?\s*d\.?\s*roberts/i,
+ positiveRepresentation: [
+  "People band together to support Katie through the story.",
+  "She seeks out other silver-eyed children to find kindred spirits—not alone by the end."
+ ],
+ language: [
+  "Owner pass—no foul or harsh language.",
+  "No addiction themes.",
+  "Brief alcohol mention—someone drinks a glass of wine.",
+  "Silver-eyed powers trace to a specific medication their mothers took while pregnant; the drug was later discontinued because of side effects—not glamorized drug use."
+ ],
+ violence: [
+  "Telekinetic “gift” powers—fantasy-science fiction, not real-world religion.",
+  "A student hidden behind Katie tries to poke her with a Swiss Army knife; she uses her power to force it away and he is injured—not fatal or crippling in owner recall.",
+  "Grandmother dies after falling down the stairs—accidental; no one else caused it.",
+  "A government man visits because of rumors; adults find him suspicious and intimidating—he turns out to recruit for a gifted school, and people are unsure what to make of him."
+ ],
+ romance: [
+  "No romantic storyline in owner pass.",
+  "Brief immodesty beat—a swimming pool has people in typical immodest swimsuits; prose only, not illustrated (not a picture book)."
+ ],
+ familyNegativity: [
+  "Katie’s parents are divorced but both care for her—no toxic co-parenting; they simply could not stay together.",
+  "Her mother cares deeply; Katie keeps her powers secret from family.",
+  "Grandmother seemed a little wary of her—not an anti-family book in owner recall."
  ],
  },
 ];
