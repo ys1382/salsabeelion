@@ -1694,10 +1694,14 @@
  titleRe: /\bthe gilded girl\b|\btarnished garden\b|\bgilded magic\b/i,
  authorRe: /colman|alyssa/i,
  requiresMagicOptIn: true,
+ requiresSubstanceOptIn: true,
  detail: bookNote("Gilded Magic duology (Alyssa Colman)", [
- "Hand-verified clean— <em>The Gilded Girl</em> and <em>The Tarnished Garden</em>.",
- "School-for-magic fantasy; Book Quest skips when magic is turned off.",
- "Grief/deceased-parent beats and light romance in book 2— preview if that tone matters."
+ "Hand-verified clean— <em>The Gilded Girl</em> (book 1) and <em>The Tarnished Garden</em> (book 2).",
+ "Magical-realism school fantasy—Little Princess / Secret Garden spirit; speaks against classism and for equality in owner recall.",
+ "Owner Dec 11 pass—no foul language; drugs mentioned but not a focus—one heroine’s father had addiction and died before the story; see catalog language note.",
+ "Sisters deeply bonded, reunited in book 1, together in book 2; other heroine has a loving father—see catalog family note.",
+ "Book 2—house dragon may have a mild crush on another cat at most; no immodesty.",
+ "Book Quest includes when magic is allowed—exclude alcohol/drug-related content in Advanced recommendations settings if needed."
  ]),
  },
  {
@@ -6963,14 +6967,27 @@
  {
  titleRe: /\bthe gilded girl\b|\btarnished garden\b|\bgilded magic\b/i,
  authorRe: /colman|alyssa/i,
- positiveRepresentation: ["School-for-magic friendship and perseverance."],
- language: ["No foul or harsh language in owner recall."],
- violence: [
- "Fantasy magic is the premise—not real-world religion.",
- "Book Quest respects magic comfort settings."
+ positiveRepresentation: [
+  "Magical-realism take on <em>A Little Princess</em> (book 1) and <em>The Secret Garden</em> (book 2)—hope, friendship, and healing.",
+  "Speaks against classism and for equality; owner recall—not a racist series."
  ],
- romance: ["Light romance may appear in book 2—preview hand-check."],
- familyNegativity: ["Grief and absent-parent beats—preview hand-check."]
+ language: [
+  "Owner Dec 11 pass—no foul or harsh language.",
+  "Drugs are mentioned in book 1 but are not the story’s focus—one father died after addiction (and may have been incarcerated); not glamorized."
+ ],
+ violence: [
+  "School-for-magic and garden enchantment—not real-world religious practice.",
+  "Fantasy peril at boarding-school stakes—preview if magical realism feels intense; not gory in owner recall."
+ ],
+ romance: [
+  "No human romance or immodesty in owner Dec 11 pass.",
+  "Book 2—a cat/house dragon may have a crush on another cat at most if present."
+ ],
+ familyNegativity: [
+  "Mixed in owner recall—one heroine lost her father to addiction before the book; sisters stay deeply bonded and reunite by book 1’s end, together in book 2.",
+  "The other heroine’s father is loving and caring throughout.",
+  "Sad backstory, but not an anti-family series—reunion and warmth land in owner recall."
+ ],
  },
  {
  titleRe: /\bsnow and rose\b|\bsnow & rose\b/i,
