@@ -1077,11 +1077,16 @@
  /\bthe unwanteds\b(?!\s*quests)|\bisland of silence\b|\bisland of fire\b|\bisland of legends\b|\bisland of shipwrecks\b|\bisland of graves\b|\bisland of dragons\b/i,
  authorRe: /mcmann|lisa/i,
  requiresMagicOptIn: true,
+ negativeFamilyPortrayal: true,
  detail: bookNote("The Unwanteds (first series— Lisa McMann)", [
  "Hand-verified clean— <em>The Unwanteds</em> through <em>Island of Dragons</em>.",
  "Magic-school fantasy; Book Quest skips when magic is turned off.",
- "Serious parent-bashing tone; light romance—still clean on Halalit’s romance rules.",
- "Sequel line <em>Unwanteds Quests</em> is not covered here—owner has not finished reading it."
+ "Owner Dec 11 pass—no foul language; drugs not a focus; one seaweed may grant immortality—fantasy beat, not substance culture.",
+ "High-school-level romance feelings between Alex and a girl he meets—not adult; no immodesty—see catalog romance note.",
+ "Family starts harsh—parents surrender him to supposed death; brother serves a tyrant before a redemption arc—see catalog family note.",
+ "Marked-for-death opening, mid-series war, magical “heart attack” killings, creature deaths—see catalog scariness note.",
+ "Sequel line <em>Unwanteds Quests</em> is not covered here—owner has not finished reading it.",
+ "Book Quest includes when magic is allowed—exclude negative family portrayal in Advanced recommendations settings on the play page if needed."
  ]),
  },
  {
@@ -6907,16 +6912,28 @@
  titleRe:
  /\bthe unwanteds\b(?!\s*quests)|\bisland of silence\b|\bisland of fire\b|\bisland of legends\b|\bisland of shipwrecks\b|\bisland of graves\b|\bisland of dragons\b/i,
  authorRe: /mcmann|lisa/i,
- positiveRepresentation: ["Creative kids find belonging when a harsh world tries to discard them."],
- language: ["No foul or harsh language in owner recall."],
- violence: [
- "Fantasy magic-school adventure with serious stakes—not real-world religion.",
- "Book Quest respects magic comfort settings."
+ positiveRepresentation: [
+  "Creative “Unwanted” kids build a haven when Quill would discard them for imagination.",
+  "Alex and friends grow into leaders as war pressure mounts—belonging and courage matter."
  ],
- romance: ["Light crush or romance may appear—still middle-grade in owner scope."],
+ language: [
+  "Owner Dec 11 pass—no foul or harsh language.",
+  "Drugs are not a focus; a seaweed rumored to make people immortal is fantasy lore, not glamorized substance use."
+ ],
+ violence: [
+  "Fantasy magic and art-magic war—not real-world religion.",
+  "Opens with Alex marked for supposed execution; mid-series turns into war—scary and violent but not gory in owner recall.",
+  "Alex’s brother kills an elderly leader using three magical items that cause “heart attacks.”",
+  "Some magical creatures die; some of those deaths are reversed when creatures return to life."
+ ],
+ romance: [
+  "Romantic feelings between Alex and a girl he meets—high-school level at most in owner recall, not adult.",
+  "No immodesty in owner Dec 11 pass."
+ ],
  familyNegativity: [
- "Strong parent-bashing tone in places—see hand-check family note.",
- "Preview if you exclude negative family portrayal."
+  "Series starts strongly anti-family in tone: parents surrender Alex because creativity marks him an outcast destined for death.",
+  "His brother becomes a tyrant’s minion at first; redemption comes later, but early books feel harsh toward family.",
+  "Preview negative family portrayal comfort settings—arc softens but the opening is stark."
  ],
  },
  {
