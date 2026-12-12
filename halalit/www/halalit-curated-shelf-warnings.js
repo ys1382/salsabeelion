@@ -1271,10 +1271,14 @@
  titleRe: /\bwonder\s*light\b|\bunicorns of the mist\b|^(?:the\s+)?unicorn\s+thief\s*$/i,
  authorRe: /russell|r\.?\s*r/i,
  requiresMagicOptIn: true,
- detail: bookNote("Unicorns of the Mist (R.R. Russell)", [
- "Hand-verified clean overall— <em>Wonder Light</em> and <em>The Unicorn Thief</em> (book 2).",
+ negativeFamilyPortrayal: true,
+ detail: bookNote("Unicorns of the Mist (R.R. Russell, books 1–2)", [
+ "Hand-verified clean— <em>Wonder Light: Unicorns of the Mist</em> (book 1) and <em>The Unicorn Thief</em> (book 2).",
  "Fantasy magic and unicorns throughout—Book Quest skips when magic is turned off.",
- "Some family negativity—not only imperfect-family friction."
+ "Owner Dec 11 pass—no drug focus; no foul language; minor crush beats in book 1 only—see catalog romance note.",
+ "Mixed family—mother in jail, stepfamily blame, ranch for troubled girls; Ben’s royal mother in book 2—see catalog family note.",
+ "Unicorn peril, weapons training, and deaths—see catalog scariness note.",
+ "Book Quest includes when magic is allowed—exclude negative family portrayal in Advanced recommendations settings on the play page if needed."
  ]),
  },
  {
@@ -5218,8 +5222,9 @@
  titleRe: /\bwonder\s*light\b|\bunicorns of the mist\b/i,
  authorRe: /russell|r\.?\s*r/i,
  detail: bookNote("Wonder Light / Unicorns of the Mist (R.R. Russell)", [
- "Some family negativity—not only imperfect-family friction.",
- "Preview if sustained family-as-wound bothers you."
+ "Owner Dec 11—complex but not cold-by-default family; mother in jail (book 1), stepmother blamed Twig wrongly, warmer ties after her name is cleared.",
+ "Ben’s parents: deceased herder father (book 1, off-page); queen mother polite but tyrannical in book 2.",
+ "Preview negative family portrayal comfort settings—not sustained parent-bashing only."
  ]),
  },
  {
@@ -6982,18 +6987,33 @@
  {
  titleRe: /\bwonder\s*light\b|\bunicorns of the mist\b|^(?:the\s+)?unicorn\s+thief\s*$/i,
  authorRe: /russell|r\.?\s*r/i,
- positiveRepresentation: ["Found family at a unicorn sanctuary—healing and hope amid hurt."],
- language: ["No foul or harsh language in owner recall."],
- violence: [
- "Fantasy magic and unicorns throughout—not real-world religion.",
- "Book Quest respects magic comfort settings."
+ positiveRepresentation: [
+  "Twig finds purpose at a unicorn sanctuary; book 2 widens toward queens, heirs, and loyalty.",
+  "Family strain is complicated, not cartoon cruelty—relationships improve once Twig is cleared in book 1."
  ],
- romance: ["No romantic storyline or immodesty in owner recall."],
+ language: [
+  "Owner Dec 11 pass—no foul or harsh language and no alcohol or drug focus."
+ ],
+ violence: [
+  "Fantasy unicorns and mist magic—not real-world religion.",
+  "Book 1: omnivorous unicorns eat small animals; dead prey (e.g. raccoon); Twig trains with bow and sword; evil unicorn stabbed to save Ben; unicorn deaths.",
+  "Flashback—stepsister’s bad bike accident (head bump; she recovered).",
+  "Book 2: bodyguard breaks Twig’s hand/wrist when she lashes out at Ben’s mother (Twig not physically violent); Ben’s brother’s unicorn dies in a swamp and he nearly dies; planned death duel does not happen.",
+  "Preview sensitive readers for animal death and injury beats."
+ ],
+ romance: [
+  "No immodesty in owner Dec 11 pass.",
+  "Minor crush notes in book 1—not a full romance arc in owner recall."
+ ],
  familyNegativity: [
- "Some family negativity in owner recall—preview hand-check and Book Quest family settings."
+  "Book 1—Twig’s mother is in jail for an unspecified crime (thievery implied); not framed as unloving.",
+  "Father is military overseas; stepmother and stepsister blame Twig for an accident she did not cause; Twig is sent to a ranch for troubled girls.",
+  "None of the family reads as uncaring or cold by default—ties look better in book 2 after her name is cleared.",
+  "Book 2—Ben is son of a queen and a unicorn herder; father died off-page in book 1, separated but not divorced from his mother.",
+  "Ben’s mother cares for family but is polite, cold, and tyrannical; his brother has a complex but loving bond with him."
  ],
  },
- ];
+];
 
  function categoryNoteLines(value) {
  if (!value) return [];
