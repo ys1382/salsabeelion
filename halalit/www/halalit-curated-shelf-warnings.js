@@ -1437,11 +1437,13 @@
  {
  titleRe: /\bthe magic finger\b|\bmagic finger\b/i,
  authorRe: /dahl|roald/i,
- negativeFamilyPortrayal: true,
+ requiresMagicOptIn: true,
  detail: bookNote("The Magic Finger (Roald Dahl)", [
- "Hand-verified plot-clean overall.",
- "Family portrayed negatively—the hunting family is cast as cruel antagonists (turnabout via magic).",
- "Book Quest includes when otherwise clean—exclude negative family portrayal in Advanced recommendations settings on the play page if needed."
+ "Hand-verified clean—short Dahl fantasy for older picture-book / early chapter readers.",
+ "Owner Dec 11 pass—no swearing, drugs, romance, or immodesty.",
+ "Duck-hunting neighbors return with dead ducks, then are magically turned into ducks—see catalog scariness note.",
+ "Family bands together while transformed; they reform and befriend birds—pro-family by the end—see catalog family and positive notes.",
+ "Fantasy magic—Book Quest includes when magic is allowed."
  ]),
  },
  {
@@ -6997,16 +6999,25 @@
  {
  titleRe: /\bthe magic finger\b|\bmagic finger\b/i,
  authorRe: /dahl|roald/i,
- positiveRepresentation: ["Poaching family faces magical comeuppance—animals matter."],
- language: ["No foul or harsh language.", "No alcohol or drug mentions."],
- violence: [
- "Fantasy magic finger transforms people—played for lesson, not gore.",
- "Book Quest respects magic comfort settings."
+ positiveRepresentation: [
+  "Anti sport-hunting message—the reformed neighbors feed birds and stop shooting them.",
+  "The girl’s magic finger teaches empathy; the hunting family changes course."
  ],
- romance: ["No romantic storyline."],
+ language: [
+  "Owner Dec 11 pass—no foul or harsh language.",
+  "No alcohol or drug focus."
+ ],
+ violence: [
+  "Fantasy magic—girl’s finger turns duck hunters into ducks; not real-world religion.",
+  "Hunters return carrying dead ducks at the start; six ducks were killed.",
+  "Transformed family survives in the wilderness; they learn they swapped places with the ducks.",
+  "Angry ducks (including a parent of the slain birds) threaten them with guns for revenge until the humans swear off bird hunting—scary but no further enacted violence in owner recall."
+ ],
+ romance: ["No romantic storyline or immodesty in owner Dec 11 pass."],
  familyNegativity: [
- "Hunting family portrayed negatively as cruel antagonists—see hand-check negative family flag.",
- "Preview if you exclude negative family portrayal."
+  "Opens with the Gregg family as keen bird hunters—not warm protagonists at first.",
+  "They pull together while living as ducks and again after changing back—reads pro-family and reformed by the end in owner recall.",
+  "Not an anti-family sermon—the arc is lesson and turnaround."
  ],
  },
  {
