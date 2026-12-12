@@ -1277,7 +1277,7 @@
  "Fantasy magic and unicorns throughout—Book Quest skips when magic is turned off.",
  "Owner Dec 11 pass—no drug focus; no foul language; minor crush beats in book 1 only—see catalog romance note.",
  "Mixed family—mother in jail, stepfamily blame, ranch for troubled girls; Ben’s royal mother in book 2—see catalog family note.",
- "Unicorn peril, weapons training, and deaths—see catalog scariness note.",
+ "Unicorn-herder duty, war and draft stakes in book 2, weapons training, and deaths—see catalog positive and scariness notes.",
  "Book Quest includes when magic is allowed—exclude negative family portrayal in Advanced recommendations settings on the play page if needed."
  ]),
  },
@@ -6988,7 +6988,8 @@
  titleRe: /\bwonder\s*light\b|\bunicorns of the mist\b|^(?:the\s+)?unicorn\s+thief\s*$/i,
  authorRe: /russell|r\.?\s*r/i,
  positiveRepresentation: [
-  "Twig finds purpose at a unicorn sanctuary; book 2 widens toward queens, heirs, and loyalty.",
+  "Unicorn herding is framed as serious responsibility—Twig and Ben must care for omnivorous unicorns and keep them from turning evil.",
+  "Book 2—they try to stop a war and the forced drafting of humans and unicorns alike.",
   "Family strain is complicated, not cartoon cruelty—relationships improve once Twig is cleared in book 1."
  ],
  language: [
@@ -6999,7 +7000,8 @@
   "Book 1: omnivorous unicorns eat small animals; dead prey (e.g. raccoon); Twig trains with bow and sword; evil unicorn stabbed to save Ben; unicorn deaths.",
   "Flashback—stepsister’s bad bike accident (head bump; she recovered).",
   "Book 2: bodyguard breaks Twig’s hand/wrist when she lashes out at Ben’s mother (Twig not physically violent); Ben’s brother’s unicorn dies in a swamp and he nearly dies; planned death duel does not happen.",
-  "Preview sensitive readers for animal death and injury beats."
+  "Book 2 war stakes—forced drafting of humans and unicorns into battle; Twig and Ben work to stop the war (see positive note too).",
+  "Preview sensitive readers for animal death, injury, and war-pressure beats."
  ],
  romance: [
   "No immodesty in owner Dec 11 pass.",
