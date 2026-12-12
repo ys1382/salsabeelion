@@ -2180,12 +2180,12 @@
  authorRe: /winfield\s*martin|emily\s*winfield/i,
  requiresMagicOptIn: true,
  detail: bookNote("Snow and Rose (Emily Winfield Martin)", [
-  "Hand-verified clean—great family read; sisters, mother, and a father who vanishes into the woods.",
-  "Owner Mother’s Week and Father’s Week pick.",
-  "Owner pass: no romantic storyline and no immodesty.",
-  "Some scary beats—a huntsman who enjoys killing forest animals, not only for food; preview for sensitive readers.",
-  "Fairy-tale fantasy (enchanted woods, spells)—Book Quest includes when otherwise clean; exclude magic in Advanced recommendations settings on the play page if needed.",
-  "Best for Older kids—not a learn-to-read picture book."
+  "Hand-verified clean—sister fairy-tale fantasy for older kids.",
+  "Owner Dec 11 pass—no foul language; drugs neither focused nor treated positively.",
+  "No romance or immodesty in owner recall.",
+  "Strong pro-family bond after they lose their home and their father is missing—they lean on one another when family is all they have—see catalog family note.",
+  "Scariness: trophy-hunter, bandits, and a villain buried by gold—not graphic hero kills—see catalog scariness note.",
+  "Fairy-tale magic—Book Quest includes when otherwise clean; exclude magic in Advanced recommendations settings on the play page if needed."
  ]),
  },
  {
@@ -6956,16 +6956,25 @@
  {
  titleRe: /\bsnow and rose\b|\bsnow & rose\b/i,
  authorRe: /winfield\s*martin|emily\s*winfield/i,
- positiveRepresentation: ["Sister bond carries a fairy-tale retelling—loyalty and bravery."],
- language: ["No foul or harsh language in owner recall."],
- violence: [
- "Fairy-tale scariness and enchanted-wood magic—not real-world religion.",
- "Book Quest respects magic comfort settings."
+ positiveRepresentation: [
+  "Sisters and mother pull together after losing their home and when their father is missing in the woods.",
+  "They bond over shared loss—family dependence reads warmly, not bleak.",
+  "Loyalty and bravery carry the fairy-tale retelling."
  ],
- romance: ["Owner pass: no romantic storyline and no immodesty."],
+ language: [
+  "Owner Dec 11 pass—no foul or harsh language.",
+  "Drugs are neither a focus nor something the story promotes."
+ ],
+ violence: [
+  "Fairy-tale enchanted-wood magic—not real-world religion.",
+  "A hunter takes animal heads as trophies and pursues quarry that includes a human cursed into a bear form—the hunter does not know.",
+  "Bandits target the protagonists; a bear scares them off—no drawn-out fight violence in owner recall.",
+  "Main villain (fantastical humanoid) dies buried beneath gold—not slain on-page by the heroes."
+ ],
+ romance: ["No romantic storyline or immodesty in owner Dec 11 pass."],
  familyNegativity: [
-  "Father vanishes into the woods—loss and worry, not anti-family preaching.",
-  "Mother and sisters stay central."
+  "Missing father and lost home are sad beats, but the family unit is portrayed as loving and mutually supportive in owner recall.",
+  "Not an anti-family book—grief draws them closer."
  ],
  },
  {
