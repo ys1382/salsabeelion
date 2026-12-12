@@ -1817,6 +1817,21 @@
  ]),
  },
  {
+ titleRe: /\bpay attention carter jones\b|\bcarter jones\b/i,
+ authorRe: /schmidt|gary\s*d\.?\s*schmidt/i,
+ requireAuthor: true,
+ negativeFamilyPortrayal: true,
+ detail: bookNote("Pay Attention, Carter Jones (Gary D. Schmidt)", [
+ "Hand-verified clean—middle-grade realistic fiction.",
+ "No alcohol or drug focus in owner Dec 11 pass—see catalog language note.",
+ "Mild language: one “crap,” repeated “pain in the glutes,” and schoolmates’ “Tory” / “Tory traitor” insults—see catalog language note.",
+ "Mixed family thread: father stationed abroad has been close to another mother and son in Germany; mother and sisters are supportive—see catalog family note.",
+ "Past grief—a younger brother died after a fever; father shoots a snake that nearly bites him—see catalog scariness note.",
+ "Shirt-off victory cheer after cricket success—no illustrated immodesty in owner recall.",
+ "Book Quest includes when otherwise clean—exclude negative family portrayal in Advanced recommendations settings on the play page if needed."
+ ]),
+ },
+ {
  titleRe: /\banne of green gables\b/i,
  authorRe: /montgomery|l\.?\s*m\.?\s*montgomery/i,
  requiresSubstanceOptIn: true,
@@ -6669,18 +6684,46 @@
  titleRe: /\bhappily for now\b/i,
  authorRe: /jones|kelly/i,
  positiveRepresentation: [
- "Slice-of-life warmth with a great-aunt household while the heroine waits out a hard season at home.",
- "Hope that families can heal when a parent seeks help."
+  "Slice-of-life warmth with a great-aunt household while the heroine waits out a hard season at home.",
+  "Hope that families can heal when a parent seeks help."
  ],
  language: [
- "No foul or harsh language in owner recall.",
- "Parent addiction and rehab are on the page—mother is away getting treatment; substance use is not glamorized."
+  "No foul or harsh language in owner recall.",
+  "Parent addiction and rehab are on the page—mother is away getting treatment; substance use is not glamorized."
  ],
  violence: ["No scary violence or gore in owner recall."],
  romance: ["No romantic storyline or immodesty in owner recall."],
  familyNegativity: [
- "Mother is absent in rehab; the heroine lives with her great-aunt for a while—strain and worry, not “family is bad.”",
- "Great-aunt care is the safe landing in owner recall; preview if you avoid negative family portrayal or substance themes."
+  "Mother is absent in rehab; the heroine lives with her great-aunt for a while—strain and worry, not “family is bad.”",
+  "Great-aunt care is the safe landing in owner recall; preview if you avoid negative family portrayal or substance themes."
+ ],
+ },
+ {
+ titleRe: /\bpay attention carter jones\b|\bcarter jones\b/i,
+ authorRe: /schmidt|gary\s*d\.?\s*schmidt/i,
+ positiveRepresentation: [
+  "Carter grows through cricket, school, and an unexpected English butler—perseverance and humor in a hard year.",
+  "Mother and sisters stay caring and present while Carter sorts out painful truths."
+ ],
+ language: [
+  "Owner Dec 11 pass—no alcohol or drug focus.",
+  "One use of “crap”; the phrase “pain in the glutes” repeats often as humor/complaint.",
+  "Other kids call Carter “Tory” / “Tory traitor” as a political insult—see family/community tone.",
+  "“Benedict Arnold” is named about twice without the history lesson spelled out."
+ ],
+ violence: [
+  "Grief beat—a younger brother died as a small child after a bad fever (past loss, not on-page graphic death).",
+  "Father serves in the military in Germany; past Afghanistan and Iraq postings are mentioned as work, without battle violence.",
+  "Father nearly gets bitten by a snake and shoots it—brief scary beat, not prolonged gore."
+ ],
+ romance: [
+  "No romantic storyline in owner Dec 11 pass.",
+  "No immodest pictures—Carter takes off his shirt for a victory cheer after cricket success."
+ ],
+ familyNegativity: [
+  "Mixed in owner recall—mother and sisters are supportive and loving.",
+  "Carter learns his father has been spending time with another woman and her son in Germany—emotional betrayal and distance, not explicit adult affair scenes.",
+  "Preview if you avoid complicated father figures or negative family portrayal toggles."
  ],
  },
  {
