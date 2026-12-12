@@ -1173,7 +1173,7 @@
  detail: bookNote("The Lorax (Dr. Seuss)", [
  "Hand-verified clean—whimsical Dr. Seuss picture book.",
  "Environmental caution tale—see catalog scariness and positive representation notes.",
- "No alcohol or drugs, romance, or foul language in owner recall."
+ "Owner Dec 11 pass—no racist terms, romance, or drugs; no foul language in owner recall."
  ]),
  },
  {
@@ -1376,8 +1376,7 @@
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
  detail: bookNote("The Sneetches and Other Stories (Dr. Seuss)", [
  "Hand-verified clean—picture-story collection for young readers.",
- "No foul or harsh language or insults in owner Dec 10 pass—see catalog flags.",
- "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ "Owner Dec 11 pass—no racist terms, romance, or drugs; no foul or harsh language—see catalog flags."
  ]),
  },
  {
@@ -1446,8 +1445,8 @@
  authorRe: /seuss|dr\.?\s*seuss|geisel/i,
  detail: bookNote("One Fish Two Fish Red Fish Blue Fish (Dr. Seuss)", [
  "Hand-verified clean—silly early-reader rhyme parade.",
- "No foul or harsh language or insults in owner Dec 10 pass—see catalog flags.",
- "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+ "Owner Dec 11 pass—no racist terms, romance, or drugs; no foul language—see catalog flags.",
+ "Cartoon beat—two fish bully a third; boy in shower (upper half only) and boy in boxing shorts sparring with a creature—see catalog violence and romance notes."
  ]),
  },
  {
@@ -5604,15 +5603,18 @@
  titleRe: /\bthe lorax\b|\blorax\b/i,
  authorRe: /seuss|geisel/i,
  positiveRepresentation: [
- "Fantastical children’s fable urging care for the environment—greed and ruin are warned against; stewardship and hope still land.",
- "The moral is pro-environment, not grim nihilism—even when the landscape looks bleak, a seed of renewal remains."
+  "Fantastical children’s fable urging care for the environment—greed and ruin are warned against; stewardship and hope still land.",
+  "The moral is pro-environment, not grim nihilism—even when the landscape looks bleak, a seed of renewal remains."
  ],
- language: ["No foul or harsh language."],
+ language: [
+  "No foul or harsh language in owner recall.",
+  "Owner Dec 11 pass—no racist terms and no alcohol or drug focus."
+ ],
  violence: [
- "Emotional scariness: polluted skies, chopped Truffula trees, and a lonely wasteland—environmental loss, not gory violence.",
- "No graphic death or bodily harm on the page—sadness and empty land may worry sensitive young readers."
+  "Emotional scariness: polluted skies, chopped Truffula trees, and a lonely wasteland—environmental loss, not gory violence.",
+  "No graphic death or bodily harm on the page—sadness and empty land may worry sensitive young readers."
  ],
- romance: ["No romantic storyline or immodesty."],
+ romance: ["No romantic storyline or immodesty in owner Dec 11 pass."],
  familyNegativity: [
  "Family and parents are not a focus.",
  "No negative family message—the conflict is industry versus nature, not anti-family."
@@ -5739,14 +5741,14 @@
   "Classic Seuss moral fables in one collection—see individual stories for tiny preview beats."
  ],
  language: [
-  "No foul or harsh language or insults in owner Dec 10 pass.",
-  "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+  "No foul or harsh language or insults in owner recall.",
+  "Owner Dec 11 pass—no racist terms and no alcohol or drug focus."
  ],
  violence: [
   "Mild cartoon menace in companion stories (e.g. Sylvester McMonkey McBean’s machine)—silly peril, not gore.",
   "Preview very sensitive readers if a story beat feels too dark."
  ],
- romance: ["No romantic storyline or immodesty."],
+ romance: ["No romantic storyline or immodesty in owner Dec 11 pass."],
  familyNegativity: [
   "Not an anti-parent book in owner recall.",
   "No negative family or parenting message."
@@ -5851,11 +5853,18 @@
  authorRe: /seuss|geisel/i,
  positiveRepresentation: ["Silly creature parade—early-reader rhyme and imagination sparks."],
  language: [
-  "No foul or harsh language or insults in owner Dec 10 pass.",
-  "Owner is still spot-checking Dr. Seuss for outdated racist terms catalog-wide; none flagged in this book yet."
+  "No foul or harsh language in owner recall.",
+  "Owner Dec 11 pass—no racist terms and no alcohol or drug focus."
  ],
- violence: ["No violence or scary peril—absurd vignettes only."],
- romance: ["No romantic storyline or immodesty."],
+ violence: [
+  "Cartoon bullying—a vignette has two fish picking on a third; playful meanness, not gory harm.",
+  "Other spreads are absurd creature gags without scary violence."
+ ],
+ romance: [
+  "No romantic storyline in owner Dec 11 pass.",
+  "Modest cartoon art—a little boy stands in the shower with only the upper half shown.",
+  "A little boy in boxing shorts does friendly boxing with a fantastical creature—not romance."
+ ],
  familyNegativity: [
   "Family and parents are not a focus.",
   "No anti-family message."
