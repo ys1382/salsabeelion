@@ -1769,28 +1769,21 @@
  ]),
  },
  {
- titleRe: /\bgirl who could fly\b|\bboy who knew everything\b|\bpiper mccloud\b/i,
+ titleRe:
+ /\bgirl who could fly\b|\bboy who knew everything\b|\bgirl who fell out of the sky\b|\bpiper mccloud\b/i,
  authorRe: /forester|victoria/i,
  negativeFamilyPortrayal: true,
  requiresLightRomanceOptIn: true,
- detail: bookNote("Piper McCloud— books 1–2 (Victoria Forester)", [
- "Hand-verified clean with some dark moments and parent-bashing beats.",
- "<em>The Girl Who Could Fly</em> and <em>The Boy Who Knew Everything</em>.",
- "Owner Parents Week pick.",
- "Brief romance hints—flag for parents.",
- "Book Quest includes when otherwise clean—exclude light romance and/or negative family portrayal in Advanced recommendations settings on the play page if needed."
- ]),
- },
- {
- titleRe: /\bgirl who fell out of the sky\b/i,
- authorRe: /forester|victoria/i,
- negativeFamilyPortrayal: true,
- requiresLightRomanceOptIn: true,
- detail: bookNote("The Girl Who Fell Out of the Sky (Victoria Forester)", [
- "Hand-verified clean plot—book 3 of the Piper McCloud line.",
- "Cover art shows the protagonist’s arms and legs—parent discretion on modesty; plot clean.",
- "No public Amazon button on Halalit yet (owner affiliate only for this volume).",
- "Brief romance and family-tone notes match books 1–2—preview on Bookcheck."
+ requiresMagicOptIn: true,
+ requiresSubstanceOptIn: true,
+ detail: bookNote("Piper McCloud trilogy (Victoria Forester)", [
+ "Hand-verified clean— <em>The Girl Who Could Fly</em>, <em>The Boy Who Knew Everything</em>, and <em>The Girl Who Fell Out of the Sky</em>.",
+ "Owner Dec 11 pass—no foul language; no immodesty; wine may appear once, barely mentioned—not a drug story.",
+ "Book 3—high-school-level romantic feelings and dancing; care made clear; no hugging or kissing in owner recall—see catalog romance note.",
+ "Mixed family—supportive parents for Piper; Conrad’s father was mind-wiped and controlled—grandfather is the real villain—see catalog family note.",
+ "Dark institute in book 1, mind control in book 2, series-level scariness in book 3—see catalog scariness note.",
+ "Accept your natural gifts; book 3 stresses worth beyond powers—see catalog positive note.",
+ "Book Quest includes when magic is allowed—exclude light romance, negative family portrayal, and/or substance mentions in Advanced recommendations settings if needed."
  ]),
  },
  {
@@ -7011,6 +7004,36 @@
  familyNegativity: [
   "Missing father and lost home are sad beats, but the family unit is portrayed as loving and mutually supportive in owner recall.",
   "Not an anti-family book—grief draws them closer."
+ ],
+ },
+ {
+ titleRe:
+ /\bgirl who could fly\b|\bboy who knew everything\b|\bgirl who fell out of the sky\b|\bpiper mccloud\b/i,
+ authorRe: /forester|victoria/i,
+ positiveRepresentation: [
+  "Celebrate natural talents—gifted kids learn to accept who they are instead of hiding.",
+  "Book 3 argues powers are not all a person is valuable for—character and choice matter too."
+ ],
+ language: [
+  "Owner Dec 11 pass—no foul or harsh language.",
+  "A glass of wine or similar may be mentioned once, barely—not a substance-focus story."
+ ],
+ violence: [
+  "Fantasy gift-magic and mind control—not real-world religion.",
+  "Book 1—“help” institute is a cover to strip kids of magic; dark tone without body horror in owner recall.",
+  "Book 2—grandfather seizes Conrad’s mind; Conrad struggles until the book 2 epilogue.",
+  "Book 3—series-level peril; some characters temporarily lose their gifts."
+ ],
+ romance: [
+  "Book 3—romantic feelings between two leads, high-school level; they dance.",
+  "Care is clear; no hugging or kissing in owner Dec 11 recall.",
+  "No immodesty in owner recall."
+ ],
+ familyNegativity: [
+  "Piper’s parents are fully supportive of her flying.",
+  "Conrad’s father seemed evil in book 1; book 2 reveals mind-wipe and control—not willing harm.",
+  "Grandfather remains the main villain—anti-family strain on that line.",
+  "Preview negative family portrayal comfort settings."
  ],
  },
  {
