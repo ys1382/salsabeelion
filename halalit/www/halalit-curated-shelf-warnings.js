@@ -1203,9 +1203,11 @@
  {
  titleRe: /\btreasure island\b/i,
  authorRe: /stevenson|robert\s*louis/i,
+ requiresSubstanceOptIn: true,
  detail: bookNote("Treasure Island (Robert Louis Stevenson)", [
  "Hand-verified clean overall.",
- "Alcohol mentions; Jim helps his mother run an inn—preview if you avoid inn/alcohol settings."
+ "Jim and his mother run an inn—alcohol is part of that setting; exclude alcohol/drug mentions in Advanced recommendations settings on the play page if needed.",
+ "Classic pirate adventure violence—see category flags in Bookcheck for shootings and peril; not gory in owner recall."
  ]),
  },
  {
@@ -7144,6 +7146,51 @@
   "Conor and his family love each other—warm bonds outside the central tragedy.",
   "Father is tricked into believing his captive son (in disguise) murdered his real son; he attacks Conor and calls him a murderer while Conor does not know he is unrecognized.",
   "Villain’s deception lasts a long time—not a default “parents are villains” message; preview negative family portrayal comfort settings."
+ ],
+ },
+ {
+ titleRe: /\bhow to change everything\b/i,
+ authorRe: /klein|naomi|stefoff/i,
+ positiveRepresentation: [
+  "Young-reader climate and justice nonfiction—the “young human’s guide” to making a difference on a warming planet.",
+  "Stewardship and speaking up for people hurt by pollution and policy—not a single fictional plot, but pro-care themes throughout."
+ ],
+ language: [
+  "Owner hand-vet—no foul-language focus.",
+  "Discusses natural disasters and encounters with environmental racism—serious real-world topics, not sensationalized gore."
+ ],
+ violence: [
+  "Nonfiction—disaster and injustice described without graphic violence on the page in owner recall.",
+  "Emotional weight from real events may still feel heavy for sensitive readers—preview scariness for younger teens."
+ ],
+ romance: ["No romantic storyline or immodesty—nonfiction essays and reporting."],
+ familyNegativity: [
+  "Family and parents are not a story focus—reference tone.",
+  "No anti-family message in owner recall."
+ ],
+ },
+ {
+ titleRe: /\btreasure island\b/i,
+ authorRe: /stevenson|robert\s*louis/i,
+ positiveRepresentation: [
+  "Loyalty to crew and friends matters through the adventure—Jim’s side earns trust amid chaos.",
+  "No single moral sermon, but steadfastness under pressure reads as a positive thread."
+ ],
+ language: [
+  "Owner pass—no foul-language focus.",
+  "Jim and his mother work at an inn—alcohol is part of that setting; tavern/inn culture without glamorized addiction in owner recall."
+ ],
+ violence: [
+  "Historical adventure—not real-world religion.",
+  "Lots of peril, not gory in owner pass—pirates fight Jim’s allies; shooting deaths occur.",
+  "A pirate captain dies from a stroke; the main antagonist kills at least one character on the page.",
+  "Jim is knife-pinned to the mast by the skin of his shoulder; he fires in shock and accidentally kills the pirate attacking him.",
+  "Pirates shoot at an escaping ship; Jim is captured and threatened by the crew."
+ ],
+ romance: ["No romantic storyline or immodesty in owner pass."],
+ familyNegativity: [
+  "Family is only lightly touched at the opening—not strongly positive or negative on the page.",
+  "Mother and inn work are setup, not an anti-family arc."
  ],
  },
  {
