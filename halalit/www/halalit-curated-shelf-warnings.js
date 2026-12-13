@@ -517,9 +517,15 @@
  {
  titleRe: /\bairman\b/i,
  authorRe: /eoin\s*colfer/i,
+ requiresSubstanceOptIn: true,
+ requiresLightRomanceOptIn: true,
+ negativeFamilyPortrayal: true,
  detail: bookNote("Airman (Eoin Colfer)", [
  "Hand-verified clean overall.",
+ "Alcohol is part of island culture—bar and tavern scenes; exclude alcohol/drug mentions in Advanced recommendations settings on the play page if needed.",
+ "Light romance—crush builds to one kiss near the end; not a dating arc and no earlier hugging or kissing in owner recall.",
  "Heavier adventure—airship stakes, kidnapping, and thriller beats; not always dark but above light middle grade.",
+ "Father is deceived by the villain and attacks his captive son in disguise—painful mistaken-identity beat; loving family otherwise.",
  "Older kids and up for interest and intensity; not a young-child or board-book pick."
  ]),
  },
@@ -7106,6 +7112,38 @@
   "None of the family reads as uncaring or cold by default—ties look better in book 2 after her name is cleared.",
   "Book 2—Ben is son of a queen and a unicorn herder; father died off-page in book 1, separated but not divorced from his mother.",
   "Ben’s mother cares for family but is polite, cold, and tyrannical; his brother has a complex but loving bond with him."
+ ],
+ },
+ {
+ titleRe: /\bairman\b/i,
+ authorRe: /eoin\s*colfer|colfer/i,
+ positiveRepresentation: [
+  "Pro-invention adventure—Conor builds, flies, and thinks his way through impossible odds.",
+  "He escapes false imprisonment, clears his name, and reunites with family—arc reads pro-family once the deception is exposed."
+ ],
+ language: [
+  "Owner pass—no foul-language focus.",
+  "Alcohol is woven into island culture—bar and tavern scenes; not glamorized addiction but present throughout.",
+  "Poison and wine are plot devices—the main villain tricks people with poisoned wine (they do not drink); a secondary villain tests poison in a smaller dose and survives."
+ ],
+ violence: [
+  "Historical-style adventure thriller—not real-world religion.",
+  "Repeated near-death stakes—lab fire with children narrowly escaping; hot-air balloon shot down; passengers nearly killed.",
+  "Conor’s teacher and his best friend’s father are shot and killed in front of him; he is strangled, later falsely imprisoned and branded.",
+  "Knocked unconscious by a bully; dislocates his arm in an accident; a character is threatened with having his tongue cut out.",
+  "Antagonist attacks a blind man and leaves him injured; two fights where henchmen die; innocents threatened in a later fight.",
+  "Main villain takes a sword through the body and vanishes before an on-page death; kills another villain.",
+  "Preview sensitive readers—sustained peril above light middle grade."
+ ],
+ romance: [
+  "Crush feelings grow through the book—no dating, hugging, or kissing until one kiss between protagonist and a side character near the end.",
+  "Romance is not the main focus; no dating relationship at the end in owner recall.",
+  "No immodest scenes in owner pass."
+ ],
+ familyNegativity: [
+  "Conor and his family love each other—warm bonds outside the central tragedy.",
+  "Father is tricked into believing his captive son (in disguise) murdered his real son; he attacks Conor and calls him a murderer while Conor does not know he is unrecognized.",
+  "Villain’s deception lasts a long time—not a default “parents are villains” message; preview negative family portrayal comfort settings."
  ],
  },
  {
