@@ -185,6 +185,11 @@
       url: "https://link.amazon/B04mWKfKl",
     },
     {
+      titleRe: /\bat first bite\b/i,
+      authorRe: /ames|friedman|aimee|ruth|poison\s*apple/i,
+      url: "https://link.amazon/B08HTy0TD",
+    },
+    {
       titleRe: /\bguardians of the taiga\b/i,
       authorRe: /stacyplays|stacy/i,
       url: "https://link.amazon/B09v93kMn",

@@ -7109,6 +7109,33 @@
  ],
  },
  {
+ titleRe: /\bat first bite\b/i,
+ authorRe: /ames|friedman|aimee|ruth/i,
+ positiveRepresentation: [
+  "Former bully Ashlee becomes a new vampire, accepts her nature, and helps save the day—the evil vampire is arrested.",
+  "Redemption arc—she grows into someone who protects others, not just herself."
+ ],
+ language: [
+  "Owner pass—no foul or harsh language.",
+  "No alcohol or drug focus."
+ ],
+ violence: [
+  "Paranormal vampire fiction—not real-world religion.",
+  "An evil vampire bites people without turning them—they are hospitalized.",
+  "Hero vampires drink a blood substitute, not human blood.",
+  "Ashlee confronts the evil vampire when he nearly bites a second student—no fistfight; he surrenders when authorities arrive."
+ ],
+ romance: [
+  "Crush feelings and blushing—nothing beyond that in owner pass.",
+  "No immodest content."
+ ],
+ familyNegativity: [
+  "Family is not the main focus every scene.",
+  "A side character is very close with parents and a sister.",
+  "Ashlee’s parents are not cast as villains—not an anti-family book in owner recall."
+ ],
+ },
+ {
  titleRe: /\bgirl with the silver eyes\b|\bthe girl with the silver eyes\b/i,
  authorRe: /willo\s*davis\s*roberts|w\.?\s*d\.?\s*roberts/i,
  positiveRepresentation: [

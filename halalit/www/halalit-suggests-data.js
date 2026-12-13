@@ -90,6 +90,15 @@
       ],
     },
     {
+      id: "poison-apple",
+      name: "Poison Apple (hand-vetted volumes)",
+      themeIds: ["adventure", "cozy_family"],
+      volumes: [
+        { title: "This Totally Bites!", author: "Ruth Ames", ageBand: BAND.older_child_young_teen },
+        { title: "At First Bite", author: "Ruth Ames", ageBand: BAND.older_child_young_teen },
+      ],
+    },
+    {
       id: "savvy",
       name: "Savvy (Beaumont)",
       themeIds: ["cozy_family", "fathers"],
@@ -359,6 +368,13 @@
       author: "Eoin Colfer",
       ageBand: BAND.older_child_young_teen,
       themeIds: ["adventure"],
+      spotlight: false,
+    },
+    {
+      title: "At First Bite",
+      author: "Ruth Ames",
+      ageBand: BAND.older_child_young_teen,
+      themeIds: ["adventure", "cozy_family"],
       spotlight: false,
     },
     {

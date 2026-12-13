@@ -102,6 +102,7 @@
     ["The Wolf Princess", "Cathryn Constable"],
     ["Wild Rescuers", "StacyPlays"],
     ["Wing & Claw", "Linda Sue Park"],
+    ["At First Bite", "Ruth Ames"],
     ["Ameena's Ramadan Diary", "Sara Kabil"],
     ["Green Deen", "Ibrahim Abdul-Matin"],
     ["Happily for Now", "Kelly Jones"],
