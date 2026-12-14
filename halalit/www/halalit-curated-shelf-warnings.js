@@ -1213,9 +1213,17 @@
  {
  titleRe: /\bella enchanted\b/i,
  authorRe: /levine|gail/i,
+ requiresMagicOptIn: true,
+ requiresLightRomanceOptIn: true,
+ requiresSubstanceOptIn: true,
+ negativeFamilyPortrayal: true,
  detail: bookNote("Ella Enchanted (Gail Carson Levine)", [
- "Hand-verified clean overall.",
- "Father and stepfamily bashing—not only imperfect-family friction."
+ "Hand-verified clean overall—Cinderella retelling with a fairy-tale romance thread (below high-school intensity).",
+ "Obedience curse and fantasy magic—exclude magic in Advanced recommendations settings on the play page if needed.",
+ "Light fairy-tale romance—exclude light romance in Advanced recommendations settings if needed.",
+ "Likely brief wine-in-glasses mentions—not a substance-focus story; exclude alcohol/drug mentions in Advanced settings if needed.",
+ "Father and stepfamily are harsh; loving mother died early—preview negative family portrayal comfort settings.",
+ "No illustrated pages—no panel immodesty; prose only."
  ]),
  },
  {
@@ -7191,6 +7199,32 @@
  familyNegativity: [
   "Family is only lightly touched at the opening—not strongly positive or negative on the page.",
   "Mother and inn work are setup, not an anti-family arc."
+ ],
+ },
+ {
+ titleRe: /\bella enchanted\b/i,
+ authorRe: /levine|gail/i,
+ positiveRepresentation: [
+  "Ella fights to break the obedience curse and keep her own will—agency and perseverance carry the fairy-tale arc.",
+  "Her love interest’s parents are very loving—a warm family counterpoint on the page."
+ ],
+ language: [
+  "Owner pass—no foul or harsh language.",
+  "Wine in glasses may be mentioned—not a drinking-culture focus."
+ ],
+ violence: [
+  "Fantasy fairy-tale magic—the obedience curse is not real-world religion.",
+  "Ogres order Ella around and want to eat her at one point—scary beat without enacted gore in owner recall.",
+  "She fears becoming queen because orders could compel her to betray her kingdom—the curse’s stakes, not battlefield violence."
+ ],
+ romance: [
+  "Cinderella-style fairy-tale romance—below high-school intensity but central to the retelling.",
+  "No immodesty—no illustrated pages, prose only."
+ ],
+ familyNegativity: [
+  "Mixed at best—father reads materialistic; stepmother and stepsisters are cruel fairy-tale villains.",
+  "Loving mother died early; grief threads through the opening.",
+  "Love interest’s parents are very loving—preview negative family portrayal comfort settings for Ella’s home line."
  ],
  },
  {
