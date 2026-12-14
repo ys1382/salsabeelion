@@ -854,15 +854,15 @@
   function shortVerdictBody(tier, hintDetail, inlineDetail) {
     if (!inlineDetail) return hintDetail || "";
     if (hintDetail) return "";
-    if (tier === "deity_comfort") return "Comfort note—not a ban.";
+    if (tier === "deity_comfort") return "Comfort note on deity or mythology—see category notes.";
     if (tier === "teen_caution") return "Teen/YA — check themes below.";
-    if (tier === "verified_clean") return "Hand-checked for the family shelf.";
-    if (tier === "flag_review") return "Outside Halalit’s hardest auto-reject rules.";
+    if (tier === "verified_clean") return "Hand-checked on Halalit—see category notes below.";
+    if (tier === "flag_review") return "Hand flags on file—see category notes and plot flags below.";
     if (tier === "user_discretion") {
-      return "Hand-checked parent discretion—not LGBTQ, adult-romance, or hardest fanservice auto-reject.";
+      return "Hand-checked on Halalit—see category notes and flags below.";
     }
-    if (tier === "preview_caution") return "Comics or manga—preview before kids read.";
-    if (tier === "fanservice_caution") return "Hand-checked comic—lighter fanservice caution.";
+    if (tier === "preview_caution") return "Comics or manga—preview panels; see flags below.";
+    if (tier === "fanservice_caution") return "Hand-checked comic—see panel notes below.";
     if (tier === "likely_youth" || tier === "not_verified") return "Children’s tags aren’t a clean pass.";
     return bookcheckYouDecideLine();
   }
@@ -1286,11 +1286,10 @@
     if (hintTier === "user_discretion" || shelfTier === "user_discretion") {
       return {
         kind: "maybe",
-        headline: "Parent discretion",
+        headline: "Hand-checked — see notes below",
         body:
           shortVerdictBody("user_discretion", hintDetail, inlineDetail) ||
-          (hintDetail ||
-            "Hand-checked parent discretion—not LGBTQ, adult-romance, or hardest fanservice auto-reject.") +
+          (hintDetail || "Hand-checked on Halalit—read category notes and flags, then decide.") +
           fpPara,
         matchLine: matchLine,
         contextBlanket: "",
@@ -1323,8 +1322,8 @@
     if (hintTier === "ai_likely_reject") {
       return {
         kind: "maybe",
-        headline: "AI likely rejection — not manually checked",
-        body: (hintDetail || "AI likely fails Halalit rules—not hand-rejected by the owner.") + fpPara + dcPara,
+        headline: "AI scan — possible concerns",
+        body: (hintDetail || "AI theme scan only—not hand-read cover to cover.") + fpPara + dcPara,
         matchLine: matchLine,
         contextBlanket: "",
         familyAction: familyAction,
@@ -1334,13 +1333,13 @@
     if (blocked || hintTier === "flag_review" || !eligible) {
       var vetSource = opts && opts.vetSource;
       return {
-        kind: "no",
+        kind: "maybe",
         headline:
-          vetSource === "agent_flagged" ? "Halalit agent flag — not hand-read" : "Automatic hard rejection",
+          vetSource === "agent_flagged" ? "Agent flag — not hand-read" : "Theme flags on file — see notes below",
         body:
           shortVerdictBody("flag_review", hintDetail, inlineDetail) ||
           hintDetail ||
-          "Outside Halalit’s hardest auto-reject rules.",
+          "See category notes and plot flags below—you decide.",
         matchLine: matchLine,
         contextBlanket: "",
         familyAction: familyAction,
@@ -1376,10 +1375,10 @@
     if (hintTier === "verified_clean") {
       return {
         kind: "yes",
-        headline: dcPara ? "Good fit — deity or mythology note" : fpPara ? "Good fit — family note" : "Good fit for Halalit’s family shelf",
+        headline: dcPara ? "Hand-checked — deity or mythology note" : fpPara ? "Hand-checked — family note" : "Hand-checked — see notes below",
         body:
           shortVerdictBody("verified_clean", hintDetail, inlineDetail) ||
-          (hintDetail || "Hand-checked for the family shelf.") + fpPara + dcPara,
+          (hintDetail || "Hand-checked on Halalit—see category notes below.") + fpPara + dcPara,
         matchLine: matchLine,
         contextBlanket: "",
         familyAction: familyAction,
@@ -1389,7 +1388,7 @@
     if (hintTier === "likely_youth" || hintTier === "not_verified" || hintTier === "unclear") {
       var youthHead =
         signals.length && signals.indexOf("Comics, manga, or graphic novel") !== -1
-          ? "Preview recommended"
+          ? "Graphic format — preview panels"
           : fpPara
             ? "Not hand-read — family note"
             : "Not hand-read yet";
@@ -2252,7 +2251,7 @@
           insertPendingNote(
             isExperiencedBookcheckUser()
               ? "<strong>Hand vet in progress.</strong>"
-              : "<strong>Hand vet in progress:</strong> The owner will soon examine this text and be able to confirm whether Halalit would recommend it."
+              : "<strong>Hand vet in progress:</strong> The owner will soon examine this text and add hand-checked notes."
           );
         } else {
           insertPendingNote(
@@ -2318,20 +2317,7 @@
       );
       var vetBanner = "";
       var VS = global.HalalitBookcheckVetSource;
-      var autoReject = false;
-      var ar = null;
-      if (catalogMeta.familyReport && global.HalalitBookcheckReport) {
-        ar =
-          typeof global.HalalitBookcheckReport.autoRejectionSummary === "function"
-            ? global.HalalitBookcheckReport.autoRejectionSummary(catalogMeta.familyReport, {
-                tier: catalogMeta.hintTier,
-                detail: catalogMeta.hintDetail,
-                agentFlag: !!catalogMeta.agentFlag,
-              })
-            : null;
-        autoReject = !!(ar && ar.status === "reject");
-      }
-      if (!autoReject && VS && typeof VS.bannerHtml === "function") {
+      if (VS && typeof VS.bannerHtml === "function") {
         applyVetSourceMeta(title, author, catalogMeta.lastDoc);
         vetBanner = VS.bannerHtml(catalogMeta.vetSource, {
           fanserviceNotChecked: catalogMeta.fanserviceNotChecked,
@@ -2340,69 +2326,34 @@
         });
       }
       var headline = v.headline;
-      if (autoReject) {
-        headline = "";
-      } else if (catalogMeta.compactReport && catalogMeta.familyReport && global.HalalitBookcheckReport) {
+      if (catalogMeta.compactReport) {
         if (catalogMeta.vetSource === "hand_vetted" || catalogMeta.hintTier === "verified_clean") {
-          headline = "Hand-checked — vetted";
-        } else if (catalogMeta.hintTier === "user_discretion") {
-          headline = "Hand-checked — your discretion";
+          headline = "Hand-checked — see notes below";
         } else if (
+          catalogMeta.hintTier === "user_discretion" ||
           catalogMeta.hintTier === "fanservice_caution" ||
           catalogMeta.hintTier === "preview_caution" ||
           catalogMeta.hintTier === "deity_comfort"
         ) {
-          headline = "Hand-checked — see note";
+          headline = "Hand-checked — see notes below";
         } else if (catalogMeta.vetSource === "agent_flagged") {
-          headline = "Halalit agent flag — not hand-read";
+          headline = "Agent flag — not hand-read";
         } else if (catalogMeta.vetSource === "ai_staging_likely_reject") {
-          headline = "AI likely rejection — not manually checked";
+          headline = "AI scan — possible concerns";
         } else if (catalogMeta.vetSource === "ai_staging_manual_review") {
           headline = "AI flagged for review — not hand-checked";
         } else if (catalogMeta.vetSource === "ai_staging_likely_pass") {
           headline = "AI likely okay — not hand-checked";
         } else if (catalogMeta.vetSource === "owner_rejected" || catalogMeta.hintTier === "flag_review") {
-          headline = "Hand-flagged";
-        } else if (catalogMeta.fanserviceNotChecked || catalogMeta.familyReport.isGraphic) {
-          headline = "Preview panels first";
+          headline = "Hand-flagged — see notes below";
+        } else if (catalogMeta.fanserviceNotChecked || (catalogMeta.familyReport && catalogMeta.familyReport.isGraphic)) {
+          headline = "Graphic format — see flags below";
         } else if (catalogMeta.vetSource === "ai_themes") {
-          headline = "AI scan — no hard-rule flags";
+          headline = "AI theme scan — see flags below";
         } else if (catalogMeta.vetSource === "catalog_only") {
           headline = "AI scan unavailable — catalog only";
         } else {
-          headline = "Not hand-read — hard rules look clear";
-        }
-      } else if (catalogMeta.compactReport) {
-        if (catalogMeta.vetSource === "hand_vetted" || catalogMeta.hintTier === "verified_clean") {
-          headline = "Hand-checked — vetted";
-        } else if (catalogMeta.hintTier === "user_discretion") {
-          headline = "Hand-checked — your discretion";
-        } else if (catalogMeta.vetSource === "agent_flagged") {
-          headline = "Halalit agent flag — not hand-read";
-        } else if (catalogMeta.vetSource === "ai_staging_likely_reject") {
-          headline = "AI likely rejection — not manually checked";
-        } else if (catalogMeta.vetSource === "ai_staging_manual_review") {
-          headline = "AI flagged for review — not hand-checked";
-        } else if (catalogMeta.vetSource === "ai_staging_likely_pass") {
-          headline = "AI likely okay — not hand-checked";
-        } else if (catalogMeta.vetSource === "owner_rejected" || catalogMeta.hintTier === "flag_review") {
-          headline = "Hand-flagged";
-        } else if (catalogMeta.vetSource === "ai_themes") {
-          headline =
-            v.kind === "no"
-              ? "AI flagged concerns — not hand-read"
-              : "Not hand-read — no AI red flags";
-        } else if (catalogMeta.vetSource === "catalog_only") {
-          headline = "AI scan unavailable — catalog only";
-        } else if (catalogMeta.hintTier === "fanservice_caution" || catalogMeta.hintTier === "preview_caution") {
-          headline = "Hand-checked — preview first";
-        } else {
-          headline =
-            v.kind === "no"
-              ? "Likely not clean"
-              : v.kind === "yes"
-                ? "Hand-checked clean"
-                : "Not hand-read yet";
+          headline = "Look below — you decide";
         }
       }
       verdictBox.className = "bookcheck-verdict bookcheck-verdict--" + v.kind;
@@ -2447,14 +2398,13 @@
         aiScanQualityLineHtml(catalogMeta, experienced) +
         (catalogMeta.familyReport && global.HalalitBookcheckReport
           ? global.HalalitBookcheckReport.renderHtml(catalogMeta.familyReport, {
-              compact: catalogMeta.compactReport || autoReject,
+              compact: catalogMeta.compactReport,
               vetSource: catalogMeta.vetSource,
               experienced: experienced,
               skipCategoryNotes: !!notesBody,
             })
-          : verdictActionHtml(v, { hideFamilyAction: catalogMeta.compactReport || autoReject })) +
+          : verdictActionHtml(v, { hideFamilyAction: catalogMeta.compactReport })) +
         (v.body &&
-        !autoReject &&
         !(catalogMeta.familyReport && catalogMeta.familyReport.mode === "curated") &&
         !(
           experienced &&
@@ -2463,10 +2413,10 @@
         )
           ? '<div class="bookcheck-verdict__body">' + formatNoteHtml(v.body) + "</div>"
           : "") +
-        (v.contextBlanket && !autoReject
+        (v.contextBlanket
           ? "<p class=\"bookcheck-verdict__blanket muted\">" + escapeHtml(v.contextBlanket) + "</p>"
           : "") +
-        (v.matchLine && !catalogMeta.compactReport && !autoReject
+        (v.matchLine && !catalogMeta.compactReport
           ? "<p class=\"bookcheck-verdict__match muted\">" + v.matchLine + "</p>"
           : "");
       if (catalogMeta.compactReport) {
@@ -2892,7 +2842,7 @@
             handHint.tier === "verified_clean"
               ? "Matched Halalit’s hand-verified list."
               : handHint.tier === "preview_caution"
-                ? "Children’s comic or manga—preview recommended."
+                ? "Children’s comic or manga—see flags below."
                 : handHint.tier === "fanservice_caution"
                   ? "Hand-checked comic—lighter fanservice caution."
                   : handHint.tier === "deity_comfort"
@@ -2960,7 +2910,7 @@
           function revealHardExclusion() {
             showVerdict(ownTitle, ownAuthor);
             recordLookupForOwner(ownTitle, ownAuthor);
-            if (statusEl) statusEl.textContent = "Matched Halalit’s never-recommend rules (hardest tier).";
+            if (statusEl) statusEl.textContent = "Theme flags on file—see category notes below.";
             releaseLookupBtn();
           }
           withLookupCover(ownTitle, ownAuthor, function () {

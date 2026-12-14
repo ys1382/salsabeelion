@@ -309,8 +309,8 @@
       );
     } else if (vetSource === "owner_rejected") {
       parts.push(
-        '<p class="bookcheck-vet-banner bookcheck-vet-banner--reject"><strong>Halalit hand rule.</strong> ' +
-          "This title is on our won’t-recommend or flag list.</p>"
+        '<p class="bookcheck-vet-banner bookcheck-vet-banner--reject"><strong>Hand flag on file.</strong> ' +
+          "See category notes and plot flags below—you decide.</p>"
       );
     } else if (vetSource === "agent_flagged") {
       parts.push(

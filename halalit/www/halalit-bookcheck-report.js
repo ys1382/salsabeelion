@@ -281,17 +281,13 @@
   function buildSpecificAction(tier, title, parsed, graphic, hint) {
     var name = parsed.heading || title;
     if (tier === "verified_clean") {
-      return "“" + name + "” is on Halalit’s hand-verified family shelf—read the note below for any comfort details.";
+      return "“" + name + "” is hand-checked on Halalit—read the category notes and flags below.";
     }
     if (tier === "flag_review") {
-      return "Outside Halalit’s hardest auto-reject rules—the note below says why.";
+      return "“" + name + "” has hand flags on Halalit—read the category notes and flags below.";
     }
     if (tier === "user_discretion") {
-      return (
-        "“" +
-        name +
-        "” is hand-checked parent discretion—not LGBTQ, adult-romance, or hardest fanservice auto-reject. Read the note and decide."
-      );
+      return "“" + name + "” is hand-checked on Halalit—read the category notes and flags below, then decide for your home.";
     }
     if (tier === "deity_comfort") {
       return (
@@ -304,7 +300,7 @@
       return "“" + title + "” is teen/YA—Halalit comments on themes below, not the age band alone.";
     }
     if (tier === "fanservice_caution") {
-      return "“" + name + "” is a hand-checked comic with lighter fanservice caution—preview human characters and outfits; Halalit won’t auto-recommend.";
+      return "“" + name + "” is a hand-checked comic—preview human characters and outfits; see flags below.";
     }
     if (tier === "preview_caution" || graphic) {
       return "Flip through “" + title + "” yourself before kids read—especially if it’s comics or manga.";
@@ -316,19 +312,13 @@
   function buildSpecificSummary(tier, title, author, parsed, evidenceRows, graphic) {
     var name = parsed.heading || title;
     if (tier === "verified_clean") {
-      return "Halalit hand-checked “" + name + "”" + (author ? " (" + author + ")" : "") + " and lists it on the family shelf.";
+      return "Halalit hand-checked “" + name + "”" + (author ? " (" + author + ")" : "") + "—see category notes below.";
     }
     if (tier === "user_discretion") {
-      return (
-        "Halalit hand-checked “" +
-        name +
-        "”" +
-        (author ? " (" + author + ")" : "") +
-        "—reader discretion; not an auto-reject."
-      );
+      return "Halalit hand-checked “" + name + "”" + (author ? " (" + author + ")" : "") + "—see category notes below.";
     }
     if (tier === "flag_review" && parsed.bullets.length) {
-      return "Halalit hand-checked “" + name + "”" + (author ? " (" + author + ")" : "") + "—not on the family shelf.";
+      return "Halalit hand-checked “" + name + "”" + (author ? " (" + author + ")" : "") + "—see flags below.";
     }
     if (tier === "fanservice_caution" && parsed.bullets.length) {
       return (
@@ -336,7 +326,7 @@
         name +
         "”" +
         (author ? " (" + author + ")" : "") +
-        "—lighter fanservice caution on a comic, not the heavy no-recommend list."
+        "—comic with panel-risk notes; see flags below."
       );
     }
     if (tier === "deity_comfort" && parsed.bullets.length) {
@@ -1157,8 +1147,7 @@
     ) {
       return false;
     }
-    var ar = autoRejectionSummary(report, hint);
-    return ar.status !== "reject";
+    return true;
   }
 
   function renderYouDecideLineHtml(report, hint, opts) {
@@ -1973,31 +1962,7 @@
   function renderAutoRejectionHtml(report, hint) {
     hint = hint || {};
     if (!report) return "";
-    if (reportTierIsHandClean(report, hint)) return renderUnvettedGraphicNote(report);
-    var ar = autoRejectionSummary(report, hint);
-    if (ar.status !== "reject") return renderUnvettedGraphicNote(report);
-
-    var explainers = finalizeAutoRejectExplainers(report, hint, ar.reasons || []);
-
-    var html = '<div class="bookcheck-auto-reject">';
-    html +=
-      '<p class="bookcheck-auto-reject-lead"><strong>' +
-      escapeHtml(autoRejectLeadLabel(report, hint)) +
-      "</strong> " +
-      escapeHtml(autoRejectBookPhrase(report)) +
-      " is not recommended by Halalit because:</p>";
-    if (explainers.length === 1) {
-      html +=
-        '<p class="bookcheck-auto-reject-detail">' + escapeHtml(explainers[0]) + ".</p>";
-    } else {
-      html += '<ul class="bookcheck-auto-reject-detail">';
-      for (var e = 0; e < explainers.length && e < 3; e++) {
-        html += "<li>" + escapeHtml(explainers[e]) + "</li>";
-      }
-      html += "</ul>";
-    }
-    html += "</div>";
-    return html;
+    return renderUnvettedGraphicNote(report);
   }
 
   function renderExternalEvidenceHtml(ext) {
@@ -2215,18 +2180,16 @@
       agentFlag: !!report.agentFlag,
     };
     var slim = shouldSlimCatalogReport(report, hint, opts);
-    var autoReject = hasAutoReject(report, hint);
 
     html += renderAutoRejectionHtml(report, hint);
     var ownerNotesHtml = opts.skipCategoryNotes ? "" : renderOwnerCategoryNotesHtml(report);
     var ownerBoxes = ownerCategoryBoxes(report);
-    if (autoReject) return html + ownerNotesHtml;
 
     if (report.summary && !slim) {
       html += '<p class="bookcheck-report-summary">' + escapeHtml(stripCjk(report.summary)) + "</p>";
     }
 
-    if (report.familyAction && !slim && !autoReject) {
+    if (report.familyAction && !slim) {
       html +=
         '<p class="bookcheck-action"><strong>What to do:</strong> ' +
         escapeHtml(stripCjk(report.familyAction)) +
@@ -2287,7 +2250,7 @@
     html += '<div class="bookcheck-halalit-note">';
     html += '<p class="bookcheck-halalit-note-title">Plot &amp; themes</p><ul>';
 
-    if (!autoReject && report.mode === "curated" && report.parsedNote && report.parsedNote.bullets.length) {
+    if (report.mode === "curated" && report.parsedNote && report.parsedNote.bullets.length) {
       for (var b = 0; b < report.parsedNote.bullets.length; b++) {
         var bullet = stripCjk(report.parsedNote.bullets[b]);
         if (!bullet) continue;
@@ -2348,13 +2311,12 @@
       agentFlag: !!report.agentFlag,
     };
     var slim = shouldSlimCatalogReport(report, hint, opts);
-    var autoReject = hasAutoReject(report, hint);
 
-    if (report.bookLead && !slim && !autoReject) {
+    if (report.bookLead && !slim) {
       html += '<p class="bookcheck-book-lead">' + escapeHtml(stripCjk(report.bookLead)) + "</p>";
     }
 
-    if (report.familyAction && !slim && !autoReject) {
+    if (report.familyAction && !slim) {
       html +=
         '<p class="bookcheck-action"><strong>What to do:</strong> ' + escapeHtml(report.familyAction) + "</p>";
     }
@@ -2362,16 +2324,15 @@
     html += renderAutoRejectionHtml(report, hint);
     var ownerNotesHtml = opts.skipCategoryNotes ? "" : renderOwnerCategoryNotesHtml(report);
     var ownerBoxes = ownerCategoryBoxes(report);
-    if (autoReject) return html + ownerNotesHtml;
 
     html += renderYouDecideLineHtml(report, hint, opts);
     html += ownerNotesHtml;
 
-    if (report.summary && !slim && !autoReject) {
+    if (report.summary && !slim) {
       html += '<p class="bookcheck-report-summary">' + escapeHtml(report.summary) + "</p>";
     }
 
-    if (!autoReject && report.mode === "curated" && report.parsedNote && report.parsedNote.bullets.length) {
+    if (report.mode === "curated" && report.parsedNote && report.parsedNote.bullets.length) {
       html += '<div class="bookcheck-halalit-note">';
       html += '<p class="bookcheck-halalit-note-title">' + escapeHtml(report.parsedNote.heading) + "</p>";
       html += "<ul>";
@@ -2388,7 +2349,7 @@
       html += "</div>";
     }
 
-    if (!autoReject && report.dimensions && report.dimensions.length) {
+    if (report.dimensions && report.dimensions.length) {
       var scanTitle =
         report.mode === "curated" ? "Also from the catalog record" : "What we found for this book";
       html += '<div class="bookcheck-scan-wrap"><p class="bookcheck-scan-title">' + escapeHtml(scanTitle) + "</p>";
@@ -2416,7 +2377,7 @@
       html += "</ul></div>";
     }
 
-    if (!autoReject && report.descriptionExcerpt) {
+    if (report.descriptionExcerpt) {
       var desc = stripCjk(report.descriptionExcerpt);
       if (desc.length >= 24) {
         html +=
@@ -2426,14 +2387,14 @@
       }
     }
 
-    if (!autoReject && report.relevantSubjects && report.relevantSubjects.length) {
+    if (report.relevantSubjects && report.relevantSubjects.length) {
       html +=
         '<p class="bookcheck-subjects"><strong>Tags on this edition:</strong> ' +
         escapeHtml(report.relevantSubjects.join(" · ")) +
         "</p>";
     }
 
-    if (!autoReject && report.gaps && report.gaps.length && !slim) {
+    if (report.gaps && report.gaps.length && !slim) {
       html += '<div class="bookcheck-gaps"><p class="bookcheck-gaps-title"><strong>For “' + escapeHtml(report.title) + "” specifically, catalogs miss</strong></p><ul>";
       for (var g = 0; g < report.gaps.length; g++) {
         html += "<li>" + escapeHtml(report.gaps[g]) + "</li>";
@@ -2441,11 +2402,11 @@
       html += "</ul></div>";
     }
 
-    if (!autoReject && !slim) {
+    if (!slim) {
       html += renderExternalEvidenceHtml(report.external);
     }
 
-    if (!autoReject && !slim) {
+    if (!slim) {
       html +=
         '<p class="bookcheck-sources muted">Sources: ' +
         escapeHtml(report.sourcesUsed) +
