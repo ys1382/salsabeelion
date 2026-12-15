@@ -567,6 +567,15 @@
     return /\b(book|vol|volume)\s*#?\s*\d+\b/i.test(String(queryTitle || ""));
   }
 
+  function catalogRowRelevantToLookup(queryTitle, queryAuthor, doc) {
+    var Pins = global.HalalitCatalogPins;
+    if (Pins && typeof Pins.docRelevantToQuery === "function") {
+      return Pins.docRelevantToQuery(queryTitle, queryAuthor, doc);
+    }
+    var ttl = normalizeOlTitle(doc);
+    return titleScore(queryTitle, ttl) >= 52;
+  }
+
   /** Catalog row adds "… 4" when the reader only typed the series name — e.g. Inkheart → Inkheart 4. */
   function isSpuriousVolumeMatch(queryTitle, docOrTitle) {
     if (queryMentionsVolume(queryTitle)) return false;
@@ -2980,7 +2989,7 @@
 
     function renderSearchResultGrid(scoredRows, queryTitle, queryAuthor) {
       scoredRows = scoredRows || [];
-      var maxRows = 12;
+      var maxRows = 10;
       if (chaseLoader) chaseLoader.hide();
       if (statusEl) {
         statusEl.textContent = scoredRows.length
@@ -3160,9 +3169,10 @@
         var pinPack = applyCatalogPinToRaw(raw, ownTitle, ownAuthor);
         raw = pinPack.docs;
         var refined = refineCatalogDocs(raw || [], ownTitle, ownAuthor).filter(function (row) {
-          return !isSpuriousVolumeMatch(ownTitle, row.doc);
+          if (isSpuriousVolumeMatch(ownTitle, row.doc)) return false;
+          return catalogRowRelevantToLookup(ownTitle, ownAuthor, row.doc);
         });
-        refined = refined.slice(0, 12);
+        refined = refined.slice(0, 10);
         if (!refined.length) {
           var noHitHint = inferHint({
             title: ownTitle,

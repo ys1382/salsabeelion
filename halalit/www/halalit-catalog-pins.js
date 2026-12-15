@@ -131,6 +131,53 @@
     return VARIANT_IN_QUERY_RE.test(String(queryTitle || ""));
   }
 
+  var OTHER_TRIPODS_VOL_RE =
+    /\b(city of gold and lead|pool of fire|when the tripods came|tripods?\s*#?\s*[23])\b/i;
+
+  function queryMentionsWhiteMountains(queryTitle) {
+    return /\bwhite\s+mountains?\b/i.test(String(queryTitle || ""));
+  }
+
+  function queryMentionsTripodsOnly(queryTitle) {
+    var q = normKey(queryTitle);
+    return /\btripods?\b/.test(q) && !/\bwhite\s+mountains?\b/.test(q);
+  }
+
+  function titleOverlapScore(queryTitle, catalogTitle) {
+    var q = normKey(queryTitle);
+    var c = normKey(catalogTitle);
+    if (!q || !c) return 0;
+    if (c === q) return 100;
+    if (c.indexOf(q) !== -1 || q.indexOf(c) !== -1) return 88;
+    var qt = q.split(" ").filter(Boolean);
+    var cs = {};
+    c.split(" ").forEach(function (w) {
+      cs[w] = true;
+    });
+    var inter = 0;
+    for (var i = 0; i < qt.length; i++) if (cs[qt[i]]) inter++;
+    if (!qt.length) return 0;
+    return (inter / qt.length) * 72;
+  }
+
+  /** Keep pin follow-ups like a short Google list for this title—not whole series sprawl. */
+  function docRelevantToQuery(queryTitle, queryAuthor, doc) {
+    var ttl = normalizeOlTitle(doc);
+    if (!ttl) return false;
+    var ts = titleOverlapScore(queryTitle, ttl);
+    if (queryMentionsWhiteMountains(queryTitle)) {
+      if (OTHER_TRIPODS_VOL_RE.test(ttl)) return false;
+      if (/\btripods?\b/i.test(ttl) && !/\bwhite\s+mountains?\b/i.test(ttl)) return false;
+      if (/\bwhite\s+mountains?\b/i.test(ttl)) return true;
+      return ts >= 58;
+    }
+    if (queryMentionsTripodsOnly(queryTitle)) {
+      if (/\btripods?\b/i.test(ttl) || /\bwhite\s+mountains?\b/i.test(ttl)) return ts >= 40;
+      return false;
+    }
+    return ts >= 52;
+  }
+
   function findPinForQuery(queryTitle, queryAuthor) {
     if (queryWantsNonMainEdition(queryTitle)) return null;
     var qn = normKey(queryTitle);
@@ -264,8 +311,11 @@
       out.push(d);
     }
     pushDoc(chosen);
-    for (var ri = 0; ri < list.length && out.length < 20; ri++) {
-      pushDoc(list[ri]);
+    for (var ri = 0; ri < list.length && out.length < 16; ri++) {
+      var row = list[ri];
+      if (row === chosen) continue;
+      if (!docRelevantToQuery(queryTitle, queryAuthor, row)) continue;
+      pushDoc(row);
     }
     return {
       docs: out,
@@ -282,5 +332,6 @@
     queryWantsNonMainEdition: queryWantsNonMainEdition,
     findPinForQuery: findPinForQuery,
     filterCatalogDocs: filterCatalogDocs,
+    docRelevantToQuery: docRelevantToQuery,
   };
 })(typeof window !== "undefined" ? window : globalThis);
