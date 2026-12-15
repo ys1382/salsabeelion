@@ -598,6 +598,13 @@
     return Math.min(n, 24);
   }
 
+  function catalogEditionBoost(doc) {
+    var boost = 0;
+    if (doc && doc.cover_i != null && doc.cover_i === doc.cover_i) boost += 8;
+    if (doc && doc.isbn && doc.isbn.length) boost += 3;
+    return boost;
+  }
+
   function scoreDoc(doc, queryTitle, queryAuthor, rankIndex) {
     var ttl = normalizeOlTitle(doc);
     var ts = titleScore(queryTitle, ttl);
@@ -605,8 +612,10 @@
     var authorWeight = queryAuthor ? 0.38 : 0;
     var titleWeight = 1 - authorWeight;
     var subN = subjectRichness(doc);
-    var blended = ts * titleWeight + as * authorWeight + subN * 1.25 + (1 - rankIndex / 14) * 2;
-    if (subN === 0) blended -= 48;
+    var olRank = Math.max(0, 12 - Math.min(rankIndex, 12));
+    var blended =
+      ts * titleWeight + as * authorWeight + subN * 0.35 + olRank * 2.2 + catalogEditionBoost(doc);
+    if (subN === 0) blended -= 6;
     if (isSpuriousVolumeMatch(queryTitle, doc)) blended -= 120;
     return { doc: doc, score: blended, titleScore: ts, authorScore: as };
   }
@@ -721,8 +730,8 @@
 
   function buildOpenLibraryQueryUrl(title, author) {
     var params = new URLSearchParams();
-    params.set("limit", "12");
-    params.set("fields", "key,title,author_name,subject,subject_facet,first_publish_year,cover_i,isbn");
+    params.set("limit", "16");
+    params.set("fields", "key,title,author_name,subject,subject_facet,first_publish_year,edition_count,cover_i,isbn");
     var t = String(title || "").trim();
     var a = String(author || "").trim();
     if (t) params.set("title", t);
@@ -1464,6 +1473,7 @@
     opts = opts || {};
     if (!panel || panel.getAttribute("data-bookcheck-wired") === "1") return;
     panel.setAttribute("data-bookcheck-wired", "1");
+    var searchGridOnly = !!opts.searchGridOnly;
     clearLegacyBookcheckSkipKeys();
     syncBookcheckAiNotice(panel);
     var ids = Object.assign({}, DEFAULT_BOOKCHECK_IDS, opts.ids || {});
@@ -2095,6 +2105,16 @@
     }
 
     function enrichHintsAndFinish(doc, ttl, auth, preHint) {
+      if (searchGridOnly && !catalogMeta.fromScanner) {
+        catalogMeta.enrichPending = false;
+        releaseLookupBtn();
+        if (statusEl) {
+          statusEl.textContent = doc
+            ? "Open a cover above for the full book page."
+            : "No catalog match — add author or check spelling.";
+        }
+        return;
+      }
       var gen = catalogMeta.lookupGen;
       catalogMeta.enrichPending = true;
       var Wiki = global.HalalitWikipediaShelfHint;
@@ -2334,7 +2354,18 @@
 
     function showVerdict(title, author) {
       if (!verdictBox) return;
+      if (searchGridOnly && !catalogMeta.fromScanner) {
+        verdictBox.hidden = true;
+        verdictBox.innerHTML = "";
+        var catWrap = panel.querySelector("#bookcheckCategoryNotes");
+        if (catWrap) catWrap.hidden = true;
+        return;
+      }
       if (catalogMeta.enrichPending) return;
+      if (verdictBox) {
+        if (catalogMeta.fromScanner) verdictBox.setAttribute("data-scanner-verdict", "1");
+        else verdictBox.removeAttribute("data-scanner-verdict");
+      }
       applyCompactReportFlags();
       var experienced = isExperiencedBookcheckUser();
       var displayTier = displayHintTier(catalogMeta.hintTier);
@@ -2921,6 +2952,88 @@
       });
     }
 
+    function renderSearchResultGrid(scoredRows, queryTitle, queryAuthor) {
+      scoredRows = scoredRows || [];
+      if (chaseLoader) chaseLoader.hide();
+      if (statusEl) {
+        statusEl.textContent =
+          scoredRows.length === 1
+            ? "One match — open it for full notes."
+            : scoredRows.length
+              ? "Pick the book you mean:"
+              : "Open the book page for notes.";
+      }
+      releaseLookupBtn();
+      if (!matchBox || !matchLead || !matchList) return;
+      matchLead.textContent = "Tap a cover for the book detail page.";
+      matchBox.classList.add("is-visible");
+      matchList.className = "halalit-result-grid";
+      matchList.innerHTML = "";
+      var Page = global.HalalitBookPage;
+      var Cover = global.HalalitCoverThumb;
+
+      function appendCard(ttl, auth, doc, done) {
+        var icon = doc
+          ? quickVetIconForDoc(doc, queryTitle, queryAuthor)
+          : quickVetIconForDoc({ title: ttl }, queryTitle, queryAuthor);
+        var href = Page && Page.urlForBook ? Page.urlForBook(ttl, auth) : "#";
+        var coverUrl =
+          doc && Cover && typeof Cover.coverUrlFromDoc === "function"
+            ? Cover.coverUrlFromDoc(doc, "L")
+            : "";
+        var li = document.createElement("li");
+        var a = document.createElement("a");
+        a.href = href;
+        function paint(url) {
+          a.innerHTML =
+            '<div class="halalit-result-grid__cover">' +
+            (url
+              ? '<img class="halalit-cover-thumb__img" src="' +
+                escapeHtml(url) +
+                '" alt="" width="120" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer" />'
+              : "📖") +
+            "</div>" +
+            '<div class="halalit-result-grid__meta">' +
+            '<p class="halalit-result-grid__icon halalit-result-grid__icon--' +
+            icon.kind +
+            '" title="' +
+            escapeHtml(icon.label) +
+            '">' +
+            escapeHtml(icon.glyph) +
+            "</p>" +
+            '<p class="halalit-result-grid__title">' +
+            escapeHtml(ttl) +
+            "</p></div>";
+          li.appendChild(a);
+          matchList.appendChild(li);
+          if (done) done();
+        }
+        if (coverUrl) {
+          paint(coverUrl);
+        } else if (Cover && typeof Cover.fetchCoverDoc === "function") {
+          Cover.fetchCoverDoc(ttl, auth, { requireEligible: false }).then(function (fetched) {
+            var url =
+              fetched && typeof Cover.coverUrlFromDoc === "function"
+                ? Cover.coverUrlFromDoc(fetched, "L")
+                : "";
+            paint(url);
+          });
+        } else {
+          paint("");
+        }
+      }
+
+      if (!scoredRows.length && queryTitle) {
+        appendCard(queryTitle, queryAuthor || "", null);
+        return;
+      }
+      var limit = Math.min(8, scoredRows.length);
+      for (var gi = 0; gi < limit; gi++) {
+        var doc = scoredRows[gi].doc;
+        appendCard(normalizeOlTitle(doc), authorLine(doc), doc);
+      }
+    }
+
     function runLookupCore() {
       var ownTitle = titleIn ? String(titleIn.value || "").trim() : "";
       var ownAuthor = authorIn ? String(authorIn.value || "").trim() : "";
@@ -2969,10 +3082,14 @@
           catalogMeta.aiScanOk = false;
           applyVetSourceMeta(ownTitle, ownAuthor, null);
           function revealHardExclusion() {
-            showVerdict(ownTitle, ownAuthor);
+            if (searchGridOnly) {
+              renderSearchResultGrid([], ownTitle, ownAuthor);
+            } else {
+              showVerdict(ownTitle, ownAuthor);
+              if (statusEl) statusEl.textContent = "Theme flags on file—see category notes below.";
+              releaseLookupBtn();
+            }
             recordLookupForOwner(ownTitle, ownAuthor);
-            if (statusEl) statusEl.textContent = "Theme flags on file—see category notes below.";
-            releaseLookupBtn();
           }
           withLookupCover(ownTitle, ownAuthor, function () {
             if (chaseLoader && chaseLoader.isVisible()) {
@@ -2986,6 +3103,11 @@
       }
       var handHint = handVetHintFor(ownTitle, ownAuthor);
       if (handHint) {
+        if (searchGridOnly) {
+          renderSearchResultGrid([], ownTitle, ownAuthor);
+          recordLookupForOwner(ownTitle, ownAuthor);
+          return;
+        }
         applyHandVetHint(handHint, ownTitle, ownAuthor);
         return;
       }
@@ -2994,6 +3116,11 @@
         author_name: ownAuthor ? ownAuthor.split(/\s*,\s*/).map(function (s) { return s.trim(); }).filter(Boolean) : [],
       });
       if (isSettledHandHint(preCatalogHint, ownTitle, ownAuthor)) {
+        if (searchGridOnly) {
+          renderSearchResultGrid([], ownTitle, ownAuthor);
+          recordLookupForOwner(ownTitle, ownAuthor);
+          return;
+        }
         applyHandVetHint(preCatalogHint, ownTitle, ownAuthor);
         return;
       }
@@ -3003,11 +3130,10 @@
       function finishLookupDocs(raw, fromFallback) {
         var pinPack = applyCatalogPinToRaw(raw, ownTitle, ownAuthor);
         raw = pinPack.docs;
-        var refined = filterConfidentCatalogMatches(
-          refineCatalogMatches(raw || [], ownTitle, ownAuthor),
-          ownAuthor,
-          ownTitle
-        );
+        var refined = refineCatalogDocs(raw || [], ownTitle, ownAuthor).filter(function (row) {
+          return !isSpuriousVolumeMatch(ownTitle, row.doc);
+        });
+        refined = refined.slice(0, 8);
         if (!refined.length) {
           var noHitHint = inferHint({
             title: ownTitle,
@@ -3036,60 +3162,7 @@
           enrichHintsAndFinish(null, ownTitle, ownAuthor, noHitHint);
           return;
         }
-        if (chaseLoader) chaseLoader.hide();
-        if (statusEl) {
-          statusEl.textContent =
-            refined.length === 1 ? "One match — open it for full notes." : "Pick the book you mean:";
-        }
-        releaseLookupBtn();
-        if (matchBox && matchLead && matchList) {
-          matchLead.textContent =
-            refined.length === 1
-              ? "Tap the cover for the book detail page."
-              : "Tap a cover for the book detail page.";
-          matchBox.classList.add("is-visible");
-          matchList.className = "halalit-result-grid";
-          matchList.innerHTML = "";
-          var Page = global.HalalitBookPage;
-          var Cover = global.HalalitCoverThumb;
-          var limit = Math.min(8, refined.length);
-          for (var gi = 0; gi < limit; gi++) {
-            (function (doc) {
-              var ttl = normalizeOlTitle(doc);
-              var auth = authorLine(doc);
-              var icon = quickVetIconForDoc(doc, ownTitle, ownAuthor);
-              var href = Page && Page.urlForBook ? Page.urlForBook(ttl, auth) : "#";
-              var coverUrl =
-                Cover && typeof Cover.coverUrlFromDoc === "function"
-                  ? Cover.coverUrlFromDoc(doc)
-                  : doc.cover_i
-                    ? "https://covers.openlibrary.org/b/id/" + doc.cover_i + "-M.jpg"
-                    : "";
-              var li = document.createElement("li");
-              var a = document.createElement("a");
-              a.href = href;
-              a.innerHTML =
-                '<div class="halalit-result-grid__cover">' +
-                (coverUrl
-                  ? '<img src="' + escapeHtml(coverUrl) + '" alt="" loading="lazy" />'
-                  : "📖") +
-                "</div>" +
-                '<div class="halalit-result-grid__meta">' +
-                '<p class="halalit-result-grid__icon halalit-result-grid__icon--' +
-                icon.kind +
-                '" title="' +
-                escapeHtml(icon.label) +
-                '">' +
-                escapeHtml(icon.glyph) +
-                "</p>" +
-                '<p class="halalit-result-grid__title">' +
-                escapeHtml(ttl) +
-                "</p></div>";
-              li.appendChild(a);
-              matchList.appendChild(li);
-            })(refined[gi].doc);
-          }
-        }
+        renderSearchResultGrid(refined, ownTitle, ownAuthor);
       }
       global
         .fetch(url)

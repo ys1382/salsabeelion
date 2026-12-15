@@ -102,6 +102,29 @@
       preferWorkKeys: ["/works/OL151989W"],
       preferCoverI: 10582568,
     },
+    {
+      id: "tripods",
+      queryExactNorm: "tripods",
+      docTitleExactNorm: "the white mountains",
+      authorNeedle: "christopher",
+      altDocTitleNorms: ["white mountains"],
+      rejectDocTitleRe: /\bcomplete\b|\bcollection\b|\bboxed\b|\bset\b|\bcompanion\b/i,
+    },
+    {
+      id: "tripods-the",
+      queryExactNorm: "the tripods",
+      docTitleExactNorm: "the white mountains",
+      authorNeedle: "christopher",
+      altDocTitleNorms: ["white mountains"],
+      rejectDocTitleRe: /\bcomplete\b|\bcollection\b|\bboxed\b|\bset\b/i,
+    },
+    {
+      id: "white-mountains",
+      queryExactNorm: "the white mountains",
+      docTitleExactNorm: "the white mountains",
+      authorNeedle: "christopher",
+      altDocTitleNorms: ["white mountains"],
+    },
   ];
 
   function queryWantsNonMainEdition(queryTitle) {

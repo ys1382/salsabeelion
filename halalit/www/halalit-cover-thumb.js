@@ -9,17 +9,18 @@
       .replace(/"/g, "&quot;");
   }
 
-  function coverUrlFromDoc(doc) {
+  function coverUrlFromDoc(doc, size) {
     if (!doc) return null;
+    var suffix = size === "L" ? "-L.jpg" : "-M.jpg";
     if (doc.cover_i != null && doc.cover_i === doc.cover_i) {
-      return "https://covers.openlibrary.org/b/id/" + String(doc.cover_i) + "-M.jpg";
+      return "https://covers.openlibrary.org/b/id/" + String(doc.cover_i) + suffix;
     }
     var isbns = doc.isbn;
     if (!isbns || !isbns.length) return null;
     for (var i = 0; i < isbns.length; i++) {
       var isbn = String(isbns[i]).replace(/[^0-9Xx]/g, "");
       if (isbn.length === 10 || isbn.length === 13) {
-        return "https://covers.openlibrary.org/b/isbn/" + isbn + "-M.jpg";
+        return "https://covers.openlibrary.org/b/isbn/" + isbn + suffix;
       }
     }
     return null;

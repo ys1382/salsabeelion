@@ -27,7 +27,9 @@
   max-width: 36rem;
 }
 .halalit-featured-covers a {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-decoration: none;
   border-radius: 8px;
   overflow: hidden;
@@ -35,16 +37,24 @@
   background: rgba(0,0,0,0.25);
   aspect-ratio: 2 / 3;
   transition: transform 0.15s ease, border-color 0.15s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
 }
 .halalit-featured-covers a:hover {
   transform: translateY(-2px);
   border-color: var(--accent-soft);
 }
-.halalit-featured-covers img {
+.halalit-featured-covers__img {
   width: 100%;
   height: 100%;
+  max-height: none;
   object-fit: cover;
   display: block;
+  border: 0;
+  box-shadow: none;
+}
+.halalit-featured-covers__placeholder {
+  font-size: 2rem;
+  opacity: 0.55;
 }
 .halalit-result-grid {
   display: grid;
@@ -75,10 +85,13 @@
   justify-content: center;
   font-size: 2rem;
 }
-.halalit-result-grid__cover img {
+.halalit-result-grid__cover .halalit-cover-thumb__img {
   width: 100%;
   height: 100%;
+  max-height: none;
   object-fit: cover;
+  border: 0;
+  box-shadow: none;
 }
 .halalit-result-grid__meta {
   padding: 0.45rem 0.5rem 0.55rem;
@@ -216,3 +229,10 @@
 .bookcheck-panel--slim .bookcheck-feedback-block,
 .bookcheck-panel--slim #bookcheckOwnerVetRoot { display: none; }
 .bookcheck-panel--slim .bookcheck-owner-only { display: none; }
+.bookcheck-panel--slim #bookcheckCategoryNotes,
+.bookcheck-panel--slim #bookcheckVerdict:not([data-scanner-verdict="1"]) {
+  display: none !important;
+}
+.bookcheck-panel--slim .catalog-hint-lead,
+.bookcheck-panel--slim .bookcheck-wiki-note,
+.bookcheck-panel--slim .bookcheck-wikidata-note { display: none !important; }
