@@ -794,10 +794,19 @@
       );
       if (row && row.title) canon = row;
     }
-    var catalogMatches =
-      !catalogTitle ||
-      queryMatchesCatalogDoc(enteredTitle, enteredAuthor, catalogTitle, catalogAuthor);
-    var useCanon = canon && catalogMatches;
+    var useCanon = false;
+    if (canon && catalogTitle) {
+      if (handVetHintForCatalogDoc(catalogTitle, catalogAuthor)) {
+        useCanon = true;
+      } else if (
+        !String(catalogAuthor || "").trim() &&
+        queryMatchesCatalogDoc(enteredTitle, enteredAuthor, catalogTitle, catalogAuthor)
+      ) {
+        useCanon = true;
+      }
+    } else if (canon && !catalogTitle) {
+      useCanon = true;
+    }
     return {
       title: (useCanon && canon.title) || catalogTitle || enteredTitle || "",
       author: effectiveAuthorLine(catalogAuthor, (useCanon && canon.author) || enteredAuthor),

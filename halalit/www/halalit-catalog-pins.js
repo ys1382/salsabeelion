@@ -156,7 +156,7 @@
       authorExcludeRe: /cabot|meg\s*cabot/i,
       rejectDocTitleRe: /\bgraphic\b|\bcomic\b/i,
       preferIsbns: ["9780062129901", "0062129900"],
-      preferCoverI: 7222246,
+      preferCoverI: 8027146,
     },
     {
       id: "this-totally-bites",
