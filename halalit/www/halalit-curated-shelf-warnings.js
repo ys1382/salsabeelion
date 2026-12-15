@@ -499,12 +499,17 @@
  authorRe: /colfer/i,
  requiresMagicOptIn: true,
  requiresSubstanceOptIn: true,
- detail: bookNote("Artemis Fowl", [
- "Hand-verified clean overall.",
- "Early family-bashing around the father valuing money (shifts later).",
- "Confession of love and a kiss in the final book.",
- "Alcohol mentions, including legal minor drinking in book one.",
- "Fantasy magic—Book Quest includes these when otherwise clean—exclude magic and/or alcohol/drug-related content in Advanced recommendations settings on the play page if needed."
+ requiresLightRomanceOptIn: true,
+ detail: bookNote("Artemis Fowl (Eoin Colfer — owner pass covers books 1–8)", [
+ "Hand-verified clean overall for the main series—see category flags; intensity rises in later books.",
+ "Sci-fi fairy world—centaurs, healing magic, resurrection beat, time travel, possession, and blood-magic stakes in later volumes.",
+ "Christmas is mentioned in book 1—not a religious-focus story.",
+ "Wine and drunk-fairy beats (book 1 protagonist wine glass); substances stay mentioned across the series—not addiction culture.",
+ "Made-up swears more than explicit foul language in owner recall.",
+ "Fighting throughout—not blood-and-gore or adult, but sustained peril; book 7–8 are heaviest.",
+ "Kiss in book 8—exclude light romance in Advanced recommendations settings if needed.",
+ "Family reads positive in owner series pass—friendship and saving the world together.",
+ "Public affiliate link on Halalit is book 1—do not assume the same ASIN for every volume."
  ]),
  },
  {
@@ -7274,6 +7279,41 @@
  familyNegativity: [
   "Found-family among orphan friends—not a strong parent-family arc on the page.",
   "No anti-family message in owner recall."
+ ],
+ },
+ {
+ titleRe:
+ /\bartemis fowl\b|\barctic incident\b|\beternity code\b|\bopal deception\b|\blost colony\b|\btime paradox\b|\batlantis complex\b|\blast guardian\b/i,
+ authorRe: /colfer|eoin/i,
+ positiveRepresentation: [
+  "Friendship and saving the world together carry the line—no single moral sermon beyond teamwork in owner recall.",
+  "Family representation reads positive across the series in owner pass."
+ ],
+ language: [
+  "Made-up fairy swears and insults more than explicit foul language in owner recall.",
+  "Substances appear (wine, drunk fairy in book 1; protagonist drinks a glass of wine in book 1)—not glamorized addiction culture but recurring mentions."
+ ],
+ violence: [
+  "Sci-fi fantasy with advanced fairy tech and magic—healing, resurrection, time travel, teleportation, possession, stone-trapped prisoners, undead warriors—not real-world religion.",
+  "Christmas is mentioned in book 1 only as a holiday beat—not a religion-focus series.",
+  "Not blood-and-gore or adult, but lots of fighting across eight books—intensity climbs in later volumes.",
+  "Book 1: kidnapped fairy; restaurant troll attack; time-sickle “bomb” attempt (fails to kill people); rabbit death.",
+  "Book 2: finger loss; shooting and arctic fall (character loses a leg, not life); mafia dealings; antagonist dies.",
+  "Book 3: temporary death after shooting; child kidnapping; mind-wiping.",
+  "Book 4: major permanent death; accidental innocent-on-innocent killing; imprisonment.",
+  "Book 5: several temporary deaths; people locked in stone; possession; time travel; antagonist killed; past death references; magical powers gained.",
+  "Book 6: more time travel; extinction references; magical illness and possession beats.",
+  "Book 7: split personality; kingdom flood stakes; blood-magic possession and forced romantic feelings; two sacrifice themselves.",
+  "Book 8: temporary death; three villains and some innocents die; undead warriors battle; kiss (see romance note)."
+ ],
+ romance: [
+  "Kiss in book 8 in owner recall—not a dating-series focus.",
+  "Book 7—blood magic forces romantic feelings toward someone; preview light romance / comfort settings.",
+  "Brief outfit mentions in books 1 and 7—prose only, not illustrated, not a focus."
+ ],
+ familyNegativity: [
+  "Positive family representation in owner series pass—loyalty and home matter.",
+  "Not an anti-family line in owner recall."
  ],
  },
  {
