@@ -17,41 +17,19 @@
 
   function flattenPool() {
     var Data = global.HalalitSuggestsData;
-    if (!Data) return [];
+    if (!Data || typeof Data.flattenPool !== "function") return [];
     var themes = Data.THEMES || [];
+    var raw = Data.flattenPool();
     var out = [];
-    var seen = {};
-    function push(title, author, ageBand, themeId) {
-      var key = (title + "|" + author).toLowerCase();
-      if (seen[key]) return;
-      seen[key] = true;
+    for (var i = 0; i < raw.length; i++) {
+      var row = raw[i];
       out.push({
-        title: title,
-        author: author || "",
-        ageBand: ageBand || BAND.older_child_young_teen,
-        themeId: themeId,
-        themeName: themeNameFor(themeId, themes),
+        title: row.title,
+        author: row.author,
+        ageBand: row.ageBand,
+        themeId: row.themeId,
+        themeName: themeNameFor(row.themeId, themes),
       });
-    }
-    var standalone = Data.STANDALONES || [];
-    for (var s = 0; s < standalone.length; s++) {
-      var row = standalone[s];
-      if (!row || !row.title) continue;
-      var ids = row.themeIds || ["adventure"];
-      for (var ti = 0; ti < ids.length; ti++) {
-        push(row.title, row.author, row.ageBand, ids[ti]);
-      }
-    }
-    var series = Data.SERIES || [];
-    for (var si = 0; si < series.length; si++) {
-      var ser = series[si];
-      if (!ser || !ser.volumes) continue;
-      var sTheme = (ser.themeIds && ser.themeIds[0]) || "adventure";
-      for (var v = 0; v < ser.volumes.length; v++) {
-        var vol = ser.volumes[v];
-        if (!vol || !vol.title) continue;
-        push(vol.title, vol.author, vol.ageBand, sTheme);
-      }
     }
     return out;
   }

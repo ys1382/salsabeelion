@@ -435,6 +435,42 @@
     },
   ];
 
+  /** Deduped hand-vetted browse pool (standalones + series volumes). */
+  function flattenPool() {
+    var out = [];
+    var seen = {};
+    function push(title, author, ageBand, themeId) {
+      var key = (title + "|" + author).toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push({
+        title: title,
+        author: author || "",
+        ageBand: ageBand || BAND.older_child_young_teen,
+        themeId: themeId || "adventure",
+      });
+    }
+    for (var s = 0; s < STANDALONES.length; s++) {
+      var row = STANDALONES[s];
+      if (!row || !row.title) continue;
+      var ids = row.themeIds || ["adventure"];
+      for (var ti = 0; ti < ids.length; ti++) {
+        push(row.title, row.author, row.ageBand, ids[ti]);
+      }
+    }
+    for (var si = 0; si < SERIES.length; si++) {
+      var ser = SERIES[si];
+      if (!ser || !ser.volumes) continue;
+      var sTheme = (ser.themeIds && ser.themeIds[0]) || "adventure";
+      for (var v = 0; v < ser.volumes.length; v++) {
+        var vol = ser.volumes[v];
+        if (!vol || !vol.title) continue;
+        push(vol.title, vol.author, vol.ageBand, sTheme);
+      }
+    }
+    return out;
+  }
+
   global.HalalitSuggestsData = {
     BAND: BAND,
     ROSTER_TO_QUEST: ROSTER_TO_QUEST,
@@ -443,5 +479,6 @@
     STANDALONES: STANDALONES,
     SPOTLIGHT_COUNT: 12,
     SEE_MORE_PAGE: 24,
+    flattenPool: flattenPool,
   };
 })(typeof window !== "undefined" ? window : globalThis);
