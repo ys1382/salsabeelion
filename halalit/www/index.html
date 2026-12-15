@@ -2849,6 +2849,7 @@
   <section id="panel-bookcheck" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-bookcheck" hidden>
     <div class="already-panel panel bookcheck-panel bookcheck-panel--slim" style="border-radius:14px;border:1px solid rgba(255,255,255,0.05);background:var(--panel);padding:1.25rem 1.5rem;max-width:52rem">
       <h2>Bookcheck</h2>
+      <p class="bookcheck-barcode-scanner-note muted" id="bookcheckScrollScannerNote" hidden style="margin:0 0 0.85rem;font-size:0.88rem">ISBN barcode scan is on <strong>Barcode Scanner</strong> on your phone or tablet—not on computers here.</p>
       <label class="bookcheck-field" for="bookcheckTitle">Title</label>
       <input type="text" id="bookcheckTitle" autocomplete="off" placeholder="e.g. The Penderwicks" />
       <label class="bookcheck-field" for="bookcheckAuthor">Author <span class="muted">(optional, helps matching)</span></label>
@@ -2858,52 +2859,6 @@
         <span class="muted" id="bookcheckLookupStatus" style="font-size:0.85rem" aria-live="polite"></span>
       </div>
       <div id="bookcheckCategoryNotes" hidden aria-hidden="true"><div id="bookcheckCategoryNotesBody"></div></div>
-      <details class="guidelines-box bookcheck-feedback-box">
-        <summary class="bookcheck-guidelines-summary">
-          <span class="bookcheck-guidelines-title"><strong>Let us know how we did!</strong></span>
-          <span class="bookcheck-guidelines-toggle" aria-hidden="true"></span>
-        </summary>
-        <div class="bookcheck-guidelines-body">
-          <p class="muted" style="margin:0 0 0.45rem;font-size:0.82rem">Private note to the owner—not posted on the site. Sign in to send.</p>
-          <textarea id="bookcheckFeedbackText" class="bookcheck-feedback-text" maxlength="2000" placeholder="Was Bookcheck helpful? Anything we missed?"></textarea>
-          <button type="button" class="import-btn" id="bookcheckFeedbackSend" style="font-size:0.85rem;padding:0.4rem 0.75rem">Send feedback</button>
-          <p class="bookcheck-feedback-status" id="bookcheckFeedbackStatus" aria-live="polite"></p>
-        </div>
-      </details>
-      <details class="bookcheck-advanced-prefs">
-        <summary>Advanced recommendations settings</summary>
-        <div class="bookcheck-advanced-prefs-body">
-          <p class="muted bookcheck-advanced-prefs-lead">Shared across HalaLit on your account. Hand-checked picks include these themes by default—check a box to exclude that theme from recommendations and from “good fit” calls here.</p>
-          <label class="bookcheck-pref-row" for="bookcheckExcludeDeityMythology" title="When checked, Book Quest and Bookcheck treat hand-checked deity or mythology titles as outside your settings.">
-            <input type="checkbox" id="bookcheckExcludeDeityMythology" />
-            <span>Exclude <strong>deity/mythology</strong> from recommendations and family-shelf “good fit.” <span class="muted">Your account.</span></span>
-          </label>
-          <label class="bookcheck-pref-row" for="bookcheckExcludeNegativeFamilyPortrayal" title="When checked, skip titles where a parent or guardian is unfair, hostile, or cast as a villain.">
-            <input type="checkbox" id="bookcheckExcludeNegativeFamilyPortrayal" />
-            <span>Exclude <strong>negative family portrayal</strong>—parents or guardians unfair or cast as villains, not merely annoying family members. <span class="muted">Your account.</span></span>
-          </label>
-          <label class="bookcheck-pref-row" for="bookcheckExcludeLightRomance" title="When checked, skip hand-checked light romance.">
-            <input type="checkbox" id="bookcheckExcludeLightRomance" />
-            <span>Exclude <strong>light romance</strong> from recommendations. <span class="muted">Your account.</span></span>
-          </label>
-          <label class="bookcheck-pref-row" for="bookcheckExcludeMagic" title="When checked, skip hand-checked fantasy magic.">
-            <input type="checkbox" id="bookcheckExcludeMagic" />
-            <span>Exclude <strong>magic</strong> from recommendations. <span class="muted">Your account.</span></span>
-          </label>
-          <label class="bookcheck-pref-row" for="bookcheckExcludeSubstance" title="When checked, skip hand-checked light alcohol or similar mentions.">
-            <input type="checkbox" id="bookcheckExcludeSubstance" />
-            <span>Exclude <strong>alcohol/drug-related content</strong> from recommendations. <span class="muted">Your account.</span></span>
-          </label>
-          <label class="bookcheck-pref-row" for="bookcheckExcludeCulturalMisrepresentation" title="When checked, skip hand-checked cultural misrepresentation notes—not group demonization.">
-            <input type="checkbox" id="bookcheckExcludeCulturalMisrepresentation" />
-            <span>Exclude <strong>cultural misrepresentation</strong> of any kind from recommendations and family-shelf “good fit.” <span class="muted">Your account.</span></span>
-          </label>
-          <label class="bookcheck-pref-row" for="bookcheckExcludeMentalHealth" title="When checked, skip hand-checked titles with mental-health weight for Older Child/Young Teen and Older Teen/Adult readers—not Young Child.">
-            <input type="checkbox" id="bookcheckExcludeMentalHealth" />
-            <span>Exclude <strong>mental-health weight</strong> from recommendations and family-shelf “good fit.” Applies to <strong>Older Child / Young Teen</strong> and <strong>Older Teen / Adult</strong> reader bands only. <span class="muted">Your account.</span></span>
-          </label>
-        </div>
-      </details>
       <div class="catalog-match-box" id="bookcheckMatchBox" aria-live="polite"><span id="bookcheckMatchLead"></span><ul class="match-list" id="bookcheckMatchList"></ul></div>
       <div class="bookcheck-verdict" id="bookcheckVerdict" hidden tabindex="-1" aria-live="polite"></div>
       <section class="owner-vet-panel" id="bookcheckOwnerVetPanel" hidden aria-label="Owner hand-vet, discretion, and reject">
@@ -2919,34 +2874,6 @@
       <div class="bookcheck-series-note" id="bookcheckSeriesNote" hidden aria-live="polite"></div>
       <p class="bookcheck-wiki-note muted" id="bookcheckWikiNote" hidden></p>
       <p class="bookcheck-wiki-note muted" id="bookcheckWikidataNote" hidden></p>
-      <details class="guidelines-box bookcheck-guidelines">
-        <summary class="bookcheck-guidelines-summary">
-          <span class="bookcheck-guidelines-title"><strong>What Halalit checks for</strong></span>
-          <span class="bookcheck-guidelines-toggle" aria-hidden="true"></span>
-        </summary>
-        <div class="bookcheck-guidelines-body">
-        <p class="bookcheck-guidelines-lead muted">Bookcheck surfaces themes Halalit tracks—especially what store tags hide. Examples of what we flag when we see it:</p>
-        <ul>
-          <li>Plot centered on illegitimate children, LGBTQ identity or advocacy, or adult romance as the main story</li>
-          <li>Harsh swearing or slurs; hardcore racist works that demonize an entire people group</li>
-          <li>Pro-colonial narrative treated as natural or good (e.g. some classic imperial “comfort” fiction)</li>
-          <li>Romanticized crime, cruelty, or vigilante “cool” harm</li>
-          <li>Fanservice or sexualized outfit presentation in art—especially comics and graphic novels</li>
-          <li>Deity, spirits, or folklore mythology treated as real; light romance; alcohol mentions; negative family portrayal—often comfort notes when otherwise hand-checked</li>
-          <li>Comics, manga, and graphic novels need hand-checked panel notes—a children’s comic tag is not enough</li>
-        </ul>
-        <p class="bookcheck-guidelines-foot muted">Tags are imperfect. Hand-checked notes and category boxes win when we have them; otherwise you get catalog data and AI theme scans. <strong>You decide</strong> what fits your home—Bookcheck does not order you what to read.</p>
-        </div>
-      </details>
-      <details class="guidelines-box bookcheck-disclaimer">
-        <summary class="bookcheck-guidelines-summary">
-          <span class="bookcheck-guidelines-title"><strong>DISCLAIMER</strong></span>
-          <span class="bookcheck-guidelines-toggle" aria-hidden="true"></span>
-        </summary>
-        <div class="bookcheck-guidelines-body bookcheck-disclaimer-body">
-          <p class="muted">Bookcheck’s rejections are not always hard blocks; Halalit prefers to err on the side of caution. We add the reasons a book is rejected but it is ultimately up to the users to decide what reads fit them best. Our screening is there in order to help the users avoid inadvertent reading that contains content they do not wish to encounter.</p>
-        </div>
-      </details>
     </div>
   </section>
 
