@@ -1,23 +1,22 @@
 /**
- * Halalit home — featured covers linking to book detail.
+ * Halalit home — featured covers from owner Amazon affiliate pool only.
  */
 (function (global) {
-  var FEATURED = [
-    { title: "Charlotte's Web", author: "E. B. White" },
-    { title: "Fablehaven", author: "Brandon Mull" },
-    { title: "Because of Winn-Dixie", author: "Kate DiCamillo" },
-    { title: "The Hobbit", author: "J. R. R. Tolkien" },
-    { title: "Ameena's Ramadan Diary", author: "Sara Kabil" },
-    { title: "The Girl Who Drank the Moon", author: "Kelly Barnhill" },
-  ];
-
   function boot() {
     var host = document.getElementById("halalitFeaturedCovers");
     if (!host) return;
+    var Aff = global.HalalitAmazonAffiliate;
+    var featured =
+      Aff && typeof Aff.homeFeaturedCovers === "function" ? Aff.homeFeaturedCovers(6) : [];
     var Page = global.HalalitBookPage;
+    if (!featured.length) {
+      host.innerHTML =
+        '<p class="muted" style="font-size:0.9rem">Featured covers appear here when titles are in your affiliate link pool.</p>';
+      return;
+    }
     var html = "";
-    for (var i = 0; i < FEATURED.length; i++) {
-      var b = FEATURED[i];
+    for (var i = 0; i < featured.length; i++) {
+      var b = featured[i];
       var href = Page ? Page.urlForBook(b.title, b.author) : "#";
       var img =
         "https://covers.openlibrary.org/b/title/" + encodeURIComponent(b.title) + "-M.jpg";

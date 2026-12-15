@@ -1126,6 +1126,25 @@
     },
   ];
 
+  /**
+   * Home hero covers — owner affiliate pool only (must match linkForBook).
+   * Order = display priority; first six with a link are shown.
+   */
+  var HOME_FEATURED_CANDIDATES = [
+    { title: "Ameena's Ramadan Diary", author: "Sara Kabil" },
+    { title: "Fablehaven", author: "Brandon Mull" },
+    { title: "The Hobbit", author: "J. R. R. Tolkien" },
+    { title: "The Girl Who Drank the Moon", author: "Kelly Barnhill" },
+    { title: "The Berenstain Bears and the Messy Room", author: "Stan and Jan Berenstain" },
+    { title: "Green Deen", author: "Ibrahim Abdul-Matin" },
+    { title: "The Unbreakable Code", author: "Jennifer Chambliss Bertman" },
+    { title: "Where the Wild Things Are", author: "Maurice Sendak" },
+    { title: "Guess How Much I Love You", author: "Sam McBratney" },
+    { title: "Mez's Magic", author: "Eliot Schrefer" },
+    { title: "The Lorax", author: "Dr. Seuss" },
+    { title: "Rainbow Fish", author: "Marcus Pfister" },
+  ];
+
   function linkForBook(title, author) {
     var tl = String(title || "").toLowerCase();
     var al = String(author || "").toLowerCase();
@@ -1137,6 +1156,16 @@
       return { url: e.url, label: e.label || "View on Amazon" };
     }
     return null;
+  }
+
+  function homeFeaturedCovers(limit) {
+    var max = typeof limit === "number" ? limit : 6;
+    var out = [];
+    for (var i = 0; i < HOME_FEATURED_CANDIDATES.length && out.length < max; i++) {
+      var c = HOME_FEATURED_CANDIDATES[i];
+      if (linkForBook(c.title, c.author)) out.push(c);
+    }
+    return out;
   }
 
   function escapeHtml(s) {
@@ -1204,6 +1233,7 @@
   global.HalalitAmazonAffiliate = {
     SITE_STATEMENT: SITE_STATEMENT,
     linkForBook: linkForBook,
+    homeFeaturedCovers: homeFeaturedCovers,
     blockHtml: blockHtml,
   };
 })(typeof window !== "undefined" ? window : global);
