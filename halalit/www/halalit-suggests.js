@@ -748,7 +748,6 @@
         ? '<p class="halalit-suggests__book-author muted">' + escapeHtml(author) + "</p>"
         : "") +
       (meta ? '<p class="halalit-suggests__meta muted">' + escapeHtml(meta) + "</p>" : "") +
-      affiliateBlockHtml(title, author) +
       action +
       "</div></article>"
     );

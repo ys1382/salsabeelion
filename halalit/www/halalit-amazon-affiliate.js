@@ -1,6 +1,6 @@
 /**
  * Owner Amazon Associates links — only titles with an explicit short URL here.
- * The Associates sentence is shown on every Book Wander book, every hand-checked
+ * The Associates sentence is shown on Book Wander book close-up, every hand-checked
  * Bookcheck result, and every Book Quest pick. New books on those lists get it
  * from the page, not from a per-title paste. Add a url only when the owner sends one.
  * Each outbound link also needs a visible "(paid link)" label (FTC + Associates).
