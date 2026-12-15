@@ -1,0 +1,218 @@
+/* Halalit reader overhaul — home, search grid, book detail, find list */
+.halalit-hero-lead {
+  margin: 0 0 1.25rem;
+  color: var(--dim);
+  font-size: clamp(1.05rem, 2.2vw, 1.2rem);
+  max-width: 42ch;
+  line-height: 1.5;
+}
+.halalit-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 1.5rem;
+}
+.halalit-hero-cta .play-primary { text-decoration: none; }
+.halalit-more-nav {
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-size: 0.85rem;
+  margin-top: 1rem;
+  color: var(--dim);
+}
+.halalit-more-nav a { color: var(--accent-soft); }
+.halalit-featured-covers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.75rem;
+  max-width: 36rem;
+}
+.halalit-featured-covers a {
+  display: block;
+  text-decoration: none;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: rgba(0,0,0,0.25);
+  aspect-ratio: 2 / 3;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.halalit-featured-covers a:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-soft);
+}
+.halalit-featured-covers img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.halalit-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.85rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.halalit-result-grid a {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-decoration: none;
+  color: var(--ink);
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(0,0,0,0.2);
+  overflow: hidden;
+  min-height: 100%;
+}
+.halalit-result-grid a:hover { border-color: var(--accent-soft); }
+.halalit-result-grid__cover {
+  aspect-ratio: 2 / 3;
+  background: rgba(0,0,0,0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+}
+.halalit-result-grid__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.halalit-result-grid__meta {
+  padding: 0.45rem 0.5rem 0.55rem;
+  font-family: system-ui, "Segoe UI", sans-serif;
+}
+.halalit-result-grid__title {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--accent);
+  margin: 0 0 0.2rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.halalit-result-grid__icon {
+  font-size: 1rem;
+  line-height: 1;
+  margin-bottom: 0.15rem;
+}
+.halalit-result-grid__icon--ok { color: #7cba6a; }
+.halalit-result-grid__icon--no { color: #d48484; }
+.halalit-result-grid__icon--ask { color: var(--dim); }
+.halalit-book-page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.25rem clamp(1rem, 4vw, 2rem) 3rem;
+}
+.halalit-book-page__header {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) 1fr;
+  gap: 1.1rem;
+  align-items: start;
+  margin-bottom: 1.25rem;
+}
+@media (max-width: 520px) {
+  .halalit-book-page__header { grid-template-columns: 1fr; }
+}
+.halalit-book-page__cover {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  aspect-ratio: 2 / 3;
+  background: rgba(0,0,0,0.35);
+}
+.halalit-book-page__cover img { width: 100%; height: 100%; object-fit: cover; }
+.halalit-book-page h1 {
+  font-size: 1.45rem;
+  font-weight: 500;
+  color: var(--accent);
+  margin: 0 0 0.35rem;
+}
+.halalit-book-page__author { margin: 0 0 0.25rem; color: var(--ink); }
+.halalit-book-page__isbn {
+  font-family: system-ui, sans-serif;
+  font-size: 0.82rem;
+  color: var(--dim);
+  margin: 0 0 0.75rem;
+}
+.halalit-book-page__summary {
+  margin: 0 0 1rem;
+  line-height: 1.55;
+}
+.halalit-book-page__notes-title {
+  font-family: system-ui, sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+  margin: 0 0 0.5rem;
+}
+.halalit-book-page__notes {
+  margin: 0;
+  padding-left: 1.15rem;
+  color: var(--ink);
+}
+.halalit-book-page__notes li { margin: 0.35rem 0; }
+.halalit-book-page__status {
+  font-family: system-ui, sans-serif;
+  font-size: 0.88rem;
+  color: var(--dim);
+  margin: 0 0 0.75rem;
+}
+.halalit-find-page { max-width: 44rem; margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 2rem) 3rem; }
+.halalit-find-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1.25rem;
+  font-family: system-ui, "Segoe UI", sans-serif;
+}
+.halalit-find-filters label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; color: var(--dim); }
+.halalit-find-filters select {
+  min-width: 11rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+.halalit-find-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+.halalit-find-list a {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--panel);
+}
+.halalit-find-list a:hover { border-color: var(--accent-soft); }
+.halalit-find-list__thumb {
+  width: 3.5rem;
+  height: 5.25rem;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(0,0,0,0.3);
+}
+.halalit-find-list__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.halalit-find-list__title { color: var(--accent); margin: 0 0 0.15rem; font-size: 1rem; }
+.halalit-find-list__author { margin: 0; font-size: 0.88rem; color: var(--dim); }
+.bookcheck-panel--slim .library-lead { font-size: 0.95rem; max-width: 52ch; }
+.bookcheck-panel--slim .bookcheck-shelf-queue,
+.bookcheck-panel--slim .bookcheck-guidelines-box,
+.bookcheck-panel--slim .bookcheck-feedback-block,
+.bookcheck-panel--slim #bookcheckOwnerVetRoot { display: none; }
+.bookcheck-panel--slim .bookcheck-owner-only { display: none; }

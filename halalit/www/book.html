@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+  <title>Book — HalaLit</title>
+  <link rel="stylesheet" href="./halalit-overhaul.css" />
+  <style>
+    :root {
+      --bg: #1a1410;
+      --panel: #2a2018;
+      --ink: #f4ead6;
+      --dim: #b8a684;
+      --accent: #e3b86a;
+      --accent-soft: #c98a3d;
+      --rule: rgba(227, 184, 106, 0.22);
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(900px 480px at 12% 0%, #3a2a1c 0%, var(--bg) 55%), var(--bg);
+      color: var(--ink);
+      font-family: Georgia, Palatino, serif;
+      line-height: 1.6;
+    }
+    a { color: var(--accent); }
+    .muted { color: var(--dim); }
+  </style>
+  <script src="./halalit-curated-shelf-warnings.js"></script>
+  <script src="./halalit-family-shelf-policy.js"></script>
+  <script src="./halalit-bookcheck-vet-source.js"></script>
+  <script src="./halalit-bookcheck-config.js"></script>
+  <script src="./halalit-bookcheck-ai.js"></script>
+  <script src="./halalit-bookcheck-report.js"></script>
+  <script src="./halalit-cover-thumb.js"></script>
+  <script src="./halalit-amazon-affiliate.js"></script>
+  <script src="./halalit-book-page.js"></script>
+  <script src="./halalit-bookcheck.js"></script>
+  <script src="./halalit-book-detail.js"></script>
+</head>
+<body>
+  <div id="bookDetailMount" class="halalit-book-page" aria-live="polite"></div>
+</body>
+</html>

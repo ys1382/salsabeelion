@@ -304,8 +304,8 @@
     var parts = [];
     if (vetSource === "hand_vetted") {
       parts.push(
-        '<p class="bookcheck-vet-banner bookcheck-vet-banner--hand"><strong>Hand-checked by Halalit.</strong> ' +
-          "Owner vetting—not an AI guess.</p>"
+        '<p class="bookcheck-vet-banner bookcheck-vet-banner--hand"><strong>Personally vetted by the site owner.</strong> ' +
+          "Read cover to cover—not AI.</p>"
       );
     } else if (vetSource === "owner_rejected") {
       parts.push(
@@ -353,12 +353,12 @@
     } else if (vetSource === "ai_themes") {
       parts.push(
         '<p class="bookcheck-vet-banner bookcheck-vet-banner--ai"><strong>' +
-          (experienced ? "AI theme scan — not hand-read." : "AI-checked for themes; human vetting takes time.") +
+          (experienced ? "AI vetting — not personally read." : "AI vetting (not personally read).") +
           "</strong> " +
           (experienced
             ? ""
-            : "Google AI scanned for Halalit’s theme list (LGBTQ, magic, romance, etc.). " +
-              "This is <em>not</em> a hand-read pass and does not mean the book is “safe.”") +
+            : "Gemini theme scan for Halalit’s theme list (LGBTQ, magic, romance, etc.). " +
+              "This is <em>AI vetting</em>, not the owner’s cover-to-cover read.") +
           "</p>"
       );
     } else {

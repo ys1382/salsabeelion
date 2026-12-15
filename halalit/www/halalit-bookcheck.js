@@ -662,6 +662,26 @@
     });
   }
 
+  function quickVetIconForDoc(doc, queryTitle, queryAuthor) {
+    var ttl = normalizeOlTitle(doc);
+    var auth = authorLine(doc);
+    var hand = handVetHintFor(queryTitle || ttl, queryAuthor || auth, ttl, auth);
+    if (hand) {
+      if (hand.tier === "verified_clean") return { kind: "ok", glyph: "✓", label: "Personally vetted" };
+      if (hand.tier === "flag_review" || hand.tier === "user_discretion") {
+        return { kind: "no", glyph: "✗", label: "Hand flag" };
+      }
+      return { kind: "ask", glyph: "?", label: "Hand note" };
+    }
+    var Policy = global.HalalitFamilyShelfPolicy;
+    if (Policy && typeof Policy.hardExclusionDetailForTitle === "function") {
+      if (Policy.hardExclusionDetailForTitle(ttl, auth)) {
+        return { kind: "no", glyph: "✗", label: "Auto flag" };
+      }
+    }
+    return { kind: "ask", glyph: "?", label: "AI vetting" };
+  }
+
   function shouldAutoPick(refined, queryAuthor) {
     if (!refined.length) return false;
     if (refined.length === 1) return refined[0].titleScore >= MIN_CONFIDENT_TITLE_SCORE;
@@ -1504,9 +1524,9 @@
     };
 
     var lookupGenCounter = 0;
-    var EXTERNAL_HINT_TIMEOUT_MS = 2500;
-    var AI_THEME_SCAN_TIMEOUT_MS = 14000;
-    var AI_THEME_SCAN_MIN_WAIT_MS = 5000;
+    var EXTERNAL_HINT_TIMEOUT_MS = 2000;
+    var AI_THEME_SCAN_TIMEOUT_MS = 28000;
+    var AI_THEME_SCAN_MIN_WAIT_MS = 8000;
 
     function promiseWithTimeout(promise, ms, fallback) {
       return new Promise(function (resolve) {
@@ -2102,42 +2122,24 @@
         WD && typeof WD.fetchShelfHint === "function"
           ? promiseWithTimeout(WD.fetchShelfHint(qTitle, qAuth, { fast: true }), EXTERNAL_HINT_TIMEOUT_MS, null)
           : Promise.resolve(null);
-      var aiStarted = catalogMeta.lookupAiStartedAt || Date.now();
-      var aiBudget = Math.max(
-        AI_THEME_SCAN_MIN_WAIT_MS,
-        AI_THEME_SCAN_TIMEOUT_MS - (Date.now() - aiStarted)
-      );
-      var aiP =
+      var aiFetch =
         catalogMeta.earlyAiPromise ||
         (AI && typeof AI.fetchThemeScan === "function" && aiThemeScanConfigured()
-          ? promiseWithTimeout(
-              AI.fetchThemeScan(
-                enteredTitle,
-                enteredAuthor,
-                global.HalalitBookcheckVetSource &&
-                  typeof global.HalalitBookcheckVetSource.titleLooksGraphic === "function" &&
-                  global.HalalitBookcheckVetSource.titleLooksGraphic(ttl || qTitle, auth || qAuth, doc),
-                { fromScanner: !!catalogMeta.fromScanner }
-              ),
-              aiBudget,
-              { ok: false, error: "timeout" }
+          ? AI.fetchThemeScan(
+              enteredTitle,
+              enteredAuthor,
+              global.HalalitBookcheckVetSource &&
+                typeof global.HalalitBookcheckVetSource.titleLooksGraphic === "function" &&
+                global.HalalitBookcheckVetSource.titleLooksGraphic(ttl || qTitle, auth || qAuth, doc),
+              { fromScanner: !!catalogMeta.fromScanner }
             )
-          : Promise.resolve(null));
+          : null);
       catalogMeta.earlyAiPromise = null;
 
-      Promise.all([olP, wikiP, wdP, aiP]).then(function (parts) {
+      function finishWithAiResult(aiResult) {
         if (!isCurrentLookup(gen)) return;
-        var olPack = parts[0] || { combined: "", description: "" };
-        var wiki = parts[1];
-        var wd = parts[2];
-        var aiResult = parts[3];
-        var hadWiki = !!(wiki && wiki.text);
-        if (hadWiki) showWikiNote(wiki);
-        if (wd && wd.scanText) showWikidataNote(wd);
-        catalogMeta.wikipedia = wiki;
-        catalogMeta.wikidata = wd;
         if (aiScanFailedNeedsRetry(aiResult, preHint, enteredTitle, enteredAuthor)) {
-          finishAiScanTimeout(doc, ttl, auth, enteredTitle, enteredAuthor, wiki, wd, aiResult);
+          finishAiScanTimeout(doc, ttl, auth, enteredTitle, enteredAuthor, wikiHold, wdHold, aiResult);
           recordBookcheckEnrichComplete();
           syncBookcheckAiNotice(panel);
           return;
@@ -2147,19 +2149,72 @@
           ttl,
           auth,
           preHint,
-          olPack,
-          wiki,
-          wd,
+          olPackHold,
+          wikiHold,
+          wdHold,
           aiResult,
           enteredTitle,
           enteredAuthor
         );
         catalogMeta.enrichPending = false;
-        finishApplyDoc(doc, ttl, auth, hint, olPack, hadWiki, wiki, wd);
+        catalogMeta.aiPending = false;
+        finishApplyDoc(doc, ttl, auth, hint, olPackHold, hadWikiHold, wikiHold, wdHold);
         finishEnrichStatus(aiResult);
         recordBookcheckEnrichComplete();
         syncBookcheckAiNotice(panel);
         releaseLookupBtn();
+      }
+
+      var olPackHold;
+      var wikiHold;
+      var wdHold;
+      var hadWikiHold;
+
+      Promise.all([olP, wikiP, wdP]).then(function (parts) {
+        if (!isCurrentLookup(gen)) return;
+        olPackHold = parts[0] || { combined: "", description: "" };
+        wikiHold = parts[1];
+        wdHold = parts[2];
+        hadWikiHold = !!(wikiHold && wikiHold.text);
+        if (hadWikiHold) showWikiNote(wikiHold);
+        if (wdHold && wdHold.scanText) showWikidataNote(wdHold);
+        catalogMeta.wikipedia = wikiHold;
+        catalogMeta.wikidata = wdHold;
+        var needsAi = aiScanFailedNeedsRetry(null, preHint, enteredTitle, enteredAuthor);
+        if (needsAi && aiFetch) {
+          catalogMeta.aiPending = true;
+          var hintNow = mergeEnrichedHint(
+            doc,
+            ttl,
+            auth,
+            preHint,
+            olPackHold,
+            wikiHold,
+            wdHold,
+            null,
+            enteredTitle,
+            enteredAuthor
+          );
+          catalogMeta.enrichPending = false;
+          finishApplyDoc(doc, ttl, auth, hintNow, olPackHold, hadWikiHold, wikiHold, wdHold);
+          if (verdictBox && !verdictBox.querySelector(".bookcheck-vet-banner--ai-pending")) {
+            verdictBox.insertAdjacentHTML(
+              "afterbegin",
+              '<p class="bookcheck-vet-banner bookcheck-vet-banner--ai bookcheck-vet-banner--ai-pending"><strong>AI vetting in progress…</strong> Notes will update when the scan finishes.</p>'
+            );
+          }
+          if (statusEl) statusEl.textContent = "Showing catalog — AI vetting running…";
+          releaseLookupBtn();
+          promiseWithTimeout(aiFetch, AI_THEME_SCAN_TIMEOUT_MS, { ok: false, error: "timeout" }).then(
+            function (aiResult) {
+              var pending = verdictBox && verdictBox.querySelector(".bookcheck-vet-banner--ai-pending");
+              if (pending) pending.remove();
+              finishWithAiResult(aiResult);
+            }
+          );
+          return;
+        }
+        finishWithAiResult(null);
       });
     }
 
@@ -2380,9 +2435,15 @@
         global.HalalitBookcheckReport &&
         typeof global.HalalitBookcheckReport.categoryNotesHtml === "function"
       ) {
-        notesBody.innerHTML = global.HalalitBookcheckReport.categoryNotesHtml(
-          catalogMeta.familyReport || { title: title, author: author }
-        );
+        if (global.HalalitBookPage && typeof global.HalalitBookPage.flatNotesHtml === "function") {
+          notesBody.innerHTML = global.HalalitBookPage.flatNotesHtml(
+            catalogMeta.familyReport || { title: title, author: author }
+          );
+        } else {
+          notesBody.innerHTML = global.HalalitBookcheckReport.categoryNotesHtml(
+            catalogMeta.familyReport || { title: title, author: author }
+          );
+        }
       }
       verdictBox.innerHTML =
         vetBanner +
@@ -2975,35 +3036,60 @@
           enrichHintsAndFinish(null, ownTitle, ownAuthor, noHitHint);
           return;
         }
-          if (shouldAutoPick(refined, ownAuthor)) {
-            applyDoc(refined[0].doc);
-            if (statusEl) statusEl.textContent = "Checking themes…";
-            if (chaseLoader) chaseLoader.setPhase("themes");
-            return;
+        if (chaseLoader) chaseLoader.hide();
+        if (statusEl) {
+          statusEl.textContent =
+            refined.length === 1 ? "One match — open it for full notes." : "Pick the book you mean:";
+        }
+        releaseLookupBtn();
+        if (matchBox && matchLead && matchList) {
+          matchLead.textContent =
+            refined.length === 1
+              ? "Tap the cover for the book detail page."
+              : "Tap a cover for the book detail page.";
+          matchBox.classList.add("is-visible");
+          matchList.className = "halalit-result-grid";
+          matchList.innerHTML = "";
+          var Page = global.HalalitBookPage;
+          var Cover = global.HalalitCoverThumb;
+          var limit = Math.min(8, refined.length);
+          for (var gi = 0; gi < limit; gi++) {
+            (function (doc) {
+              var ttl = normalizeOlTitle(doc);
+              var auth = authorLine(doc);
+              var icon = quickVetIconForDoc(doc, ownTitle, ownAuthor);
+              var href = Page && Page.urlForBook ? Page.urlForBook(ttl, auth) : "#";
+              var coverUrl =
+                Cover && typeof Cover.coverUrlFromDoc === "function"
+                  ? Cover.coverUrlFromDoc(doc)
+                  : doc.cover_i
+                    ? "https://covers.openlibrary.org/b/id/" + doc.cover_i + "-M.jpg"
+                    : "";
+              var li = document.createElement("li");
+              var a = document.createElement("a");
+              a.href = href;
+              a.innerHTML =
+                '<div class="halalit-result-grid__cover">' +
+                (coverUrl
+                  ? '<img src="' + escapeHtml(coverUrl) + '" alt="" loading="lazy" />'
+                  : "📖") +
+                "</div>" +
+                '<div class="halalit-result-grid__meta">' +
+                '<p class="halalit-result-grid__icon halalit-result-grid__icon--' +
+                icon.kind +
+                '" title="' +
+                escapeHtml(icon.label) +
+                '">' +
+                escapeHtml(icon.glyph) +
+                "</p>" +
+                '<p class="halalit-result-grid__title">' +
+                escapeHtml(ttl) +
+                "</p></div>";
+              li.appendChild(a);
+              matchList.appendChild(li);
+            })(refined[gi].doc);
           }
-          if (chaseLoader) chaseLoader.hide();
-          if (statusEl) statusEl.textContent = "A few different books share that name—pick the one you mean:";
-          releaseLookupBtn();
-          if (matchBox && matchLead && matchList) {
-            matchLead.textContent = "These look like different books, not just duplicate editions:";
-            matchBox.classList.add("is-visible");
-            matchList.innerHTML = "";
-            for (var i = 0; i < refined.length; i++) {
-              (function (doc) {
-                var li = document.createElement("li");
-                var b = document.createElement("button");
-                b.type = "button";
-                b.textContent = matchButtonLabel(doc);
-                b.addEventListener("click", function () {
-                  if (chaseLoader) chaseLoader.start("themes");
-                  applyDoc(doc);
-                  if (statusEl) statusEl.textContent = "Checking themes…";
-                });
-                li.appendChild(b);
-                matchList.appendChild(li);
-              })(refined[i].doc);
-            }
-          }
+        }
       }
       global
         .fetch(url)
@@ -3195,6 +3281,9 @@
 
   global.HalalitBookcheck = {
     init: init,
+    scoreDocForLookup: function (doc, queryTitle, queryAuthor, rankIndex) {
+      return scoreDoc(doc, queryTitle, queryAuthor, rankIndex);
+    },
     prefillAndLookup: function (title, author, lookupOpts) {
       lookupOpts = lookupOpts || {};
       var panelId = lookupOpts.panelId;

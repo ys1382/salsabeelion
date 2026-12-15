@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+  <title>Find a new book — HalaLit</title>
+  <link rel="stylesheet" href="./halalit-overhaul.css" />
+  <style>
+    :root {
+      --bg: #1a1410;
+      --panel: #2a2018;
+      --ink: #f4ead6;
+      --dim: #b8a684;
+      --accent: #e3b86a;
+      --accent-soft: #c98a3d;
+      --rule: rgba(227, 184, 106, 0.22);
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(900px 480px at 12% 0%, #3a2a1c 0%, var(--bg) 55%), var(--bg);
+      color: var(--ink);
+      font-family: Georgia, Palatino, serif;
+      line-height: 1.6;
+    }
+    a { color: var(--accent); }
+    .muted { color: var(--dim); }
+    h1 { color: var(--accent); font-weight: 500; font-size: 1.45rem; }
+  </style>
+</head>
+<body>
+  <div class="halalit-find-page">
+    <nav style="font-family:system-ui,sans-serif;font-size:0.85rem;margin-bottom:1rem">
+      <a href="./index.html">HalaLit</a>
+    </nav>
+    <h1>Find a new book</h1>
+    <p class="muted" style="max-width:42ch">Hand-vetted picks only—choose a genre and reader age, then open a title for notes.</p>
+    <div class="halalit-find-filters">
+      <label>Genre
+        <select id="findGenre"></select>
+      </label>
+      <label>Reader age
+        <select id="findAge">
+          <option value="young_child">Young child</option>
+          <option value="older_child_young_teen" selected>Older child / young teen</option>
+          <option value="older_teen_adult">Older teen / adult</option>
+        </select>
+      </label>
+    </div>
+  <ul class="halalit-find-list" id="findResults" aria-live="polite"></ul>
+  <p class="halalit-more-nav" style="margin-top:1.5rem">
+    Optional: <a href="play.html">Book Quest adventure</a> · <a href="./index.html#suggests">Book Wander</a>
+  </p>
+  </div>
+  <script src="./halalit-suggests-data.js"></script>
+  <script src="./halalit-bookquest-age-ratings.js"></script>
+  <script src="./halalit-book-page.js"></script>
+  <script src="./halalit-find-books.js"></script>
+</body>
+</html>

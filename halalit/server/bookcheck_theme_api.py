@@ -20,6 +20,7 @@ Does not assess fanservice or panel art — client shows "not checked yet" for c
 """
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import os
 import re
@@ -924,6 +925,21 @@ def call_claude(title: str, author: str, is_graphic: bool, review_snippets: str 
     }
 
 
+def fetch_review_snippets_fast(title: str, author: str, timeout_s: float = 2.5) -> dict[str, Any]:
+    """Cap web review lookup so Gemini theme scan stays snappy for readers."""
+    mode = os.environ.get("HALALIT_THEME_SCAN_WEB", "fast").strip().lower()
+    if mode in ("0", "off", "false", "skip", "none"):
+        return {"ok": False, "provider": None, "snippets": [], "error": "skipped"}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+        fut = pool.submit(fetch_review_snippets, title, author, max_results=6, max_chars=2800)
+        try:
+            return fut.result(timeout=timeout_s)
+        except concurrent.futures.TimeoutError:
+            return {"ok": False, "provider": None, "snippets": [], "error": "timeout"}
+        except Exception as exc:
+            return {"ok": False, "provider": None, "snippets": [], "error": str(exc)[:120]}
+
+
 def call_theme_scan(title: str, author: str, is_graphic: bool) -> dict[str, Any]:
     """Run web review lookup, then Gemini theme scan. Shared disk cache skips AI on repeats."""
     if not KEY:
@@ -933,7 +949,7 @@ def call_theme_scan(title: str, author: str, is_graphic: bool) -> dict[str, Any]
     if cached is not None:
         return cached
 
-    review = fetch_review_snippets(title, author)
+    review = fetch_review_snippets_fast(title, author)
     review_block = ""
     if review.get("ok"):
         review_block = format_review_snippets_for_prompt(review.get("snippets") or [])
@@ -988,7 +1004,7 @@ def call_gemini(title: str, author: str, is_graphic: bool, review_snippets: str 
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=45, context=ssl.create_default_context()) as resp:
+        with urllib.request.urlopen(req, timeout=28, context=ssl.create_default_context()) as resp:
             raw = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         try:

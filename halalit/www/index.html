@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./halalit-cover-thumb.css?v=20261110a" />
   <link rel="stylesheet" href="./halalit-occasion-week-home.css?v=20260626a" />
   <link rel="stylesheet" href="./halalit-suggests.css?v=20261210a" />
+  <link rel="stylesheet" href="./halalit-overhaul.css?v=20261214a" />
   <style>
     :root {
       --bg: #1a1410;
@@ -2698,12 +2699,10 @@
   <header>
     <p class="eyebrow">HalaLit</p>
     <h1>HalaLit</h1>
-    <p class="tagline">HalaLit won’t tell you what to read—it helps you see what’s inside before you’re deep in the story. <strong>Bookcheck</strong> looks up any title; <strong>Book Quest</strong> and <strong>Book Wander</strong> offer optional hand-picked paths when you want help choosing or gifting without reading every candidate yourself.</p>
-    <div class="play-cta" role="navigation" aria-label="Get started">
-      <a class="play-primary" href="./index.html#bookcheck">Use Bookcheck</a>
-      <a class="play-primary" href="play.html?v=9">Try Book Quest</a>
-      <a class="play-primary" href="./index.html#suggests">Book Wander</a>
-      <span class="play-secondary">Look up any title—or try the quest or wander shelves when you want a curated suggestion.</span>
+    <p class="tagline halalit-hero-lead">Look up a book to see if it’s halal, or find a new one for you or your kid.</p>
+    <div class="halalit-hero-cta" role="navigation" aria-label="Get started">
+      <a class="play-primary" href="./index.html#bookcheck">Look up a book</a>
+      <a class="play-primary" href="./find.html">Find a new one</a>
     </div>
     <p class="auth-bar" id="halalitAuthBar"><a href="./account.html">Sign in</a></p>
   </header>
@@ -2723,24 +2722,16 @@
   <main id="panel-home" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-home">
     <section class="panel halalit-occasion-week-home" id="halalitFathersWeekHome" hidden aria-label="Father's Week hand-picked reads"></section>
     <section class="panel">
-      <h2>What it is</h2>
-      <p><strong>HalaLit</strong> is a reading companion, not a reading police. We don’t order you toward or away from a title—you stay in charge. What we do is shine a light on what store tags and “middle grade” stickers often hide: fanservice in comic panels, harsh family-bashing, romance or substance beats, and other themes you might not want to stumble into halfway through a chapter.</p>
-      <p><strong>Bookcheck</strong> is the lookup: search <em>any</em> title before you buy, borrow, or hand it to a child. You’ll see hand-checked notes when Halalit has read that book cover to cover, AI theme scans when we haven’t yet, and plain warnings when something needs a pause—then <em>you</em> decide.</p>
-      <p><strong>Book Quest</strong> is optional: a short illustrated adventure whose ending offers <strong>one</strong> pick from Halalit’s owner-curated Book Quest list only—a finite pool of hand-picked titles, not the whole catalog.</p>
-      <p><strong>Book Wander</strong> is optional browsing: hand-checked cards and series rooms, filtered by reader age—helpful when you want ideas for yourself or for gifting without pre-reading every book on the shelf. No public reviews.</p>
-      <p>Your <strong>Personal Library</strong>, wishlist, and series tools stay private on this device or your account.</p>
-      <div class="pill-row">
-        <span class="pill">Bookcheck: any title</span>
-        <span class="pill">Book Quest: one curated pick</span>
-        <span class="pill">Book Wander: browse with notes</span>
-        <span class="pill">You decide what to read</span>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2>Where the idea is going</h2>
-      <p>Your shelf grows as you finish books; Halalit’s hand lists get sharper as more titles are read cover to cover. Bookcheck should catch the surprises store tags miss—especially in comics and graphic novels, where “middle grade” on the jacket isn’t enough.</p>
-      <p>Book Quest still draws only from the owner’s curated quest pool—save cooldowns rotate which title you see, not which books exist in the wild. Gift-givers and busy parents can use Bookcheck on a specific title, or Book Quest / Book Wander when they want a shorter list to choose from without reading every candidate first.</p>
+      <h2>Hand-picked covers</h2>
+      <p class="muted" style="margin-top:0;font-size:0.92rem">Tap a cover for the book page—notes, summary, and buy link when we have one.</p>
+      <div class="halalit-featured-covers" id="halalitFeaturedCovers" aria-label="Featured books"></div>
+      <p class="halalit-more-nav">
+        More: <a href="./index.html#bookcheck">Bookcheck</a> ·
+        <a href="./index.html#library">Personal Library</a> ·
+        <a href="./index.html#suggests">Book Wander</a> ·
+        <a href="play.html">Book Quest</a> ·
+        <a href="./account.html">Sign in</a>
+      </p>
     </section>
   </main>
 
@@ -2856,7 +2847,7 @@
   </section>
 
   <section id="panel-bookcheck" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-bookcheck" hidden>
-    <div class="already-panel panel bookcheck-panel" style="border-radius:14px;border:1px solid rgba(255,255,255,0.05);background:var(--panel);padding:1.25rem 1.5rem;max-width:52rem">
+    <div class="already-panel panel bookcheck-panel bookcheck-panel--slim" style="border-radius:14px;border:1px solid rgba(255,255,255,0.05);background:var(--panel);padding:1.25rem 1.5rem;max-width:52rem">
       <h2>Bookcheck</h2>
       <details class="guidelines-box bookcheck-scroll-scanner-note" id="bookcheckScrollScannerNote" hidden>
         <summary class="bookcheck-guidelines-summary">
@@ -2867,8 +2858,8 @@
           <p class="muted" style="margin:0;font-size:0.88rem;line-height:1.45">Scroll Scanner uses a <strong>handheld device camera</strong> (phone or tablet) to read an ISBN barcode, then run Bookcheck — or type the title. Open Halalit on your phone or iPad to use it—it isn’t offered on computers or laptops here.</p>
         </div>
       </details>
-      <p class="library-lead">Look up <strong>any</strong> title before you buy, borrow, or give it to a kid—Halalit won’t boss you into or out of a book; it helps you see what might be unpleasant before you’re invested. You get librarian tags, Wikipedia plot, Wikidata, and—when Halalit hasn’t hand-read it yet—an <strong>AI theme scan</strong> (Google) for our theme list. <strong>Hand-checked notes always win.</strong> They catch fanservice in panels, harsh family-bashing, and other issues AI does <strong>not</strong> reliably catch. A children’s tag alone is <strong>not</strong> a green light—you choose what fits your family.</p>
-      <p class="bookcheck-ai-notice muted" role="note">Some books show <strong>AI-checked for themes; human vetting takes time</strong>—that means themes were scanned by AI, not read cover-to-cover by Halalit. Halalit’s rules do not change because of AI.</p>
+      <p class="library-lead">Type a title and optional author. You’ll get matching books with covers—✓ personally vetted, ✗ flagged, or ? for <strong>AI vetting</strong> (not cover-to-cover). Tap one for the full book page.</p>
+      <p class="bookcheck-ai-notice muted" role="note"><strong>Personally vetted</strong> beats <strong>AI vetting</strong> every time. AI is a fast theme scan, not the owner’s full read.</p>
       <div class="bookcheck-shelf-queue" id="bookcheckShelfQueue" aria-live="polite">
         <div class="bookcheck-shelf-queue__head">
           <h3>From your Personal Library</h3>
@@ -3131,7 +3122,9 @@
   <script src="./halalit-amazon-affiliate.js?v=20261213a"></script>
   <script src="./halalit-suggests-data.js?v=20261213a"></script>
   <script src="./halalit-suggests.js?v=20261124d"></script>
-  <script src="./halalit-bookcheck.js?v=20261214a"></script>
+  <script src="./halalit-book-page.js?v=20261214a"></script>
+  <script src="./halalit-home-featured.js?v=20261214a"></script>
+  <script src="./halalit-bookcheck.js?v=20261214b"></script>
   <script src="./halalit-bookcheck-shelf-queue.js?v=20260627a"></script>
   <script src="./halalit-book-links-list.js?v=20261211a"></script>
   <script>
