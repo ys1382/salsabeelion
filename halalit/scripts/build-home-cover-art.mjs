@@ -69,9 +69,32 @@ function authorScore(qAuthor, doc) {
   return best;
 }
 
-function publishYear(doc) {
+function newestCatalogYear(doc, Pins) {
+  if (Pins?.newestCatalogYear) return Pins.newestCatalogYear(doc);
+  const py = doc?.publish_year;
+  if (Array.isArray(py) && py.length) {
+    let max = 0;
+    for (const y of py) {
+      if (typeof y === "number" && y > 0 && y < 3000 && y > max) max = y;
+    }
+    if (max) return max;
+  }
   const y = doc?.first_publish_year;
   return typeof y === "number" && y > 0 && y < 3000 ? y : 0;
+}
+
+async function coverUrlIsPlaceholder(url) {
+  try {
+    const res = await fetch(url, { method: "HEAD" });
+    const len = parseInt(res.headers.get("content-length") || "0", 10);
+    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    if (!res.ok) return true;
+    if (ct.includes("gif") && len < 500) return true;
+    if (len > 0 && len < 500) return true;
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 function coverUrlFromDoc(doc, size) {
@@ -93,42 +116,58 @@ function coverUrlFromDoc(doc, size) {
 const JUNK_DOC_TITLE_RE =
   /\bmagazine\b|\bjournal\b|\bcompanion\b|\bmuggle\b|\bcritical\b|\banalysis\s+of\b|\bcollector\b|\bessay\b|\bstudy\s+guide\b/i;
 
-function pickDoc(docs, title, author, Pins) {
+function rankDocs(docs, title, author, Pins) {
   let list = docs.slice();
+  let pinnedFirst = null;
   if (Pins?.filterCatalogDocs) {
     const pack = Pins.filterCatalogDocs(list, title, author);
     list = pack.docs || list;
-    if (pack.pinned && list[0]) return list[0];
+    if (pack.pinned && list[0]) pinnedFirst = list[0];
   }
-  let best = null;
-  let bestScore = -1;
-  let bestYear = -1;
+  const scored = [];
+  const seen = new Set();
   for (const d of list) {
     const rawT = String(d.title || "");
     if (JUNK_DOC_TITLE_RE.test(rawT)) continue;
-    const url = coverUrlFromDoc(d, "M");
-    if (!url) continue;
+    if (!coverUrlFromDoc(d, "M")) continue;
+    const k = String(d.key || "");
+    if (k && seen.has(k)) continue;
+    if (k) seen.add(k);
     const ts = titleScore(title, d.title);
     const as = authorScore(author, d);
     const score = ts + as * 0.35;
-    const y = publishYear(d);
-    if (score > bestScore || (score === bestScore && y > bestYear)) {
-      bestScore = score;
-      bestYear = y;
-      best = d;
-    }
+    const y = newestCatalogYear(d, Pins);
+    scored.push({ d, score, y });
   }
-  if (best && bestScore >= 65) return best;
-  for (const d of list) {
-    if (coverUrlFromDoc(d, "M")) return d;
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return b.y - a.y;
+  });
+  const out = [];
+  if (pinnedFirst) out.push(pinnedFirst);
+  for (const row of scored) {
+    if (pinnedFirst && row.d === pinnedFirst) continue;
+    if (row.score >= 65 || !out.length) out.push(row.d);
   }
-  return null;
+  for (const row of scored) {
+    if (!out.includes(row.d)) out.push(row.d);
+  }
+  return out;
+}
+
+async function resolveCoverUrl(docs, title, author, Pins) {
+  const candidates = rankDocs(docs, title, author, Pins);
+  for (const picked of candidates) {
+    const url = coverUrlFromDoc(picked, "L");
+    if (url && !(await coverUrlIsPlaceholder(url))) return url;
+  }
+  return "";
 }
 
 async function fetchDocs(title, author) {
   const params = new URLSearchParams();
-  params.set("limit", "16");
-  params.set("fields", "key,title,author_name,cover_i,isbn,first_publish_year");
+  params.set("limit", "20");
+  params.set("fields", "key,title,author_name,cover_i,isbn,first_publish_year,publish_year,edition_count");
   params.set("title", title);
   if (author) params.set("author", author);
   const url = `https://openlibrary.org/search.json?${params}`;
@@ -165,10 +204,11 @@ async function main() {
     process.stderr.write(`[${i + 1}/${books.length}] ${b.title}\n`);
     try {
       const docs = await fetchDocs(b.title, b.author);
-      const picked = pickDoc(docs, b.title, b.author, Pins);
-      let url = picked ? coverUrlFromDoc(picked, "L") : "";
+      let url = await resolveCoverUrl(docs, b.title, b.author, Pins);
       if (!url) {
-        url = `https://covers.openlibrary.org/b/title/${encodeURIComponent(b.title)}-L.jpg`;
+        const fallback = `https://covers.openlibrary.org/b/title/${encodeURIComponent(b.title)}-L.jpg`;
+        if (!(await coverUrlIsPlaceholder(fallback))) url = fallback;
+        else url = fallback;
       }
       urls[k] = url;
     } catch {

@@ -59,6 +59,11 @@
   }
 
   function coverUrlFromDoc(doc) {
+    var Thumb = global.HalalitCoverThumb;
+    if (Thumb && typeof Thumb.coverUrlFromDoc === "function") {
+      var fromThumb = Thumb.coverUrlFromDoc(doc, "M");
+      if (fromThumb) return fromThumb;
+    }
     if (doc.cover_i != null && doc.cover_i === doc.cover_i) {
       return "https://covers.openlibrary.org/b/id/" + String(doc.cover_i) + "-M.jpg";
     }
@@ -449,8 +454,8 @@
     if (!qTitle) return null;
 
     var authorHint = String(book.author || "").trim();
-    var url =
-      "https://openlibrary.org/search.json?limit=12&fields=key,title,author_name,subject,first_publish_year,cover_i,isbn&title=" +
+      var url =
+      "https://openlibrary.org/search.json?limit=20&fields=key,title,author_name,subject,first_publish_year,publish_year,cover_i,isbn&title=" +
       encodeURIComponent(qTitle) +
       (authorHint ? "&author=" + encodeURIComponent(authorHint) : "");
 
@@ -469,6 +474,11 @@
       if (Pins && typeof Pins.filterCatalogDocs === "function") {
         var pinPack = Pins.filterCatalogDocs(docs, qTitle, authorHint);
         docs = pinPack.docs || docs;
+      }
+      var Thumb = global.HalalitCoverThumb;
+      if (Thumb && typeof Thumb.pickDocWithCover === "function") {
+        var picked = Thumb.pickDocWithCover(docs, qTitle, authorHint, { preferRecentCover: true });
+        if (picked) return picked;
       }
       return pickBestDoc(docs, qTitle);
     } catch (e) {

@@ -103,6 +103,18 @@
       preferCoverI: 10582568,
     },
     {
+      id: "beezus-and-ramona",
+      queryExactNorm: "beezus and ramona",
+      docTitleExactNorm: "beezus and ramona",
+      authorNeedle: "cleary",
+      authorExcludeRe: /adaptation|picture book|coloring/i,
+      rejectDocTitleRe:
+        /\bcomplete\b|\bcollection\b|\bnovels\s*\(|\bbest\s+of\b|\bnovel[\s-]?ties\b|\bstudy\s+guide\b/i,
+      preferWorkKeys: ["/works/OL151996W"],
+      preferIsbns: ["9780062804235", "0062804235", "9780545357777", "0545357772"],
+      preferCoverI: 15087592,
+    },
+    {
       id: "tripods",
       queryExactNorm: "tripods",
       docTitleExactNorm: "the white mountains",
@@ -301,12 +313,24 @@
     return best;
   }
 
-  function publishYearForPick(doc) {
+  /** Latest known print year from Open Library (not first-edition year). */
+  function newestCatalogYear(doc) {
+    var py = doc && doc.publish_year;
+    if (py && py.length) {
+      var max = 0;
+      for (var i = 0; i < py.length; i++) {
+        var y = py[i];
+        if (typeof y === "number" && y > 0 && y < 3000 && y > max) max = y;
+      }
+      if (max) return max;
+    }
     var y = doc && doc.first_publish_year;
     if (typeof y === "number" && y > 0 && y < 3000) return y;
-    var ed = doc && doc.edition_count;
-    if (typeof ed === "number" && ed > 0) return ed;
     return 0;
+  }
+
+  function publishYearForPick(doc) {
+    return newestCatalogYear(doc);
   }
 
   /**
@@ -369,5 +393,6 @@
     findPinForQuery: findPinForQuery,
     filterCatalogDocs: filterCatalogDocs,
     docRelevantToQuery: docRelevantToQuery,
+    newestCatalogYear: newestCatalogYear,
   };
 })(typeof window !== "undefined" ? window : globalThis);

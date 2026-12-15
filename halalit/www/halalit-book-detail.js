@@ -180,7 +180,7 @@
     }
     var params = new URLSearchParams();
     params.set("limit", "8");
-    params.set("fields", "key,title,author_name,subject,first_publish_year,cover_i,isbn");
+    params.set("fields", "key,title,author_name,subject,first_publish_year,publish_year,cover_i,isbn");
     params.set("title", title);
     if (author) params.set("author", author);
     var searchUrl = "https://openlibrary.org/search.json?" + params.toString();
@@ -201,7 +201,17 @@
       })
       .then(function (data) {
         var docs = (data && data.docs) || [];
-        var doc = pickBestDoc(docs, title, author);
+        var Pins = global.HalalitCatalogPins;
+        if (Pins && typeof Pins.filterCatalogDocs === "function") {
+          var pinPack = Pins.filterCatalogDocs(docs, title, author);
+          docs = pinPack.docs || docs;
+        }
+        var Thumb = global.HalalitCoverThumb;
+        var doc =
+          Thumb && typeof Thumb.pickDocWithCover === "function"
+            ? Thumb.pickDocWithCover(docs, title, author, { preferRecentCover: true })
+            : null;
+        if (!doc) doc = pickBestDoc(docs, title, author);
         var packP = fetchWorkDescription(doc).then(function (desc) {
           return { combined: desc, description: desc };
         });

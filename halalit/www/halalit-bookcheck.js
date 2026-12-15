@@ -792,7 +792,7 @@
   function buildOpenLibraryQueryUrl(title, author) {
     var params = new URLSearchParams();
     params.set("limit", "20");
-    params.set("fields", "key,title,author_name,subject,subject_facet,first_publish_year,edition_count,cover_i,isbn");
+    params.set("fields", "key,title,author_name,subject,subject_facet,first_publish_year,publish_year,edition_count,cover_i,isbn");
     var t = String(title || "").trim();
     var a = String(author || "").trim();
     if (t) params.set("title", t);

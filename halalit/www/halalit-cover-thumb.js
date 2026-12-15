@@ -57,8 +57,8 @@
 
   function buildSearchUrl(title, author) {
     var params = new URLSearchParams();
-    params.set("limit", "12");
-    params.set("fields", "key,title,author_name,cover_i,isbn,first_publish_year");
+    params.set("limit", "20");
+    params.set("fields", "key,title,author_name,cover_i,isbn,first_publish_year,publish_year,edition_count");
     var t = String(title || "").trim();
     var a = String(author || "").trim();
     if (t) params.set("title", t);
@@ -69,8 +69,8 @@
 
   function buildFallbackUrl(title, author) {
     var params = new URLSearchParams();
-    params.set("limit", "12");
-    params.set("fields", "key,title,author_name,cover_i,isbn,first_publish_year");
+    params.set("limit", "20");
+    params.set("fields", "key,title,author_name,cover_i,isbn,first_publish_year,publish_year,edition_count");
     var q = [String(title || "").trim(), String(author || "").trim()].filter(Boolean).join(" ").trim();
     if (!q) return null;
     params.set("q", q);
@@ -106,7 +106,11 @@
     return score;
   }
 
-  function publishYear(doc) {
+  function editionYearForCover(doc) {
+    var Pins = global.HalalitCatalogPins;
+    if (Pins && typeof Pins.newestCatalogYear === "function") {
+      return Pins.newestCatalogYear(doc);
+    }
     var y = doc && doc.first_publish_year;
     if (typeof y === "number" && y > 0 && y < 3000) return y;
     return 0;
@@ -114,20 +118,23 @@
 
   function pickDocWithCover(docs, title, author, pickOpts) {
     pickOpts = pickOpts || {};
-    var preferRecent = !!pickOpts.preferRecentCover;
+    var preferRecent = pickOpts.preferRecentCover !== false;
     var list = docs && docs.length ? docs.slice() : [];
     if (!list.length) return null;
     var Pins = global.HalalitCatalogPins;
     if (Pins && typeof Pins.filterCatalogDocs === "function") {
       var pack = Pins.filterCatalogDocs(list, title, author);
       if (pack.docs && pack.docs.length) {
+        if (pack.pinned && pack.docs[0] && coverUrlFromDoc(pack.docs[0])) {
+          return pack.docs[0];
+        }
         if (preferRecent) {
           var pinnedRecent = null;
           var pinnedYear = -1;
           for (var pr = 0; pr < pack.docs.length; pr++) {
             var pd = pack.docs[pr];
             if (!coverUrlFromDoc(pd)) continue;
-            var py = publishYear(pd);
+            var py = editionYearForCover(pd);
             if (py >= pinnedYear) {
               pinnedYear = py;
               pinnedRecent = pd;
@@ -151,18 +158,18 @@
       if (score > bestScore) {
         bestScore = score;
         best = d;
-        bestYear = publishYear(d);
-      } else if (score === bestScore && score > 0 && publishYear(d) > bestYear) {
+        bestYear = editionYearForCover(d);
+      } else if (score === bestScore && score > 0 && editionYearForCover(d) > bestYear) {
         best = d;
-        bestYear = publishYear(d);
+        bestYear = editionYearForCover(d);
       }
       if (preferRecent && score >= 72) strongMatches.push(d);
     }
     if (preferRecent && strongMatches.length) {
       var recent = strongMatches[0];
-      var recentYear = publishYear(recent);
+      var recentYear = editionYearForCover(recent);
       for (var ri = 1; ri < strongMatches.length; ri++) {
-        var ry = publishYear(strongMatches[ri]);
+        var ry = editionYearForCover(strongMatches[ri]);
         if (ry > recentYear) {
           recentYear = ry;
           recent = strongMatches[ri];
@@ -310,6 +317,7 @@
 
   function fetchCoverDoc(title, author, fetchOpts) {
     fetchOpts = fetchOpts || {};
+    if (fetchOpts.preferRecentCover !== false) fetchOpts.preferRecentCover = true;
     if (
       fetchOpts.requireEligible !== false &&
       !shouldShowCoverThumb(title, author, fetchOpts.catalogHintTier || null, fetchOpts.shelfOpts || null)
@@ -344,5 +352,6 @@
     shouldShowCoverThumb: shouldShowCoverThumb,
     shouldShowCoverThumbForHandVetted: shouldShowCoverThumbForHandVetted,
     fetchCoverDoc: fetchCoverDoc,
+    pickDocWithCover: pickDocWithCover,
   };
 })(typeof window !== "undefined" ? window : globalThis);
