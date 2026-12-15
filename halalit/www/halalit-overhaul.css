@@ -25,6 +25,12 @@
   flex-direction: column;
   gap: 1.15rem;
   margin-top: 0.35rem;
+  max-width: 100%;
+  overflow: hidden;
+}
+.halalit-home-shelves-panel {
+  max-width: 100%;
+  overflow: hidden;
 }
 .halalit-home-shelf__heading {
   font-family: system-ui, "Segoe UI", sans-serif;
@@ -35,6 +41,43 @@
   color: var(--accent-soft);
   margin: 0 0 0.45rem;
 }
+.halalit-home-shelf__carousel {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+}
+.halalit-home-shelf__viewport {
+  min-width: 0;
+  overflow: hidden;
+  max-width: 100%;
+}
+.halalit-home-shelf__nav {
+  flex: 0 0 auto;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--accent-soft);
+  font-size: 1.35rem;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.halalit-home-shelf__nav:hover:not(:disabled) {
+  border-color: var(--accent-soft);
+  background: rgba(0, 0, 0, 0.5);
+}
+.halalit-home-shelf__nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 .halalit-home-shelf__track {
   display: flex;
   flex-wrap: nowrap;
@@ -42,19 +85,14 @@
   gap: 0.7rem;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.15rem 0.15rem 0.65rem;
-  margin: 0 -0.15rem;
+  padding: 0.15rem 0.1rem 0.65rem;
   scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+  scrollbar-width: none;
 }
 .halalit-home-shelf__track::-webkit-scrollbar {
-  height: 6px;
-}
-.halalit-home-shelf__track::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 99px;
+  display: none;
 }
 .halalit-home-shelf__card {
   flex: 0 0 auto;

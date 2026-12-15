@@ -1,5 +1,5 @@
 /**
- * Halalit home — horizontal shelf rows (popular + age bands).
+ * Halalit home — horizontal shelf rows with arrow scroll + Open Library covers.
  */
 (function (global) {
   var BAND = {
@@ -42,8 +42,7 @@
     { id: "adult", heading: "Older teens & adults", band: BAND.older_teen_adult },
   ];
 
-  var MAX_PER_ROW = 36;
-  var MAX_POPULAR = 22;
+  var COVER_FETCH_OPTS = { requireEligible: false, preferRecentCover: true };
 
   function normKeyPart(s) {
     return String(s || "")
@@ -117,22 +116,13 @@
     }
     var out = [];
     var used = {};
-    for (var p = 0; p < HOME_POPULAR_ORDER.length && out.length < MAX_POPULAR; p++) {
+    for (var p = 0; p < HOME_POPULAR_ORDER.length; p++) {
       var c = HOME_POPULAR_ORDER[p];
       var key = bookKey(c.title, c.author);
       if (!byKey[key]) continue;
       if (used[key]) continue;
       used[key] = true;
       out.push(byKey[key]);
-    }
-    if (out.length < 10) {
-      for (var s = 0; s < pool.length && out.length < MAX_POPULAR; s++) {
-        var b = pool[s];
-        var k = bookKey(b.title, b.author);
-        if (used[k]) continue;
-        used[k] = true;
-        out.push(b);
-      }
     }
     return out;
   }
@@ -149,7 +139,7 @@
     rows.sort(function (a, b) {
       return a.title.localeCompare(b.title);
     });
-    return rows.slice(0, MAX_PER_ROW);
+    return rows;
   }
 
   function renderCoverLink(b, coverUrl, Page) {
@@ -159,7 +149,7 @@
       coverUrl
         ? '<img class="halalit-cover-thumb__img halalit-home-shelf__img" src="' +
           (Page ? Page.escapeHtml(coverUrl) : coverUrl) +
-          '" alt="" width="120" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer" />'
+          '" alt="" width="140" height="210" loading="lazy" decoding="async" referrerpolicy="no-referrer" />'
         : '<span class="halalit-home-shelf__placeholder" aria-hidden="true">📖</span>';
     return (
       '<a href="' +
@@ -174,10 +164,11 @@
     );
   }
 
-  function paintRow(track, books, Page, Cover) {
+  function paintRow(track, books, Page, Cover, onDone) {
     if (!books.length) {
       track.innerHTML =
         '<p class="muted halalit-home-shelf__empty">More hand-checked titles coming soon.</p>';
+      if (onDone) onDone();
       return;
     }
     track.innerHTML = books
@@ -185,24 +176,93 @@
         return '<span class="halalit-home-shelf__slot muted">…</span>';
       })
       .join("");
+    var pending = books.length;
+    function doneOne() {
+      pending -= 1;
+      if (pending <= 0 && onDone) onDone();
+    }
     books.forEach(function (b, idx) {
       var slot = track.children[idx];
-      if (!slot) return;
+      if (!slot) {
+        doneOne();
+        return;
+      }
       function paint(url) {
         slot.outerHTML = renderCoverLink(b, url, Page);
+        doneOne();
       }
       if (Cover && typeof Cover.fetchCoverDoc === "function") {
-        Cover.fetchCoverDoc(b.title, b.author, { requireEligible: false }).then(function (doc) {
-          var url =
-            doc && typeof Cover.coverUrlFromDoc === "function"
-              ? Cover.coverUrlFromDoc(doc, "M")
-              : null;
-          paint(url);
-        });
+        Cover.fetchCoverDoc(b.title, b.author, COVER_FETCH_OPTS).then(
+          function (doc) {
+            var url =
+              doc && typeof Cover.coverUrlFromDoc === "function"
+                ? Cover.coverUrlFromDoc(doc, "L")
+                : null;
+            paint(url);
+          },
+          function () {
+            paint(null);
+          }
+        );
       } else {
         paint(null);
       }
     });
+  }
+
+  function scrollStep(track) {
+    var viewport = track.parentElement;
+    var w = viewport && viewport.clientWidth ? viewport.clientWidth : track.clientWidth;
+    return Math.max(220, Math.round(w * 0.82));
+  }
+
+  function updateNavState(section) {
+    var track = section.querySelector(".halalit-home-shelf__track");
+    var prev = section.querySelector(".halalit-home-shelf__nav--prev");
+    var next = section.querySelector(".halalit-home-shelf__nav--next");
+    if (!track || !prev || !next) return;
+    var max = track.scrollWidth - track.clientWidth;
+    var x = track.scrollLeft;
+    prev.disabled = x <= 4;
+    next.disabled = max <= 4 || x >= max - 4;
+  }
+
+  function wireShelfNav(section) {
+    var track = section.querySelector(".halalit-home-shelf__track");
+    var prev = section.querySelector(".halalit-home-shelf__nav--prev");
+    var next = section.querySelector(".halalit-home-shelf__nav--next");
+    if (!track || !prev || !next) return;
+    prev.addEventListener("click", function () {
+      track.scrollBy({ left: -scrollStep(track), behavior: "smooth" });
+    });
+    next.addEventListener("click", function () {
+      track.scrollBy({ left: scrollStep(track), behavior: "smooth" });
+    });
+    track.addEventListener("scroll", function () {
+      updateNavState(section);
+    });
+    updateNavState(section);
+  }
+
+  function shelfSectionHtml(row) {
+    return (
+      '<section class="halalit-home-shelf" aria-labelledby="halalit-home-shelf-' +
+      row.id +
+      '">' +
+      '<h3 class="halalit-home-shelf__heading" id="halalit-home-shelf-' +
+      row.id +
+      '">' +
+      row.heading +
+      "</h3>" +
+      '<div class="halalit-home-shelf__carousel">' +
+      '<button type="button" class="halalit-home-shelf__nav halalit-home-shelf__nav--prev" aria-label="Scroll this row left">‹</button>' +
+      '<div class="halalit-home-shelf__viewport">' +
+      '<div class="halalit-home-shelf__track" role="list" data-row="' +
+      row.id +
+      '" tabindex="0"></div></div>' +
+      '<button type="button" class="halalit-home-shelf__nav halalit-home-shelf__nav--next" aria-label="Scroll this row right">›</button>' +
+      "</div></section>"
+    );
   }
 
   function boot() {
@@ -227,27 +287,25 @@
       var books =
         row.band === null ? popular : booksForBand(pool, row.band, row.band ? exclude : {});
       if (row.band && !books.length) continue;
-      html +=
-        '<section class="halalit-home-shelf" aria-labelledby="halalit-home-shelf-' +
-        row.id +
-        '">' +
-        '<h3 class="halalit-home-shelf__heading" id="halalit-home-shelf-' +
-        row.id +
-        '">' +
-        row.heading +
-        "</h3>" +
-        '<div class="halalit-home-shelf__track" role="list" data-row="' +
-        row.id +
-        '"></div></section>';
+      html += shelfSectionHtml(row);
     }
     host.innerHTML = html;
-    var tracks = host.querySelectorAll(".halalit-home-shelf__track");
-    for (var t = 0; t < tracks.length; t++) {
-      var track = tracks[t];
+    var sections = host.querySelectorAll(".halalit-home-shelf");
+    for (var t = 0; t < sections.length; t++) {
+      var section = sections[t];
+      var track = section.querySelector(".halalit-home-shelf__track");
+      if (!track) continue;
       var rowId = track.getAttribute("data-row");
       var list = rowId === "popular" ? popular : booksForBand(pool, trackToBand(rowId), exclude);
-      paintRow(track, list, Page, Cover);
+      wireShelfNav(section);
+      paintRow(track, list, Page, Cover, function () {
+        updateNavState(section);
+      });
     }
+    global.addEventListener("resize", function () {
+      var secs = host.querySelectorAll(".halalit-home-shelf");
+      for (var si = 0; si < secs.length; si++) updateNavState(secs[si]);
+    });
   }
 
   function trackToBand(rowId) {

@@ -43,7 +43,7 @@
 
   function buildSearchUrl(title, author) {
     var params = new URLSearchParams();
-    params.set("limit", "10");
+    params.set("limit", "20");
     params.set("fields", "key,title,author_name,cover_i,isbn,first_publish_year");
     var t = String(title || "").trim();
     var a = String(author || "").trim();
@@ -55,7 +55,7 @@
 
   function buildFallbackUrl(title, author) {
     var params = new URLSearchParams();
-    params.set("limit", "10");
+    params.set("limit", "20");
     params.set("fields", "key,title,author_name,cover_i,isbn,first_publish_year");
     var q = [String(title || "").trim(), String(author || "").trim()].filter(Boolean).join(" ").trim();
     if (!q) return null;
@@ -76,39 +76,85 @@
     return String(t || "").trim();
   }
 
-  function pickDocWithCover(docs, title, author) {
+  function titleMatchScore(d, title, author) {
+    var qn = normKey(title);
+    var tn = normKey(normalizeTitle(d));
+    var score = 0;
+    if (qn && tn === qn) score = 100;
+    else if (qn && (tn.indexOf(qn) !== -1 || qn.indexOf(tn) !== -1)) score = 72;
+    if (author) {
+      var names = d.author_name || [];
+      var an = normKey(author);
+      for (var j = 0; j < names.length; j++) {
+        if (normKey(names[j]).indexOf(an) !== -1) score += 20;
+      }
+    }
+    return score;
+  }
+
+  function publishYear(doc) {
+    var y = doc && doc.first_publish_year;
+    if (typeof y === "number" && y > 0 && y < 3000) return y;
+    return 0;
+  }
+
+  function pickDocWithCover(docs, title, author, pickOpts) {
+    pickOpts = pickOpts || {};
+    var preferRecent = !!pickOpts.preferRecentCover;
     var list = docs && docs.length ? docs.slice() : [];
     if (!list.length) return null;
     var Pins = global.HalalitCatalogPins;
     if (Pins && typeof Pins.filterCatalogDocs === "function") {
       var pack = Pins.filterCatalogDocs(list, title, author);
       if (pack.docs && pack.docs.length) {
+        if (preferRecent) {
+          var pinnedRecent = null;
+          var pinnedYear = -1;
+          for (var pr = 0; pr < pack.docs.length; pr++) {
+            var pd = pack.docs[pr];
+            if (!coverUrlFromDoc(pd)) continue;
+            var py = publishYear(pd);
+            if (py >= pinnedYear) {
+              pinnedYear = py;
+              pinnedRecent = pd;
+            }
+          }
+          if (pinnedRecent) return pinnedRecent;
+        }
         for (var pi = 0; pi < pack.docs.length; pi++) {
           if (coverUrlFromDoc(pack.docs[pi])) return pack.docs[pi];
         }
       }
     }
-    var qn = normKey(title);
     var best = null;
     var bestScore = -1;
+    var bestYear = -1;
+    var strongMatches = [];
     for (var i = 0; i < list.length; i++) {
       var d = list[i];
       if (!coverUrlFromDoc(d)) continue;
-      var tn = normKey(normalizeTitle(d));
-      var score = 0;
-      if (qn && tn === qn) score = 100;
-      else if (qn && (tn.indexOf(qn) !== -1 || qn.indexOf(tn) !== -1)) score = 72;
-      if (author) {
-        var names = d.author_name || [];
-        var an = normKey(author);
-        for (var j = 0; j < names.length; j++) {
-          if (normKey(names[j]).indexOf(an) !== -1) score += 20;
-        }
-      }
+      var score = titleMatchScore(d, title, author);
       if (score > bestScore) {
         bestScore = score;
         best = d;
+        bestYear = publishYear(d);
+      } else if (score === bestScore && score > 0 && publishYear(d) > bestYear) {
+        best = d;
+        bestYear = publishYear(d);
       }
+      if (preferRecent && score >= 72) strongMatches.push(d);
+    }
+    if (preferRecent && strongMatches.length) {
+      var recent = strongMatches[0];
+      var recentYear = publishYear(recent);
+      for (var ri = 1; ri < strongMatches.length; ri++) {
+        var ry = publishYear(strongMatches[ri]);
+        if (ry > recentYear) {
+          recentYear = ry;
+          recent = strongMatches[ri];
+        }
+      }
+      return recent;
     }
     if (best) return best;
     for (var k = 0; k < list.length; k++) {
@@ -236,7 +282,7 @@
       })
       .then(function (data) {
         var docs = (data && data.docs) || [];
-        var picked = pickDocWithCover(docs, title, author);
+        var picked = pickDocWithCover(docs, title, author, fetchOpts);
         if (picked) return picked;
         var fallback = buildFallbackUrl(title, author);
         if (!fallback) return null;
@@ -247,7 +293,7 @@
             return res2.json();
           })
           .then(function (data2) {
-            return pickDocWithCover((data2 && data2.docs) || [], title, author);
+            return pickDocWithCover((data2 && data2.docs) || [], title, author, fetchOpts);
           });
       })
       .catch(function () {
