@@ -199,6 +199,7 @@
     return String(s || "").replace(/[\u2018\u2019\u201B\u2032]/g, "'");
   }
   var coverMem = {};
+  var bookPagePrefetch = {};
   var coverQueue = [];
   var coverActive = 0;
   var coverGen = 0;
@@ -403,15 +404,145 @@
     }
   }
 
+  function shouldOmitCoverThumb(title, author) {
+    var Cover = global.HalalitCoverThumb;
+    if (
+      Cover &&
+      typeof Cover.shouldShowCoverThumbForHandVetted === "function" &&
+      !Cover.shouldShowCoverThumbForHandVetted(straightApostrophe(title), straightApostrophe(author))
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  function waitForCoverImage(url) {
+    return new Promise(function (resolve) {
+      if (!url) {
+        resolve();
+        return;
+      }
+      var img = new global.Image();
+      function done() {
+        resolve();
+      }
+      img.onload = done;
+      img.onerror = done;
+      try {
+        img.referrerPolicy = "no-referrer";
+      } catch (e5) {}
+      img.src = url;
+    });
+  }
+
+  function fetchCoverUrlForBook(title, author) {
+    if (shouldOmitCoverThumb(title, author)) {
+      return Promise.resolve({ omit: true, url: "" });
+    }
+    var key = coverKey(title, author);
+    var pinned = knownCoverUrl(title, author);
+    if (pinned) {
+      writeStoredCover(key, pinned);
+      return waitForCoverImage(pinned).then(function () {
+        return { omit: false, url: pinned };
+      });
+    }
+    var cached = readStoredCover(key);
+    if (cached) {
+      return waitForCoverImage(cached).then(function () {
+        return { omit: false, url: cached };
+      });
+    }
+    var Cover = global.HalalitCoverThumb;
+    if (!Cover || typeof Cover.fetchCoverDoc !== "function") {
+      return Promise.resolve({ omit: false, url: "" });
+    }
+    return Cover.fetchCoverDoc(title, author, { requireEligible: false })
+      .then(function (doc) {
+        if (!doc) return "";
+        return firstRealCover(coverCandidatesFromDoc(doc, Cover));
+      })
+      .then(function (url) {
+        if (url) writeStoredCover(key, url);
+        return waitForCoverImage(url).then(function () {
+          return { omit: false, url: url || "" };
+        });
+      })
+      .catch(function () {
+        return { omit: false, url: "" };
+      });
+  }
+
+  var BOOK_BLURB_QUIET = "Halalit doesn’t have a short description for this one yet.";
+
+  function localBookBlurb(title, author) {
+    var Blurbs = global.HalalitSuggestsBlurbs;
+    if (Blurbs && typeof Blurbs.get === "function") {
+      var t = Blurbs.get(title, author);
+      if (t) return t;
+    }
+    return "";
+  }
+
+  function fetchBookBlurbText(title, author) {
+    var local = localBookBlurb(title, author);
+    if (local) return Promise.resolve(local);
+    var Cover = global.HalalitCoverThumb;
+    if (!Cover || typeof Cover.fetchCoverDoc !== "function" || !global.fetch) {
+      return Promise.resolve(BOOK_BLURB_QUIET);
+    }
+    return Cover.fetchCoverDoc(title, author)
+      .then(function (doc) {
+        if (!doc) return BOOK_BLURB_QUIET;
+        var first = doc.first_sentence;
+        var quick = "";
+        if (Array.isArray(first)) quick = first.join(" ");
+        else if (typeof first === "string") quick = first;
+        var key = doc.key;
+        if (!key || String(key).indexOf("/works/") !== 0) {
+          return plainDescription(quick) || BOOK_BLURB_QUIET;
+        }
+        return global
+          .fetch("https://openlibrary.org" + key + ".json")
+          .then(function (res) {
+            if (!res.ok) return null;
+            return res.json();
+          })
+          .then(function (work) {
+            return plainDescription(descriptionFromWork(work) || quick) || BOOK_BLURB_QUIET;
+          });
+      })
+      .catch(function () {
+        return BOOK_BLURB_QUIET;
+      });
+  }
+
+  function bookPagePrefetchKey(title, author) {
+    return coverKey(title, author) + "::page";
+  }
+
+  function prefetchBookPageAssets(title, author) {
+    var key = bookPagePrefetchKey(title, author);
+    if (bookPagePrefetch[key]) return bookPagePrefetch[key];
+    bookPagePrefetch[key] = Promise.all([
+      fetchBookBlurbText(title, author),
+      fetchCoverUrlForBook(title, author),
+    ]).then(function (parts) {
+      return {
+        blurb: parts[0],
+        coverUrl: parts[1].url,
+        coverOmit: parts[1].omit,
+      };
+    });
+    return bookPagePrefetch[key];
+  }
+
   function paintCover(slot, title, author) {
     if (!slot) return;
     if (slot.classList.contains("halalit-suggests__cover--loaded") && slot.querySelector("img")) return;
     var Cover = global.HalalitCoverThumb;
     if (!Cover || typeof Cover.fetchCoverDoc !== "function") return;
-    if (
-      typeof Cover.shouldShowCoverThumbForHandVetted === "function" &&
-      !Cover.shouldShowCoverThumbForHandVetted(straightApostrophe(title), straightApostrophe(author))
-    ) {
+    if (shouldOmitCoverThumb(title, author)) {
       slot.classList.add("halalit-suggests__cover--omit");
       return;
     }
@@ -444,8 +575,6 @@
     preview_caution: true,
     teen_caution: true,
   };
-  var bookBlurbToken = 0;
-
   function noteLines(detail) {
     var parts = String(detail || "").split(/\n+/);
     var out = [];
@@ -626,52 +755,6 @@
     return "";
   }
 
-  function loadBookBlurb(title, author, el) {
-    bookBlurbToken += 1;
-    var token = bookBlurbToken;
-    var quiet = "Halalit doesn’t have a short description for this one yet.";
-    function setText(text) {
-      if (token !== bookBlurbToken || !el) return;
-      el.textContent = text || quiet;
-    }
-    if (!el) return;
-    var Cover = global.HalalitCoverThumb;
-    if (!Cover || typeof Cover.fetchCoverDoc !== "function" || !global.fetch) {
-      setText(quiet);
-      return;
-    }
-    el.textContent = "Looking up a short description…";
-    Cover.fetchCoverDoc(title, author)
-      .then(function (doc) {
-        if (token !== bookBlurbToken) return null;
-        if (!doc) {
-          setText(quiet);
-          return null;
-        }
-        var first = doc.first_sentence;
-        var quick = "";
-        if (Array.isArray(first)) quick = first.join(" ");
-        else if (typeof first === "string") quick = first;
-        var key = doc.key;
-        if (!key || String(key).indexOf("/works/") !== 0) {
-          setText(plainDescription(quick) || quiet);
-          return null;
-        }
-        return global
-          .fetch("https://openlibrary.org" + key + ".json")
-          .then(function (res) {
-            if (!res.ok) return null;
-            return res.json();
-          })
-          .then(function (work) {
-            setText(plainDescription(descriptionFromWork(work) || quick) || quiet);
-          });
-      })
-      .catch(function () {
-        setText(quiet);
-      });
-  }
-
   function shelfHasTitle(list, title) {
     if (!list || !list.length) return false;
     for (var i = 0; i < list.length; i++) {
@@ -724,7 +807,7 @@
         '"'
       : "";
     var action = openPage
-      ? '<p class="halalit-suggests__action"><a href="#suggests">Open this book</a></p>'
+      ? ""
       : '<p class="halalit-suggests__action"><a href="' +
         escapeHtml(bookcheckHref(title, author)) +
         '" data-suggests-bookcheck="1" data-title="' +
@@ -732,11 +815,15 @@
         '" data-author="' +
         escapeHtml(author) +
         '">Look up in Bookcheck</a></p>';
+    var ariaLabel = openPage
+      ? ' aria-label="More about ' + escapeHtml(title) + '"'
+      : "";
     return (
       '<article class="halalit-suggests__card' +
       (openPage ? " halalit-suggests__card--page" : "") +
       '"' +
       pageAttrs +
+      ariaLabel +
       ">" +
       coverSlotHtml(coverId, title, author) +
       '<div class="halalit-suggests__text">' +
@@ -768,6 +855,7 @@
     if (root.getAttribute("data-suggests-mounted") === "1") return;
     root.setAttribute("data-suggests-mounted", "1");
 
+    var bookOpenGen = 0;
     var state = {
       readerBand: getReaderBand(),
       view: "home",
@@ -944,11 +1032,25 @@
       for (var g = 0; g < tags.length; g++) {
         tagsHtml += '<span class="halalit-suggests__tag">' + escapeHtml(tags[g]) + "</span>";
       }
+      var bookCoverHtml;
+      if (book.coverOmit) {
+        bookCoverHtml =
+          '<div class="halalit-suggests__cover halalit-suggests__book-cover halalit-suggests__cover--omit" aria-hidden="true"></div>';
+      } else if (book.coverUrl) {
+        bookCoverHtml =
+          '<div class="halalit-suggests__cover halalit-suggests__book-cover halalit-suggests__cover--loaded" aria-hidden="true">' +
+          coverImgHtml(book.coverUrl, book.title) +
+          "</div>";
+      } else {
+        bookCoverHtml =
+          '<div class="halalit-suggests__cover halalit-suggests__book-cover" aria-hidden="true"></div>';
+      }
+      var blurbText = book.blurb || BOOK_BLURB_QUIET;
       return (
         '<section class="halalit-suggests__panel">' +
         '<button type="button" class="halalit-suggests__text-btn" data-back-home>← Back to Book Wander</button>' +
         '<div class="halalit-suggests__book">' +
-        '<div class="halalit-suggests__cover halalit-suggests__book-cover" data-cover-id="bookpage" aria-hidden="true"></div>' +
+        bookCoverHtml +
         "<div>" +
         (book.seriesName ? '<p class="halalit-suggests__badge">' + escapeHtml(book.seriesName) + "</p>" : "") +
         "<h2>" +
@@ -974,7 +1076,9 @@
         "</div></div>" +
         reasonHtml +
         '<h3 class="halalit-suggests__blurb-title">About this book</h3>' +
-        '<p class="halalit-suggests__blurb" data-book-blurb>Looking up a short description…</p>' +
+        '<p class="halalit-suggests__blurb">' +
+        escapeHtml(blurbText) +
+        "</p>" +
         boxesHtml +
         alsoHtml +
         (tagsHtml ? '<div class="halalit-suggests__tags">' + tagsHtml + "</div>" : "") +
@@ -1210,8 +1314,6 @@
         loadCoversFor(grid, items, prefix);
       }
       if (state.view === "book" && state.book) {
-        paintCover(root.querySelector('[data-cover-id="bookpage"]'), state.book.title, state.book.author);
-        loadBookBlurb(state.book.title, state.book.author, root.querySelector("[data-book-blurb]"));
         fitBookPanel();
       }
     }
@@ -1289,25 +1391,49 @@
           }, 220);
         });
       }
+      function prefetchFromCardEl(el) {
+        var title = el.getAttribute("data-title") || "";
+        if (!title) return;
+        prefetchBookPageAssets(title, el.getAttribute("data-author") || "");
+      }
       function openBookPageFrom(el) {
+        bookOpenGen += 1;
+        var gen = bookOpenGen;
         var themes = String(el.getAttribute("data-themes") || "")
           .split("|")
           .filter(function (id) {
             return !!id;
           });
-        state.book = {
-          title: el.getAttribute("data-title") || "",
-          author: el.getAttribute("data-author") || "",
-          ageBand: el.getAttribute("data-age") || "",
-          themeIds: themes,
-          seriesName: el.getAttribute("data-series") || "",
-        };
-        state.view = "book";
-        state.search = "";
-        paint();
+        var title = el.getAttribute("data-title") || "";
+        var author = el.getAttribute("data-author") || "";
+        root.classList.add("halalit-suggests--opening");
+        prefetchBookPageAssets(title, author).then(function (assets) {
+          root.classList.remove("halalit-suggests--opening");
+          if (gen !== bookOpenGen) return;
+          state.book = {
+            title: title,
+            author: author,
+            ageBand: el.getAttribute("data-age") || "",
+            themeIds: themes,
+            seriesName: el.getAttribute("data-series") || "",
+            blurb: assets.blurb,
+            coverUrl: assets.coverUrl,
+            coverOmit: assets.coverOmit,
+          };
+          state.view = "book";
+          state.search = "";
+          paint();
+        });
       }
       var pageCards = root.querySelectorAll("[data-suggests-bookpage]");
       for (var p = 0; p < pageCards.length; p++) {
+        prefetchFromCardEl(pageCards[p]);
+        pageCards[p].addEventListener("mouseenter", function (ev) {
+          prefetchFromCardEl(ev.currentTarget);
+        });
+        pageCards[p].addEventListener("focusin", function (ev) {
+          prefetchFromCardEl(ev.currentTarget);
+        });
         pageCards[p].addEventListener("click", function (ev) {
           ev.preventDefault();
           openBookPageFrom(ev.currentTarget);

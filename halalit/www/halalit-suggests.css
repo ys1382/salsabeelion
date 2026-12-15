@@ -4,6 +4,10 @@
   margin: 0 auto;
 }
 
+.halalit-suggests--opening {
+  pointer-events: none;
+}
+
 .halalit-suggests--book {
   max-width: none;
   width: 100%;
