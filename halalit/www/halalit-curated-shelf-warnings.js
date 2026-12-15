@@ -1706,7 +1706,6 @@
  {
  titleRe: /\bjinx\b|\bjinx'?s magic\b|\bjinx'?s fire\b/i,
  authorRe: /blackwood|sage/i,
- requireAuthor: true,
  requiresMagicOptIn: true,
  detail: bookNote("Jinx (Sage Blackwood, trilogy)", [
  "Hand-verified clean across the trilogy.",
@@ -7571,17 +7570,28 @@
  return false;
  }
 
+ function implicitHandVetAuthor(title) {
+ var Data = global.HalalitSuggestsData;
+ if (Data && typeof Data.uniqueAuthorForHandVettedTitle === "function") {
+ return Data.uniqueAuthorForHandVettedTitle(title) || "";
+ }
+ return "";
+ }
+
  function verifiedCleanMatch(title, author) {
  if (noRecommendKnownFanserviceMatch(title, author)) return null;
  var tl = norm(title);
  var al = norm(author);
  if (!tl) return null;
+ if (!al) {
+ var imp = implicitHandVetAuthor(title);
+ if (imp) al = norm(imp);
+ }
  if (/\bbabymouse\b/i.test(tl) && /\bbeach babe\b/i.test(tl)) return null;
  for (var i = 0; i < VERIFIED_CLEAN.length; i++) {
  var e = VERIFIED_CLEAN[i];
  if (!e.titleRe.test(tl)) continue;
  if (e.requireAuthor && !al) continue;
- if (e.authorRe && !al) continue;
  if (e.authorRe && al && !e.authorRe.test(al)) continue;
  return {
  tier: "verified_clean",

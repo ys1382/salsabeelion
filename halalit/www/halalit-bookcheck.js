@@ -838,12 +838,31 @@
   function handVetHintFor(title, author, altTitle, altAuthor) {
     var VS = global.HalalitBookcheckVetSource;
     if (!VS || typeof VS.resolveHandVetHint !== "function") return null;
-    var hand = VS.resolveHandVetHint(title, author);
+    var auth = String(author || "").trim();
+    if (!auth && typeof VS.resolveImplicitAuthor === "function") {
+      auth = VS.resolveImplicitAuthor(title, altAuthor) || "";
+    }
+    var hand = VS.resolveHandVetHint(title, auth);
     if (hand) return hand;
     if (altTitle || altAuthor) {
-      return VS.resolveHandVetHint(altTitle || title, altAuthor || "");
+      var altAuth = String(altAuthor || "").trim();
+      if (!altAuth && typeof VS.resolveImplicitAuthor === "function") {
+        altAuth = VS.resolveImplicitAuthor(altTitle || title, "") || "";
+      }
+      return VS.resolveHandVetHint(altTitle || title, altAuth);
     }
     return null;
+  }
+
+  function fillImplicitAuthorForHandVet(title, enteredAuthor) {
+    var auth = String(enteredAuthor || "").trim();
+    if (auth) return auth;
+    var VS = global.HalalitBookcheckVetSource;
+    if (!VS || typeof VS.resolveImplicitAuthor !== "function") return "";
+    var imp = VS.resolveImplicitAuthor(title, "");
+    if (!imp) return "";
+    if (authorIn) authorIn.value = imp;
+    return imp;
   }
 
   /** Hand-vetted or owner curated WARNINGS — skip extra catalog/AI pass. */
@@ -3117,6 +3136,9 @@
       if (!ownTitle) {
         if (statusEl) statusEl.textContent = "Type a title first.";
         return;
+      }
+      if (!ownAuthor) {
+        ownAuthor = fillImplicitAuthorForHandVet(ownTitle, "");
       }
       lookupGenCounter += 1;
       var lookupGen = lookupGenCounter;

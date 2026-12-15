@@ -98,9 +98,39 @@
     return { title: t, author: a };
   }
 
+  function authorsCompatible(handAuthor, catalogAuthor) {
+    var h = foldAccents(String(handAuthor || "")).toLowerCase();
+    var c = foldAccents(String(catalogAuthor || "")).toLowerCase();
+    if (!h || !c) return true;
+    if (h === c) return true;
+    if (h.indexOf(c) !== -1 || c.indexOf(h) !== -1) return true;
+    var hw = h.split(/\s+/).filter(Boolean);
+    var cw = {};
+    c.split(/\s+/).forEach(function (w) {
+      cw[w] = true;
+    });
+    for (var i = 0; i < hw.length; i++) {
+      if (hw[i].length > 2 && cw[hw[i]]) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Title-only Bookcheck — fill author when the hand-vetted pool names one book for this title.
+   */
+  function resolveImplicitAuthor(title, catalogAuthor) {
+    var Data = global.HalalitSuggestsData;
+    if (!Data || typeof Data.uniqueAuthorForHandVettedTitle !== "function") return "";
+    var unique = Data.uniqueAuthorForHandVettedTitle(title);
+    if (!unique) return "";
+    if (catalogAuthor && !authorsCompatible(unique, catalogAuthor)) return "";
+    return unique;
+  }
+
   function handMatchVariants(title, author) {
     var canon = canonicalBarcodeBook(title, author);
     var latin = extractLatinAuthor(author);
+    var implicit = !String(author || "").trim() ? resolveImplicitAuthor(title, "") : "";
     var variants = [];
     var seen = {};
     function push(t, a) {
@@ -110,6 +140,7 @@
       variants.push({ title: t, author: a || "" });
     }
     push(title, author);
+    if (implicit) push(title, implicit);
     push(canon.title, canon.author);
     if (latin && latin !== author) push(title, latin);
     return variants;
@@ -407,6 +438,7 @@
     resolveHandVetHint: resolveHandVetHint,
     resolveAiStagingHint: resolveAiStagingHint,
     canonicalBarcodeBook: canonicalBarcodeBook,
+    resolveImplicitAuthor: resolveImplicitAuthor,
     extractLatinAuthor: extractLatinAuthor,
     bannerHtml: bannerHtml,
     titleLooksGraphic: titleLooksGraphic,

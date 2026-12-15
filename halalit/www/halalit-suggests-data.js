@@ -449,6 +449,21 @@
    * Canonical display title/author from the hand-vetted browse pool (fixes casing and short titles).
    * @returns {{ title: string, author: string }|null}
    */
+  /**
+   * When the hand-vetted pool has exactly one row for this title, return its author (title-only lookups).
+   */
+  function uniqueAuthorForHandVettedTitle(title) {
+    var rawTitle = String(title || "").trim();
+    if (!rawTitle) return "";
+    var pool = flattenPool();
+    var matches = [];
+    for (var i = 0; i < pool.length; i++) {
+      if (normKeyPart(pool[i].title) === normKeyPart(rawTitle)) matches.push(pool[i]);
+    }
+    if (matches.length !== 1) return "";
+    return matches[0].author || "";
+  }
+
   function canonicalBook(title, author) {
     var rawTitle = String(title || "").trim();
     var rawAuthor = String(author || "").trim();
@@ -529,6 +544,7 @@
     SEE_MORE_PAGE: 24,
     flattenPool: flattenPool,
     canonicalBook: canonicalBook,
+    uniqueAuthorForHandVettedTitle: uniqueAuthorForHandVettedTitle,
     bookKey: bookKey,
   };
 })(typeof window !== "undefined" ? window : globalThis);
