@@ -236,3 +236,65 @@
 .bookcheck-panel--slim .catalog-hint-lead,
 .bookcheck-panel--slim .bookcheck-wiki-note,
 .bookcheck-panel--slim .bookcheck-wikidata-note { display: none !important; }
+
+.halalit-bookcheck-results {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-width: 36rem;
+}
+.halalit-bookcheck-results__row {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 0.75rem;
+  align-items: start;
+  text-decoration: none;
+  color: var(--ink);
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(0,0,0,0.18);
+}
+.halalit-bookcheck-results__row:hover { border-color: var(--accent-soft); }
+.halalit-bookcheck-results__thumb {
+  width: 3.5rem;
+  height: 5.25rem;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(0,0,0,0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+.halalit-bookcheck-results__thumb .halalit-cover-thumb__img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  border: 0;
+  box-shadow: none;
+}
+.halalit-bookcheck-results__title {
+  margin: 0 0 0.15rem;
+  font-size: 1rem;
+  color: var(--accent);
+  line-height: 1.35;
+}
+.halalit-bookcheck-results__author {
+  margin: 0 0 0.25rem;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+.halalit-bookcheck-results__age,
+.halalit-bookcheck-results__vet {
+  margin: 0.12rem 0 0;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--dim);
+}

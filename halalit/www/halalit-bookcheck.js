@@ -671,6 +671,32 @@
     });
   }
 
+  function ageBandLabel(title, author) {
+    var Age = global.HalalitBookquestAgeRatings;
+    if (!Age || typeof Age.contentBand !== "function") return "Age band not set";
+    var band = Age.contentBand(null, title, author);
+    var short = {
+      young_child: "Young child",
+      older_child_young_teen: "Older child / young teen",
+      older_teen_adult: "Older teen / adult",
+    };
+    return short[band] || (Age.BAND_LABEL && Age.BAND_LABEL[band]) || "Older child / young teen";
+  }
+
+  function vetStatusLine(title, author, doc) {
+    var hand = handVetHintFor(title, author, doc ? normalizeOlTitle(doc) : "", doc ? authorLine(doc) : "");
+    if (hand && hand.tier === "verified_clean") return "Personally vetted";
+    if (hand && (hand.tier === "flag_review" || hand.tier === "user_discretion")) {
+      return "Owner flag on file";
+    }
+    if (hand) return "Owner note on file";
+    var Policy = global.HalalitFamilyShelfPolicy;
+    if (Policy && typeof Policy.hardExclusionDetailForTitle === "function") {
+      if (Policy.hardExclusionDetailForTitle(title, author)) return "Auto flag on file";
+    }
+    return "Open for notes (AI may apply)";
+  }
+
   function quickVetIconForDoc(doc, queryTitle, queryAuthor) {
     var ttl = normalizeOlTitle(doc);
     var auth = authorLine(doc);
@@ -730,7 +756,7 @@
 
   function buildOpenLibraryQueryUrl(title, author) {
     var params = new URLSearchParams();
-    params.set("limit", "16");
+    params.set("limit", "20");
     params.set("fields", "key,title,author_name,subject,subject_facet,first_publish_year,edition_count,cover_i,isbn");
     var t = String(title || "").trim();
     var a = String(author || "").trim();
@@ -754,7 +780,7 @@
 
   function buildOpenLibraryFallbackQUrl(title, author) {
     var params = new URLSearchParams();
-    params.set("limit", "18");
+    params.set("limit", "20");
     params.set("fields", "key,title,author_name,subject,subject_facet,first_publish_year,cover_i,isbn");
     var t = String(title || "").trim();
     var loose = normalizeLooseTitle(t);
@@ -2954,67 +2980,70 @@
 
     function renderSearchResultGrid(scoredRows, queryTitle, queryAuthor) {
       scoredRows = scoredRows || [];
+      var maxRows = 12;
       if (chaseLoader) chaseLoader.hide();
       if (statusEl) {
-        statusEl.textContent =
-          scoredRows.length === 1
-            ? "One match — open it for full notes."
-            : scoredRows.length
-              ? "Pick the book you mean:"
-              : "Open the book page for notes.";
+        statusEl.textContent = scoredRows.length
+          ? "Top catalog matches — open one for full notes."
+          : "Open the book page for notes.";
       }
       releaseLookupBtn();
       if (!matchBox || !matchLead || !matchList) return;
-      matchLead.textContent = "Tap a cover for the book detail page.";
+      matchLead.textContent =
+        scoredRows.length > 1
+          ? "Most likely matches first (like a short search list):"
+          : "Tap a row for the book detail page.";
       matchBox.classList.add("is-visible");
-      matchList.className = "halalit-result-grid";
+      matchList.className = "halalit-bookcheck-results";
       matchList.innerHTML = "";
       var Page = global.HalalitBookPage;
       var Cover = global.HalalitCoverThumb;
 
-      function appendCard(ttl, auth, doc, done) {
-        var icon = doc
-          ? quickVetIconForDoc(doc, queryTitle, queryAuthor)
-          : quickVetIconForDoc({ title: ttl }, queryTitle, queryAuthor);
+      function appendCard(ttl, auth, doc) {
+        var displayAuth = auth || "Author unknown";
+        var ageLine = ageBandLabel(ttl, auth || queryAuthor);
+        var vetLine = vetStatusLine(ttl, auth || queryAuthor, doc);
         var href = Page && Page.urlForBook ? Page.urlForBook(ttl, auth) : "#";
         var coverUrl =
           doc && Cover && typeof Cover.coverUrlFromDoc === "function"
-            ? Cover.coverUrlFromDoc(doc, "L")
+            ? Cover.coverUrlFromDoc(doc, "M")
             : "";
         var li = document.createElement("li");
         var a = document.createElement("a");
         a.href = href;
+        a.className = "halalit-bookcheck-results__row";
         function paint(url) {
           a.innerHTML =
-            '<div class="halalit-result-grid__cover">' +
+            '<div class="halalit-bookcheck-results__thumb">' +
             (url
               ? '<img class="halalit-cover-thumb__img" src="' +
                 escapeHtml(url) +
-                '" alt="" width="120" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer" />'
-              : "📖") +
+                '" alt="" width="56" height="84" loading="lazy" decoding="async" referrerpolicy="no-referrer" />'
+              : '<span aria-hidden="true">📖</span>') +
             "</div>" +
-            '<div class="halalit-result-grid__meta">' +
-            '<p class="halalit-result-grid__icon halalit-result-grid__icon--' +
-            icon.kind +
-            '" title="' +
-            escapeHtml(icon.label) +
-            '">' +
-            escapeHtml(icon.glyph) +
-            "</p>" +
-            '<p class="halalit-result-grid__title">' +
+            '<div class="halalit-bookcheck-results__text">' +
+            '<p class="halalit-bookcheck-results__title">' +
             escapeHtml(ttl) +
+            "</p>" +
+            '<p class="halalit-bookcheck-results__author">' +
+            escapeHtml(displayAuth) +
+            "</p>" +
+            '<p class="halalit-bookcheck-results__age"><strong>Age:</strong> ' +
+            escapeHtml(ageLine) +
+            "</p>" +
+            '<p class="halalit-bookcheck-results__vet muted">' +
+            escapeHtml(vetLine) +
             "</p></div>";
           li.appendChild(a);
           matchList.appendChild(li);
-          if (done) done();
         }
         if (coverUrl) {
           paint(coverUrl);
         } else if (Cover && typeof Cover.fetchCoverDoc === "function") {
-          Cover.fetchCoverDoc(ttl, auth, { requireEligible: false }).then(function (fetched) {
+          Cover.fetchCoverDoc(ttl, auth || queryAuthor, { requireEligible: false }).then(function (fetched) {
             var url =
               fetched && typeof Cover.coverUrlFromDoc === "function"
-                ? Cover.coverUrlFromDoc(fetched, "L")
+                ? Cover.coverUrlFromDoc(fetched, "M")
                 : "";
             paint(url);
           });
@@ -3027,7 +3056,7 @@
         appendCard(queryTitle, queryAuthor || "", null);
         return;
       }
-      var limit = Math.min(8, scoredRows.length);
+      var limit = Math.min(maxRows, scoredRows.length);
       for (var gi = 0; gi < limit; gi++) {
         var doc = scoredRows[gi].doc;
         appendCard(normalizeOlTitle(doc), authorLine(doc), doc);
@@ -3133,7 +3162,7 @@
         var refined = refineCatalogDocs(raw || [], ownTitle, ownAuthor).filter(function (row) {
           return !isSpuriousVolumeMatch(ownTitle, row.doc);
         });
-        refined = refined.slice(0, 8);
+        refined = refined.slice(0, 12);
         if (!refined.length) {
           var noHitHint = inferHint({
             title: ownTitle,

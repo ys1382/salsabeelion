@@ -255,8 +255,20 @@
       }
       chosen = Object.assign({}, chosen, { isbn: merged });
     }
+    var out = [];
+    var seen = {};
+    function pushDoc(d) {
+      var k = String((d && d.key) || "") || normKey(normalizeOlTitle(d)) + "|" + normKey(authorLine(d));
+      if (seen[k]) return;
+      seen[k] = true;
+      out.push(d);
+    }
+    pushDoc(chosen);
+    for (var ri = 0; ri < list.length && out.length < 20; ri++) {
+      pushDoc(list[ri]);
+    }
     return {
-      docs: [chosen],
+      docs: out,
       pinned: true,
       pinId: pin.id,
       message: "Halalit matched the main book for this title—not tie-ins or art editions.",
