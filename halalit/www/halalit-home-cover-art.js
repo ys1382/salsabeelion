@@ -19,12 +19,12 @@
   "the girl who drank the moon|kelly barnhill": "https://covers.openlibrary.org/b/id/7903958-L.jpg",
   "fablehaven|brandon mull": "https://covers.openlibrary.org/b/id/9312656-L.jpg",
   "the lion the witch and the wardrobe|c s lewis": "https://covers.openlibrary.org/b/id/8441376-L.jpg",
-  "ameena s ramadan diary|sara kabil": "https://covers.openlibrary.org/b/title/Ameena's%20Ramadan%20Diary-L.jpg",
+  "ameena s ramadan diary|sara kabil": "https://covers.openlibrary.org/b/id/10874682-L.jpg",
   "where the wild things are|maurice sendak": "https://covers.openlibrary.org/b/id/15632197-L.jpg",
   "the berenstain bears and the messy room|stan and jan berenstain": "https://covers.openlibrary.org/b/id/15427057-L.jpg",
   "fortunately the milk|neil gaiman": "https://covers.openlibrary.org/b/id/7347553-L.jpg",
   "ramona and her father|beverly cleary": "https://covers.openlibrary.org/b/id/15087264-L.jpg",
-  "spirit animals|scholastic": "https://covers.openlibrary.org/b/title/Spirit%20Animals-L.jpg",
+  "spirit animals|scholastic": "https://covers.openlibrary.org/b/id/9395674-L.jpg",
   "chronicles of prydain|lloyd alexander": "https://covers.openlibrary.org/b/id/8726016-L.jpg",
   "artemis fowl|eoin colfer": "https://covers.openlibrary.org/b/id/10212689-L.jpg",
   "green deen|ibrahim abdul matin": "https://covers.openlibrary.org/b/id/9883193-L.jpg",
@@ -36,8 +36,8 @@
   "matilda|roald dahl": "https://covers.openlibrary.org/b/id/12889769-L.jpg",
   "echo mountain|lauren wolk": "https://covers.openlibrary.org/b/id/15090585-L.jpg",
   "pay attention carter jones|gary d schmidt": "https://covers.openlibrary.org/b/id/8795096-L.jpg",
-  "snow and rose|emily winfield martin": "https://covers.openlibrary.org/b/title/Snow%20and%20Rose-L.jpg",
-  "the last bear|hannah gold": "https://covers.openlibrary.org/b/title/The%20Last%20Bear-L.jpg",
+  "snow and rose|emily winfield martin": "https://covers.openlibrary.org/b/id/10220115-L.jpg",
+  "the last bear|hannah gold": "https://covers.openlibrary.org/b/id/13143857-L.jpg",
   "jinx|sage blackwood": "https://covers.openlibrary.org/b/id/8027146-L.jpg",
   "manatee summer|evan griffith": "https://covers.openlibrary.org/b/id/12824169-L.jpg",
   "spark|sarah beth durst": "https://covers.openlibrary.org/b/id/8797001-L.jpg",
@@ -45,12 +45,12 @@
   "the magic school bus|": "https://covers.openlibrary.org/b/id/383710-L.jpg",
   "heidi|johanna spyri": "https://covers.openlibrary.org/b/id/2668686-L.jpg",
   "happy happy clover|sayuri tatsuyama": "https://covers.openlibrary.org/b/id/7555593-L.jpg",
-  "the animal healer|lauren st john": "https://covers.openlibrary.org/b/title/The%20Animal%20Healer-L.jpg",
+  "the animal healer|lauren st john": "https://covers.openlibrary.org/b/id/7895789-L.jpg",
   "how to change everything|naomi klein": "https://covers.openlibrary.org/b/id/10693369-L.jpg",
   "this changes everything|naomi klein": "https://covers.openlibrary.org/b/id/7306100-L.jpg",
   "the magic finger|roald dahl": "https://covers.openlibrary.org/b/id/9158800-L.jpg",
   "seekers of the wild realm|alexandra ott": "https://covers.openlibrary.org/b/id/10880653-L.jpg",
-  "castle glower|jessica day george": "https://covers.openlibrary.org/b/title/Castle%20Glower-L.jpg",
+  "castle glower|jessica day george": "https://covers.openlibrary.org/b/id/8612355-L.jpg",
   "piper mccloud|victoria forester": "https://covers.openlibrary.org/b/id/7247900-L.jpg",
   "guess how much i love you|": "https://covers.openlibrary.org/b/id/13282906-L.jpg",
   "love you forever|": "https://covers.openlibrary.org/b/id/772161-L.jpg",
@@ -76,7 +76,13 @@
 };
   function urlFor(title, author) {
     var k = bookKey(title, author);
-    return URLS[k] || "";
+    if (URLS[k]) return URLS[k];
+    var t = normPart(title);
+    var keys = Object.keys(URLS);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].indexOf(t + "|") === 0) return URLS[keys[i]];
+    }
+    return "";
   }
   global.HalalitHomeCoverArt = { bookKey: bookKey, urlFor: urlFor, URLS: URLS };
 })(typeof window !== "undefined" ? window : this);

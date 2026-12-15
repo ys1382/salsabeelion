@@ -405,6 +405,7 @@
 
   function paintCover(slot, title, author) {
     if (!slot) return;
+    if (slot.classList.contains("halalit-suggests__cover--loaded") && slot.querySelector("img")) return;
     var Cover = global.HalalitCoverThumb;
     if (!Cover || typeof Cover.fetchCoverDoc !== "function") return;
     if (
@@ -686,6 +687,21 @@
     return Aff.blockHtml(title, author);
   }
 
+  function coverSlotHtml(coverId, title, author) {
+    var url = knownCoverUrl(title, author);
+    var idAttr = escapeHtml(coverId);
+    if (url) {
+      return (
+        '<div class="halalit-suggests__cover halalit-suggests__cover--loaded" data-cover-id="' +
+        idAttr +
+        '" aria-hidden="true">' +
+        coverImgHtml(url, title) +
+        "</div>"
+      );
+    }
+    return '<div class="halalit-suggests__cover" data-cover-id="' + idAttr + '" aria-hidden="true"></div>';
+  }
+
   function cardHtml(opts) {
     var title = opts.title;
     var author = opts.author || "";
@@ -722,9 +738,7 @@
       '"' +
       pageAttrs +
       ">" +
-      '<div class="halalit-suggests__cover" data-cover-id="' +
-      escapeHtml(coverId) +
-      '" aria-hidden="true"></div>' +
+      coverSlotHtml(coverId, title, author) +
       '<div class="halalit-suggests__text">' +
       (badge ? '<p class="halalit-suggests__badge">' + escapeHtml(badge) + "</p>" : "") +
       '<h3 class="halalit-suggests__book-title">' +

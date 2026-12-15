@@ -13,6 +13,16 @@ const root = path.resolve(__dirname, "../..");
 const suggestsPath = path.join(root, "halalit/www/halalit-suggests-data.js");
 const pinsPath = path.join(root, "halalit/www/halalit-catalog-pins.js");
 const outCoverPath = path.join(root, "halalit/www/halalit-home-cover-art.js");
+const aliasesPath = path.join(root, "halalit/scripts/cover-bake-aliases.json");
+
+function loadAliases() {
+  const raw = JSON.parse(fs.readFileSync(aliasesPath, "utf8"));
+  const byKey = new Map();
+  for (const row of raw) {
+    byKey.set(normKeyTitleAuthor(row.matchTitle, row.matchAuthor || ""), row);
+  }
+  return byKey;
+}
 
 const HOME_POPULAR = [
   { title: "Harry Potter and the Sorcerer's Stone", author: "J. K. Rowling" },
@@ -199,6 +209,64 @@ async function fetchDocs(title, author) {
   return data.docs || [];
 }
 
+async function fetchDocsQ(q) {
+  const params = new URLSearchParams();
+  params.set("limit", "12");
+  params.set(
+    "fields",
+    "key,title,author_name,cover_i,isbn,first_publish_year,publish_year,edition_count",
+  );
+  params.set("q", q);
+  const res = await fetch(`https://openlibrary.org/search.json?${params}`);
+  if (!res.ok) return [];
+  const data = await res.json();
+  return data.docs || [];
+}
+
+async function fetchDocsForBook(b, aliases) {
+  const alias = aliases.get(normKeyTitleAuthor(b.title, b.author || ""));
+  if (alias?.preferCoverI != null) {
+    const direct = `https://covers.openlibrary.org/b/id/${alias.preferCoverI}-L.jpg`;
+    if (!(await coverUrlIsPlaceholder(direct))) {
+      return {
+        docs: [
+          {
+            title: alias.searchTitle || b.title,
+            author_name: [alias.searchAuthor || b.author].filter(Boolean),
+            cover_i: alias.preferCoverI,
+          },
+        ],
+        picked: {
+          title: alias.searchTitle || b.title,
+          author_name: [alias.searchAuthor || b.author].filter(Boolean),
+          cover_i: alias.preferCoverI,
+        },
+        url: direct,
+      };
+    }
+  }
+  const searchTitle = alias?.searchTitle || b.title;
+  const searchAuthor = alias?.searchAuthor ?? b.author;
+  let docs = await fetchDocs(searchTitle, searchAuthor);
+  if (!docs.length && alias?.searchQ) docs = await fetchDocsQ(alias.searchQ);
+  if (!docs.length) docs = await fetchDocsQ(`${b.title} ${b.author || ""}`.trim());
+  let { doc: picked, url } = await resolvePickedDoc(docs, searchTitle, searchAuthor || b.author);
+  if (!url && alias?.preferCoverI != null) {
+    const direct = `https://covers.openlibrary.org/b/id/${alias.preferCoverI}-L.jpg`;
+    if (!(await coverUrlIsPlaceholder(direct))) {
+      url = direct;
+      picked =
+        picked ||
+        ({
+          title: alias.searchTitle || b.title,
+          author_name: [alias.searchAuthor || b.author].filter(Boolean),
+          cover_i: alias.preferCoverI,
+        });
+    }
+  }
+  return { docs, picked, url };
+}
+
 function formatPin(pin) {
   const lines = ["    {"];
   lines.push(`      id: ${JSON.stringify(pin.id)},`);
@@ -233,6 +301,7 @@ function spliceAutoPins(pinsSource, autoBlock) {
 }
 
 async function main() {
+  const aliases = loadAliases();
   const manualQueries = loadManualPinQueries();
   const pool = loadPool();
   const seen = new Set();
@@ -253,14 +322,14 @@ async function main() {
     const qn = normKey(b.title);
     process.stderr.write(`[${i + 1}/${books.length}] ${b.title}\n`);
     try {
-      const docs = await fetchDocs(b.title, b.author);
-      let { doc: picked, url } = await resolvePickedDoc(docs, b.title, b.author);
+      const pack = await fetchDocsForBook(b, aliases);
+      const picked = pack.picked;
+      let url = pack.url;
       if (!url) {
         const fallback = `https://covers.openlibrary.org/b/title/${encodeURIComponent(b.title)}-L.jpg`;
         if (!(await coverUrlIsPlaceholder(fallback))) url = fallback;
-        else url = fallback;
       }
-      urls[k] = url;
+      if (url) urls[k] = url;
 
       if (!manualQueries.has(qn)) {
         const docTitle = picked ? normKey(normalizeOlTitle(picked)) : qn;
@@ -309,7 +378,13 @@ async function main() {
   var URLS = ${JSON.stringify(urls, null, 2)};
   function urlFor(title, author) {
     var k = bookKey(title, author);
-    return URLS[k] || "";
+    if (URLS[k]) return URLS[k];
+    var t = normPart(title);
+    var keys = Object.keys(URLS);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].indexOf(t + "|") === 0) return URLS[keys[i]];
+    }
+    return "";
   }
   global.HalalitHomeCoverArt = { bookKey: bookKey, urlFor: urlFor, URLS: URLS };
 })(typeof window !== "undefined" ? window : this);

@@ -205,7 +205,6 @@
       queryExactNorm: "ameena s ramadan diary",
       docTitleExactNorm: "ameena s ramadan diary",
       authorNeedle: "kabil",
-      preferIsbns: ["1842000896","9781842000892"],
       preferCoverI: 10874682,
     },
     {
@@ -234,8 +233,9 @@
     {
       id: "auto-spirit-animals",
       queryExactNorm: "spirit animals",
-      docTitleExactNorm: "spirit animals",
+      docTitleExactNorm: "wild born",
       authorNeedle: "scholastic",
+      preferCoverI: 9395674,
     },
     {
       id: "auto-chronicles-of-prydain",
@@ -328,14 +328,16 @@
     {
       id: "auto-snow-and-rose",
       queryExactNorm: "snow and rose",
-      docTitleExactNorm: "snow and rose",
+      docTitleExactNorm: "snow rose",
       authorNeedle: "martin",
+      preferCoverI: 10220115,
     },
     {
       id: "auto-the-last-bear",
       queryExactNorm: "the last bear",
-      docTitleExactNorm: "the last bear",
+      docTitleExactNorm: "last bear",
       authorNeedle: "gold",
+      preferCoverI: 13143857,
     },
     {
       id: "auto-manatee-summer",
@@ -380,8 +382,10 @@
     {
       id: "auto-the-animal-healer",
       queryExactNorm: "the animal healer",
-      docTitleExactNorm: "the animal healer",
+      docTitleExactNorm: "the last leopard",
       authorNeedle: "john",
+      preferIsbns: ["1842556673","9781101012734","1842555340"],
+      preferCoverI: 7895789,
     },
     {
       id: "auto-how-to-change-everything",
@@ -418,8 +422,9 @@
     {
       id: "auto-castle-glower",
       queryExactNorm: "castle glower",
-      docTitleExactNorm: "castle glower",
+      docTitleExactNorm: "tuesdays at the castle",
       authorNeedle: "george",
+      preferCoverI: 8612355,
     },
     {
       id: "auto-piper-mccloud",
