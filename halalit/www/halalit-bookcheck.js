@@ -690,13 +690,138 @@
     return VS.resolveHandVetHint(catalogTitle, auth);
   }
 
-  /** Owner hand-vetted / pinned edition first — remaining rows keep catalog order (like a short search list). */
-  function promoteHandVettedCatalogRow(rows, queryTitle, queryAuthor) {
+  function dedupeKeyTitleAuthor(doc) {
+    var ttl = normKey(normalizeOlTitle(doc));
+    var auth = normKey(authorLine(doc).split(",")[0]);
+    return ttl + "|" + auth;
+  }
+
+  function preferredCoverIForLookup(pinPack) {
+    var pinId = pinPack && pinPack.pinId;
+    var Pins = global.HalalitCatalogPins;
+    if (!Pins || !Pins.PINS || !pinId) return null;
+    for (var i = 0; i < Pins.PINS.length; i++) {
+      if (Pins.PINS[i].id === pinId && Pins.PINS[i].preferCoverI != null) {
+        return Pins.PINS[i].preferCoverI;
+      }
+    }
+    return null;
+  }
+
+  function rowCoverScore(row, preferCoverI) {
+    var doc = row && row.doc;
+    if (!doc) return 0;
+    var ci = doc.cover_i;
+    if (preferCoverI != null && ci === preferCoverI) return 1000;
+    if (ci != null && ci === ci) return 10;
+    return 0;
+  }
+
+  /** One row per title+author — drop extra editions (e.g. two Sage *Jinx* covers). */
+  function dedupeLookupRowsSameTitleAuthor(rows, pinPack) {
+    if (!rows || !rows.length) return [];
+    var preferCoverI = preferredCoverIForLookup(pinPack);
+    var best = {};
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var key = dedupeKeyTitleAuthor(row.doc);
+      var prev = best[key];
+      if (!prev) {
+        best[key] = row;
+        continue;
+      }
+      var prevPick =
+        rowCoverScore(row, preferCoverI) + row.score >
+        rowCoverScore(prev, preferCoverI) + prev.score
+          ? row
+          : prev;
+      best[key] = prevPick;
+    }
+    var out = [];
+    var seen = {};
+    for (var j = 0; j < rows.length; j++) {
+      var k = dedupeKeyTitleAuthor(rows[j].doc);
+      if (seen[k]) continue;
+      seen[k] = true;
+      out.push(best[k]);
+    }
+    return out;
+  }
+
+  function lookupRowTitleRank(catalogTitle) {
+    var t = String(catalogTitle || "").trim();
+    if (!t) return 40;
+    if (/\bjinx'?s\s+(magic|fire)\b/i.test(t)) return 25;
+    if (/^\s*jinx\s*$/i.test(t)) return 0;
+    if (/\bjinxed\b/i.test(t)) return 5;
+    if (/\bjinx\b/i.test(t)) return 10;
+    return 30;
+  }
+
+  function sortLookupRowsByTitleIntent(rows, queryTitle) {
     if (!rows || rows.length < 2) return rows || [];
+    var qn = normKey(queryTitle);
+    if (qn !== "jinx" && qn !== "jinxed") return rows;
+    return rows
+      .slice()
+      .sort(function (a, b) {
+        var ra = lookupRowTitleRank(normalizeOlTitle(a.doc));
+        var rb = lookupRowTitleRank(normalizeOlTitle(b.doc));
+        if (ra !== rb) return ra - rb;
+        return b.score - a.score;
+      });
+  }
+
+  function ensureJinxTrilogyVolumes(rows, rawDocs, queryTitle, queryAuthor, pinPack) {
+    if (normKey(queryTitle) !== "jinx") return rows || [];
+    if (!pinPack || pinPack.pinId !== "jinx") return rows || [];
+    var out = rows ? rows.slice() : [];
+    var have = {};
+    for (var i = 0; i < out.length; i++) {
+      have[dedupeKeyTitleAuthor(out[i].doc)] = true;
+    }
+    var raw = rawDocs || [];
+    var sequelRe = /\bjinx'?s\s+(magic|fire)\b/i;
+    for (var r = 0; r < raw.length; r++) {
+      var doc = raw[r];
+      var ttl = normalizeOlTitle(doc);
+      if (!sequelRe.test(ttl)) continue;
+      var auth = authorLine(doc);
+      if (!/blackwood|sage/i.test(auth)) continue;
+      var key = dedupeKeyTitleAuthor(doc);
+      if (have[key]) continue;
+      have[key] = true;
+      var scored = scoreDoc(doc, queryTitle, queryAuthor, r);
+      out.push(scored);
+    }
+    return out;
+  }
+
+  /** Pinned main volume (e.g. Sage *Jinx*) on top — not every hand-vetted sequel. */
+  function promotePrimaryPinnedRow(rows, queryTitle, queryAuthor, pinPack) {
+    if (!rows || rows.length < 2) return rows || [];
+    var Pins = global.HalalitCatalogPins;
+    var pin =
+      pinPack && pinPack.pinId && Pins && Pins.PINS
+        ? Pins.PINS.filter(function (p) {
+            return p.id === pinPack.pinId;
+          })[0]
+        : Pins && Pins.findPinForQuery
+          ? Pins.findPinForQuery(queryTitle, queryAuthor)
+          : null;
+    var qn = normKey(queryTitle);
     for (var i = 0; i < rows.length; i++) {
       var ttl = normalizeOlTitle(rows[i].doc);
+      var tn = normKey(ttl);
       var auth = authorLine(rows[i].doc);
-      if (handVetHintForCatalogDoc(ttl, auth)) {
+      var isPrimary =
+        pin &&
+        pin.docTitleExactNorm === tn &&
+        (!pin.authorNeedle || normKey(auth).indexOf(normKey(pin.authorNeedle)) !== -1);
+      if (!isPrimary && tn === qn && handVetHintForCatalogDoc(ttl, auth) && !/\bjinx'?s\s+/i.test(ttl)) {
+        isPrimary = true;
+      }
+      if (isPrimary) {
         if (i === 0) return rows;
         var picked = rows[i];
         var next = rows.slice();
@@ -706,6 +831,14 @@
       }
     }
     return rows;
+  }
+
+  function finalizeLookupGridRows(refined, rawDocs, queryTitle, queryAuthor, pinPack) {
+    refined = dedupeLookupRowsSameTitleAuthor(refined, pinPack);
+    refined = ensureJinxTrilogyVolumes(refined, rawDocs, queryTitle, queryAuthor, pinPack);
+    refined = sortLookupRowsByTitleIntent(refined, queryTitle);
+    refined = promotePrimaryPinnedRow(refined, queryTitle, queryAuthor, pinPack);
+    return refined;
   }
 
   function ageBandLabel(title, author) {
@@ -3335,7 +3468,7 @@
           if (isSpuriousVolumeMatch(ownTitle, row.doc)) return false;
           return catalogRowRelevantToLookup(ownTitle, catalogAuthor, row.doc);
         });
-        refined = promoteHandVettedCatalogRow(refined, ownTitle, catalogAuthor);
+        refined = finalizeLookupGridRows(refined, raw, ownTitle, catalogAuthor, pinPack);
         refined = refined.slice(0, 10);
         if (!refined.length) {
           var noHitHint = inferHint({
