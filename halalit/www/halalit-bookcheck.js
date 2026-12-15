@@ -680,6 +680,34 @@
     });
   }
 
+  function handVetHintForCatalogDoc(catalogTitle, catalogAuthor) {
+    var VS = global.HalalitBookcheckVetSource;
+    if (!VS || typeof VS.resolveHandVetHint !== "function") return null;
+    var auth = String(catalogAuthor || "").trim();
+    if (!auth && typeof VS.resolveImplicitAuthor === "function") {
+      auth = VS.resolveImplicitAuthor(catalogTitle, "") || "";
+    }
+    return VS.resolveHandVetHint(catalogTitle, auth);
+  }
+
+  /** Owner hand-vetted / pinned edition first — remaining rows keep catalog order (like a short search list). */
+  function promoteHandVettedCatalogRow(rows, queryTitle, queryAuthor) {
+    if (!rows || rows.length < 2) return rows || [];
+    for (var i = 0; i < rows.length; i++) {
+      var ttl = normalizeOlTitle(rows[i].doc);
+      var auth = authorLine(rows[i].doc);
+      if (handVetHintForCatalogDoc(ttl, auth)) {
+        if (i === 0) return rows;
+        var picked = rows[i];
+        var next = rows.slice();
+        next.splice(i, 1);
+        next.unshift(picked);
+        return next;
+      }
+    }
+    return rows;
+  }
+
   function ageBandLabel(title, author) {
     var Age = global.HalalitBookquestAgeRatings;
     if (!Age || typeof Age.contentBand !== "function") return "Age band not set";
@@ -766,9 +794,13 @@
       );
       if (row && row.title) canon = row;
     }
+    var catalogMatches =
+      !catalogTitle ||
+      queryMatchesCatalogDoc(enteredTitle, enteredAuthor, catalogTitle, catalogAuthor);
+    var useCanon = canon && catalogMatches;
     return {
-      title: (canon && canon.title) || catalogTitle || enteredTitle || "",
-      author: effectiveAuthorLine(catalogAuthor, (canon && canon.author) || enteredAuthor),
+      title: (useCanon && canon.title) || catalogTitle || enteredTitle || "",
+      author: effectiveAuthorLine(catalogAuthor, (useCanon && canon.author) || enteredAuthor),
     };
   }
 
@@ -835,23 +867,77 @@
     return { tier: "unclear", detail: "Catalog check unavailable—use the guidelines and your own reading." };
   }
 
+  function queryMatchesCatalogDoc(queryTitle, queryAuthor, catalogTitle, catalogAuthor) {
+    var cTitle = String(catalogTitle || "").trim();
+    if (!cTitle) return true;
+    var qTitle = String(queryTitle || "").trim();
+    var ts = titleScore(qTitle, cTitle);
+    if (ts >= MIN_CONFIDENT_TITLE_SCORE) return true;
+    var qAuthor = String(queryAuthor || "").trim();
+    if (qAuthor) {
+      var as = authorScore(
+        qAuthor,
+        catalogAuthor
+          ? { author_name: String(catalogAuthor).split(/\s*,\s*/).map(function (s) {
+              return s.trim();
+            }) }
+          : { author_name: [] }
+      );
+      if (as >= 88 && ts >= 50) return true;
+    }
+    var Pins = global.HalalitCatalogPins;
+    if (Pins && typeof Pins.docRelevantToQuery === "function") {
+      return Pins.docRelevantToQuery(qTitle, qAuthor, {
+        title: cTitle,
+        author_name: catalogAuthor
+          ? String(catalogAuthor)
+              .split(/\s*,\s*/)
+              .map(function (s) {
+                return s.trim();
+              })
+              .filter(Boolean)
+          : [],
+      });
+    }
+    return false;
+  }
+
+  /** Hand-vet must attach to the catalog row shown — not a unrelated search hit (e.g. jinx query + 1984 row). */
   function handVetHintFor(title, author, altTitle, altAuthor) {
     var VS = global.HalalitBookcheckVetSource;
     if (!VS || typeof VS.resolveHandVetHint !== "function") return null;
-    var auth = String(author || "").trim();
-    if (!auth && typeof VS.resolveImplicitAuthor === "function") {
-      auth = VS.resolveImplicitAuthor(title, altAuthor) || "";
-    }
-    var hand = VS.resolveHandVetHint(title, auth);
-    if (hand) return hand;
-    if (altTitle || altAuthor) {
-      var altAuth = String(altAuthor || "").trim();
-      if (!altAuth && typeof VS.resolveImplicitAuthor === "function") {
-        altAuth = VS.resolveImplicitAuthor(altTitle || title, "") || "";
+    var qTitle = String(title || "").trim();
+    var qAuthor = String(author || "").trim();
+    var cTitle = String(altTitle || "").trim();
+    var cAuthor = String(altAuthor || "").trim();
+
+    function resolveFor(t, a) {
+      var auth = String(a || "").trim();
+      if (!auth && typeof VS.resolveImplicitAuthor === "function") {
+        auth = VS.resolveImplicitAuthor(t, cAuthor || qAuthor) || "";
       }
-      return VS.resolveHandVetHint(altTitle || title, altAuth);
+      return VS.resolveHandVetHint(t, auth);
     }
-    return null;
+
+    if (cTitle || cAuthor) {
+      var onCatalog = resolveFor(cTitle || qTitle, cAuthor);
+      if (onCatalog) return onCatalog;
+      if (queryMatchesCatalogDoc(qTitle, qAuthor, cTitle, cAuthor)) {
+        var queryHand = resolveFor(qTitle, qAuthor);
+        if (!queryHand) return null;
+        if (
+          cAuthor &&
+          typeof VS.resolveImplicitAuthor === "function" &&
+          typeof VS.authorsCompatible === "function"
+        ) {
+          var handAuth = VS.resolveImplicitAuthor(qTitle, cAuthor);
+          if (handAuth && !VS.authorsCompatible(handAuth, cAuthor)) return null;
+        }
+        return queryHand;
+      }
+      return null;
+    }
+    return resolveFor(qTitle, qAuthor);
   }
 
   /** Hand-vetted or owner curated WARNINGS — skip extra catalog/AI pass. */
@@ -2786,7 +2872,18 @@
       catalogMeta.wikidata = wikidata || catalogMeta.wikidata;
       var enteredTitle = titleIn ? String(titleIn.value || "").trim() : ttl;
       var enteredAuthor = authorIn ? String(authorIn.value || "").trim() : auth;
-      applyVetSourceMeta(enteredTitle, enteredAuthor, doc);
+      var vetTitle = enteredTitle;
+      var vetAuthor = enteredAuthor;
+      if (doc && ttl) {
+        if (handVetHintFor(enteredTitle, enteredAuthor, ttl, auth)) {
+          vetTitle = ttl;
+          vetAuthor = auth || enteredAuthor;
+        } else if (!queryMatchesCatalogDoc(enteredTitle, enteredAuthor, ttl, auth)) {
+          vetTitle = ttl;
+          vetAuthor = auth || "";
+        }
+      }
+      applyVetSourceMeta(vetTitle, vetAuthor, doc);
       catalogMeta.familyReport = buildFamilyReport(
         enteredTitle,
         enteredAuthor,
@@ -3058,7 +3155,11 @@
         auth = disp.author || auth;
         var displayAuth = auth || queryAuthor || "Author unknown";
         var ageLine = ageBandLabel(ttl, auth || queryAuthor);
-        var vetLine = vetStatusLine(ttl, auth || queryAuthor, doc);
+        var vetLine = vetStatusLine(
+          queryTitle,
+          queryAuthor || auth,
+          doc
+        );
         var href = Page && Page.urlForBook ? Page.urlForBook(ttl, auth) : "#";
         var coverUrl =
           doc && Cover && typeof Cover.coverUrlFromDoc === "function"
@@ -3132,11 +3233,13 @@
 
     function runLookupCore() {
       var ownTitle = titleIn ? String(titleIn.value || "").trim() : "";
-      var ownAuthor = authorIn ? String(authorIn.value || "").trim() : "";
       if (!ownTitle) {
         if (statusEl) statusEl.textContent = "Type a title first.";
         return;
       }
+      var userAuthor = authorIn ? String(authorIn.value || "").trim() : "";
+      var catalogAuthor = userAuthor;
+      var ownAuthor = userAuthor;
       if (!ownAuthor) {
         ownAuthor = fillImplicitAuthorForHandVet(ownTitle, "");
       }
@@ -3201,12 +3304,7 @@
         }
       }
       var handHint = handVetHintFor(ownTitle, ownAuthor);
-      if (handHint) {
-        if (searchGridOnly) {
-          renderSearchResultGrid([], ownTitle, ownAuthor);
-          recordLookupForOwner(ownTitle, ownAuthor);
-          return;
-        }
+      if (handHint && !searchGridOnly) {
         applyHandVetHint(handHint, ownTitle, ownAuthor);
         return;
       }
@@ -3214,25 +3312,21 @@
         title: ownTitle,
         author_name: ownAuthor ? ownAuthor.split(/\s*,\s*/).map(function (s) { return s.trim(); }).filter(Boolean) : [],
       });
-      if (isSettledHandHint(preCatalogHint, ownTitle, ownAuthor)) {
-        if (searchGridOnly) {
-          renderSearchResultGrid([], ownTitle, ownAuthor);
-          recordLookupForOwner(ownTitle, ownAuthor);
-          return;
-        }
+      if (isSettledHandHint(preCatalogHint, ownTitle, ownAuthor) && !searchGridOnly) {
         applyHandVetHint(preCatalogHint, ownTitle, ownAuthor);
         return;
       }
-      var url = buildOpenLibraryQueryUrl(ownTitle, ownAuthor);
+      var url = buildOpenLibraryQueryUrl(ownTitle, catalogAuthor);
       if (!url) return;
       if (chaseLoader && !chaseLoader.isVisible()) chaseLoader.start("catalog");
       function finishLookupDocs(raw, fromFallback) {
-        var pinPack = applyCatalogPinToRaw(raw, ownTitle, ownAuthor);
+        var pinPack = applyCatalogPinToRaw(raw, ownTitle, catalogAuthor);
         raw = pinPack.docs;
-        var refined = refineCatalogDocs(raw || [], ownTitle, ownAuthor).filter(function (row) {
+        var refined = refineCatalogDocs(raw || [], ownTitle, catalogAuthor).filter(function (row) {
           if (isSpuriousVolumeMatch(ownTitle, row.doc)) return false;
-          return catalogRowRelevantToLookup(ownTitle, ownAuthor, row.doc);
+          return catalogRowRelevantToLookup(ownTitle, catalogAuthor, row.doc);
         });
+        refined = promoteHandVettedCatalogRow(refined, ownTitle, catalogAuthor);
         refined = refined.slice(0, 10);
         if (!refined.length) {
           var noHitHint = inferHint({
@@ -3262,7 +3356,10 @@
           enrichHintsAndFinish(null, ownTitle, ownAuthor, noHitHint);
           return;
         }
-        renderSearchResultGrid(refined, ownTitle, ownAuthor);
+        if (searchGridOnly) {
+          recordLookupForOwner(ownTitle, ownAuthor);
+        }
+        renderSearchResultGrid(refined, ownTitle, catalogAuthor || userAuthor);
       }
       global
         .fetch(url)
@@ -3272,12 +3369,12 @@
         })
         .then(function (data) {
           var raw = (data && data.docs) || [];
-          var refined = refineCatalogMatches(raw, ownTitle, ownAuthor);
+          var refined = refineCatalogMatches(raw, ownTitle, catalogAuthor);
           if (refined.length) {
             finishLookupDocs(raw, false);
             return;
           }
-          var fallbackUrl = buildOpenLibraryFallbackQUrl(ownTitle, ownAuthor);
+          var fallbackUrl = buildOpenLibraryFallbackQUrl(ownTitle, catalogAuthor);
           if (!fallbackUrl) {
             finishLookupDocs(raw, false);
             return;
@@ -3454,6 +3551,7 @@
 
   global.HalalitBookcheck = {
     init: init,
+    queryMatchesCatalogDoc: queryMatchesCatalogDoc,
     scoreDocForLookup: function (doc, queryTitle, queryAuthor, rankIndex) {
       return scoreDoc(doc, queryTitle, queryAuthor, rankIndex);
     },

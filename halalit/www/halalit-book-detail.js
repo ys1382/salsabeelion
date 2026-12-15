@@ -229,6 +229,16 @@
             ? Thumb.pickDocWithCover(docs, title, author, { preferRecentCover: true })
             : null;
         if (!doc) doc = pickBestDoc(docs, title, author);
+        var BC = global.HalalitBookcheck;
+        if (
+          hand &&
+          doc &&
+          BC &&
+          typeof BC.queryMatchesCatalogDoc === "function" &&
+          !BC.queryMatchesCatalogDoc(title, author, normalizeOlTitle(doc), authorLine(doc))
+        ) {
+          doc = null;
+        }
         var packP = fetchWorkDescription(doc).then(function (desc) {
           return { combined: desc, description: desc };
         });
@@ -257,7 +267,23 @@
                         : [],
                   })
                 : null;
-            var vet = vetSourceFor(title, author, merged, aiResult && aiResult.ok);
+            var vetTitle = doc ? normalizeOlTitle(doc) : title;
+            var vetAuthor = doc ? authorLine(doc) : author;
+            if (hand && (!doc || !vetTitle)) {
+              vetTitle = title;
+              vetAuthor = author;
+            }
+            if (
+              hand &&
+              doc &&
+              BC &&
+              typeof BC.queryMatchesCatalogDoc === "function" &&
+              BC.queryMatchesCatalogDoc(title, author, vetTitle, vetAuthor)
+            ) {
+              vetTitle = title;
+              vetAuthor = author;
+            }
+            var vet = vetSourceFor(vetTitle, vetAuthor, merged, aiResult && aiResult.ok);
             var summaryEl = renderPage(mount, title, author, doc, merged, report, vet, !!pending);
             if (summaryEl && pack.description) {
               summaryEl.innerHTML =

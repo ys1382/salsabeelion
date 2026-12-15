@@ -79,8 +79,14 @@
         author: /mull/i.test(foldAccents(latin || a)) ? latin || "Brandon Mull" : latin || a,
       };
     }
-    if (/^\s*jinx\s*$/i.test(foldAccents(t).trim()) && /blackwood|sage/i.test(blob)) {
-      return { title: "Jinx", author: "Sage Blackwood" };
+    if (/^\s*jinx\s*$/i.test(foldAccents(t).trim())) {
+      if (/blackwood|sage/i.test(blob)) {
+        return { title: "Jinx", author: "Sage Blackwood" };
+      }
+      var jinxAuthor = resolveImplicitAuthor(t, a);
+      if (jinxAuthor && /blackwood|sage/i.test(foldAccents(jinxAuthor))) {
+        return { title: "Jinx", author: jinxAuthor };
+      }
     }
     if (/\bthis totally bites\b/i.test(foldAccents(t)) && /ames|ruth/i.test(blob)) {
       return { title: "This Totally Bites!", author: "Ruth Ames" };
@@ -439,6 +445,7 @@
     resolveAiStagingHint: resolveAiStagingHint,
     canonicalBarcodeBook: canonicalBarcodeBook,
     resolveImplicitAuthor: resolveImplicitAuthor,
+    authorsCompatible: authorsCompatible,
     extractLatinAuthor: extractLatinAuthor,
     bannerHtml: bannerHtml,
     titleLooksGraphic: titleLooksGraphic,
