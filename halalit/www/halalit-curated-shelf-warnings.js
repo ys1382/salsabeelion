@@ -2014,7 +2014,9 @@
  authorRe: /weeks|sarah/i,
  detail: bookNote("Save Me a Seat (Sarah Weeks)", [
  "Hand-verified clean.",
- "Bullying not always called out—parent preview."
+ "Pro-family school story—two boys learn not to judge by appearances.",
+ "Bullying on the page—not always called out in the moment; not bloody or physically violent in owner recall.",
+ "See category flags in Bookcheck for leech-job gross-out and bullying beats."
  ]),
  },
  {
@@ -7225,6 +7227,25 @@
   "Mixed at best—father reads materialistic; stepmother and stepsisters are cruel fairy-tale villains.",
   "Loving mother died early; grief threads through the opening.",
   "Love interest’s parents are very loving—preview negative family portrayal comfort settings for Ella’s home line."
+ ],
+ },
+ {
+ titleRe: /\bsave me a seat\b/i,
+ authorRe: /weeks|sarah/i,
+ positiveRepresentation: [
+  "Ravi and Joe learn not to judge each other by appearances—friendship and teamwork across differences.",
+  "Family reads warmly and supportive in owner recall."
+ ],
+ language: ["Owner pass—no foul or harsh language."],
+ violence: [
+  "Realistic school fiction—not real-world religion.",
+  "A leech-handling job is mentioned; a kid sticks a jar of leeches in his pants—gross-out beat, not life-threatening in owner recall.",
+  "Bullying at school—not bloody and not physically violent in owner pass."
+ ],
+ romance: ["No romantic storyline or immodesty in owner pass."],
+ familyNegativity: [
+  "Positive family representation in owner recall—parents and home support the boys.",
+  "Not an anti-family book."
  ],
  },
  {
