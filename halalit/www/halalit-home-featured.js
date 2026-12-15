@@ -42,7 +42,31 @@
     { id: "adult", heading: "Older teens & adults", band: BAND.older_teen_adult },
   ];
 
-  var COVER_FETCH_OPTS = { requireEligible: false, preferRecentCover: true };
+  var COVER_FETCH_OPTS = { requireEligible: false };
+  var COVER_PARALLEL = 3;
+  var coverWaitQueue = [];
+  var coverActive = 0;
+
+  function runCoverQueued(task) {
+    return new Promise(function (resolve) {
+      function start() {
+        coverActive += 1;
+        Promise.resolve()
+          .then(task)
+          .then(resolve, function () {
+            resolve();
+          })
+          .then(function () {
+            coverActive -= 1;
+            if (coverWaitQueue.length) {
+              coverWaitQueue.shift()();
+            }
+          });
+      }
+      if (coverActive < COVER_PARALLEL) start();
+      else coverWaitQueue.push(start);
+    });
+  }
 
   function normKeyPart(s) {
     return String(s || "")
@@ -192,18 +216,18 @@
         doneOne();
       }
       if (Cover && typeof Cover.fetchCoverDoc === "function") {
-        Cover.fetchCoverDoc(b.title, b.author, COVER_FETCH_OPTS).then(
-          function (doc) {
+        runCoverQueued(function () {
+          return Cover.fetchCoverDoc(b.title, b.author, COVER_FETCH_OPTS).then(function (doc) {
             var url =
               doc && typeof Cover.coverUrlFromDoc === "function"
-                ? Cover.coverUrlFromDoc(doc, "L")
+                ? Cover.coverUrlFromDoc(doc, "M")
                 : null;
+            if (!url && typeof Cover.titleCoverFallbackUrl === "function") {
+              url = Cover.titleCoverFallbackUrl(b.title, "M");
+            }
             paint(url);
-          },
-          function () {
-            paint(null);
-          }
-        );
+          });
+        });
       } else {
         paint(null);
       }
@@ -290,6 +314,26 @@
       html += shelfSectionHtml(row);
     }
     host.innerHTML = html;
+    host.addEventListener(
+      "error",
+      function (e) {
+        var img = e.target;
+        if (!img || !img.classList || !img.classList.contains("halalit-home-shelf__img")) return;
+        var CoverLocal = global.HalalitCoverThumb;
+        var card = img.closest ? img.closest(".halalit-home-shelf__card") : null;
+        var title = card ? card.getAttribute("title") : "";
+        if (img.dataset.coverRetry === "1") return;
+        img.dataset.coverRetry = "1";
+        if (CoverLocal && typeof CoverLocal.titleCoverFallbackUrl === "function" && title) {
+          var fb = CoverLocal.titleCoverFallbackUrl(title, "M");
+          if (fb && img.src !== fb) {
+            img.src = fb;
+            return;
+          }
+        }
+      },
+      true
+    );
     var sections = host.querySelectorAll(".halalit-home-shelf");
     for (var t = 0; t < sections.length; t++) {
       var section = sections[t];

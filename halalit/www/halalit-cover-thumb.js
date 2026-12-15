@@ -41,9 +41,23 @@
     );
   }
 
+  var coverDocCache = Object.create(null);
+  var coverDocInflight = Object.create(null);
+
+  function coverCacheKey(title, author) {
+    return normKey(title) + "|" + normKey(author);
+  }
+
+  function titleCoverFallbackUrl(title, size) {
+    var suffix = size === "L" ? "-L.jpg" : "-M.jpg";
+    var t = String(title || "").trim();
+    if (!t) return "";
+    return "https://covers.openlibrary.org/b/title/" + encodeURIComponent(t) + suffix;
+  }
+
   function buildSearchUrl(title, author) {
     var params = new URLSearchParams();
-    params.set("limit", "20");
+    params.set("limit", "12");
     params.set("fields", "key,title,author_name,cover_i,isbn,first_publish_year");
     var t = String(title || "").trim();
     var a = String(author || "").trim();
@@ -55,7 +69,7 @@
 
   function buildFallbackUrl(title, author) {
     var params = new URLSearchParams();
-    params.set("limit", "20");
+    params.set("limit", "12");
     params.set("fields", "key,title,author_name,cover_i,isbn,first_publish_year");
     var q = [String(title || "").trim(), String(author || "").trim()].filter(Boolean).join(" ").trim();
     if (!q) return null;
@@ -263,14 +277,7 @@
     return Policy.isEligibleForFamilyShelf(title, author, tier || null, shelfOpts || null);
   }
 
-  function fetchCoverDoc(title, author, fetchOpts) {
-    fetchOpts = fetchOpts || {};
-    if (
-      fetchOpts.requireEligible !== false &&
-      !shouldShowCoverThumb(title, author, fetchOpts.catalogHintTier || null, fetchOpts.shelfOpts || null)
-    ) {
-      return Promise.resolve(null);
-    }
+  function fetchCoverDocFromNetwork(title, author, fetchOpts) {
     if (!global.fetch) return Promise.resolve(null);
     var url = buildSearchUrl(title, author);
     if (!url) return Promise.resolve(null);
@@ -301,8 +308,38 @@
       });
   }
 
+  function fetchCoverDoc(title, author, fetchOpts) {
+    fetchOpts = fetchOpts || {};
+    if (
+      fetchOpts.requireEligible !== false &&
+      !shouldShowCoverThumb(title, author, fetchOpts.catalogHintTier || null, fetchOpts.shelfOpts || null)
+    ) {
+      return Promise.resolve(null);
+    }
+    var key = coverCacheKey(title, author);
+    if (Object.prototype.hasOwnProperty.call(coverDocCache, key)) {
+      return Promise.resolve(coverDocCache[key]);
+    }
+    if (coverDocInflight[key]) return coverDocInflight[key];
+    var p = fetchCoverDocFromNetwork(title, author, fetchOpts).then(
+      function (doc) {
+        coverDocCache[key] = doc;
+        delete coverDocInflight[key];
+        return doc;
+      },
+      function () {
+        coverDocCache[key] = null;
+        delete coverDocInflight[key];
+        return null;
+      }
+    );
+    coverDocInflight[key] = p;
+    return p;
+  }
+
   global.HalalitCoverThumb = {
     coverUrlFromDoc: coverUrlFromDoc,
+    titleCoverFallbackUrl: titleCoverFallbackUrl,
     thumbHtml: thumbHtml,
     shouldShowCoverThumb: shouldShowCoverThumb,
     shouldShowCoverThumbForHandVetted: shouldShowCoverThumbForHandVetted,

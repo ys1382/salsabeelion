@@ -925,6 +925,24 @@ def call_claude(title: str, author: str, is_graphic: bool, review_snippets: str 
     }
 
 
+def gemini_failure_allows_claude_fallback(gemini: dict[str, Any]) -> bool:
+    if gemini.get("ok"):
+        return False
+    err = str(gemini.get("error") or "")
+    msg = str(gemini.get("message") or "").lower()
+    if err in ("billing_exhausted", "quota_exhausted"):
+        return True
+    if err != "ai_http_error":
+        return False
+    return (
+        "402" in msg
+        or "resource_exhausted" in msg
+        or "depleted" in msg
+        or "quota" in msg
+        or "billing" in msg
+    )
+
+
 def fetch_review_snippets_fast(title: str, author: str, timeout_s: float = 2.5) -> dict[str, Any]:
     """Cap web review lookup so Gemini theme scan stays snappy for readers."""
     mode = os.environ.get("HALALIT_THEME_SCAN_WEB", "fast").strip().lower()
@@ -955,26 +973,40 @@ def call_theme_scan(title: str, author: str, is_graphic: bool) -> dict[str, Any]
         review_block = format_review_snippets_for_prompt(review.get("snippets") or [])
 
     gemini = call_gemini(title, author, is_graphic, review_block)
-    if not gemini.get("ok"):
+    scan = gemini
+    gemini_ok = bool(gemini.get("ok"))
+    claude_ok = False
+    claude_fallback = False
+    if not gemini_ok and gemini_failure_allows_claude_fallback(gemini) and ANTHROPIC_KEY:
+        claude = call_claude(title, author, is_graphic, review_block)
+        if claude.get("ok"):
+            scan = claude
+            claude_ok = True
+            claude_fallback = True
+    if not scan.get("ok"):
         return {
             "ok": False,
-            "error": gemini.get("error") or "ai_failed",
-            "message": gemini.get("message") or "Theme scan failed.",
+            "error": scan.get("error") or gemini.get("error") or "ai_failed",
+            "message": scan.get("message") or gemini.get("message") or "Theme scan failed.",
         }
+
+    provider = scan.get("provider") or ("gemini" if gemini_ok else "claude")
+    active_model = scan.get("model") or (MODEL if provider == "gemini" else CLAUDE_MODEL)
 
     out: dict[str, Any] = {
         "ok": True,
-        "themes": gemini.get("themes") or [],
-        "seriesNote": gemini.get("seriesNote") or "",
+        "themes": scan.get("themes") or [],
+        "seriesNote": scan.get("seriesNote") or "",
         "fanserviceSkipped": True,
         "dualScan": False,
-        "model": MODEL,
-        "geminiModel": MODEL,
-        "claudeModel": None,
-        "geminiOk": True,
-        "claudeOk": False,
-        "claudeSkipped": True,
-        "claudeSkipReason": "gemini_only_policy",
+        "model": active_model,
+        "geminiModel": MODEL if gemini_ok else None,
+        "claudeModel": CLAUDE_MODEL if claude_ok else None,
+        "geminiOk": gemini_ok,
+        "claudeOk": claude_ok,
+        "claudeFallback": claude_fallback,
+        "claudeSkipped": not claude_ok,
+        "claudeSkipReason": "gemini_billing_fallback" if claude_fallback else "gemini_only_policy",
         "reviewSearchUsed": bool(review.get("ok")),
         "reviewSearchProvider": review.get("provider"),
         "reviewSnippetCount": len(review.get("snippets") or []),
@@ -1011,6 +1043,15 @@ def call_gemini(title: str, author: str, is_graphic: bool, review_snippets: str 
             detail = e.read().decode("utf-8", errors="replace")[:400]
         except Exception:
             detail = str(e)
+        dl = detail.lower()
+        if e.code == 402 or ("resource_exhausted" in dl and "depleted" in dl):
+            return {
+                "ok": False,
+                "error": "billing_exhausted",
+                "message": "Gemini prepay credits are depleted on the server.",
+            }
+        if e.code == 429 and ("quota" in dl or "resource_exhausted" in dl):
+            return {"ok": False, "error": "quota_exhausted", "message": detail}
         return {"ok": False, "error": "ai_http_error", "message": detail}
     except Exception as e:
         return {"ok": False, "error": "ai_request_failed", "message": str(e)}

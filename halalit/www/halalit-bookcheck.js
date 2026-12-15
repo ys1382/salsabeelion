@@ -2020,6 +2020,9 @@
       if (isSettledHandHint(preHint, enteredTitle, enteredAuthor)) return false;
       if (aiResult && aiResult.ok) return false;
       if (aiResult && aiResult.error === "ai_unconfigured") return false;
+      if (aiResult && (aiResult.error === "billing_exhausted" || aiResult.error === "quota_exhausted")) {
+        return false;
+      }
       return true;
     }
 
@@ -2087,6 +2090,9 @@
       if (!statusEl) return;
       if (aiResult && aiResult.error === "ai_unconfigured") {
         statusEl.textContent = "Catalog done—AI theme scan is not set up on the server yet.";
+      } else if (aiResult && (aiResult.error === "billing_exhausted" || aiResult.error === "quota_exhausted")) {
+        statusEl.textContent =
+          "Catalog done—AI theme scan could not run (Gemini billing/quota). Hand-checked notes still apply.";
       } else if (catalogMeta.fromScanner && !(aiResult && aiResult.ok)) {
         statusEl.textContent =
           "Bookcheck finished, but Google theme scan did not run — the server may be offline or busy. Try again in a moment.";
