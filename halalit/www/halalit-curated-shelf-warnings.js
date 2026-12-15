@@ -195,10 +195,14 @@
  /\bvampire plagues?\b.*\blondon\b|\blondon\b.*\bvampire plagues?\b|\blondon,?\s*1850\b/i,
  authorRe: /rook|jeapes/i,
  requiresMagicOptIn: true,
+ requiresDeityMythologyOptIn: true,
+ requiresSubstanceOptIn: true,
  detail: bookNote("Vampire Plagues: London, 1850 (Sebastian Rook, book 1)", [
  "Hand-verified clean—book 1 only.",
  "Sebastian Rook is the name on the books. Ben Jeapes wrote this volume.",
- "Paranormal and undeath—Book Quest includes book 1 when otherwise clean; exclude magic in Advanced recommendations settings on the play page if needed.",
+ "Paranormal undeath and vampire “god” cult tones—exclude magic and/or deity/mythology in Advanced recommendations settings on the play page if needed.",
+ "Tavern scene—alcohol present but not the focus; exclude alcohol/drug mentions in Advanced settings if needed.",
+ "Heavier vampire peril—see category flags; not super gory or adult in owner recall.",
  "The rest of the series is not checked yet."
  ]),
  },
@@ -7246,6 +7250,30 @@
  familyNegativity: [
   "Positive family representation in owner recall—parents and home support the boys.",
   "Not an anti-family book."
+ ],
+ },
+ {
+ titleRe:
+ /\bvampire plagues?\b.*\blondon\b|\blondon\b.*\bvampire plagues?\b|\blondon,?\s*1850\b/i,
+ authorRe: /rook|jeapes|sebastian/i,
+ positiveRepresentation: [
+  "Orphan friends try to save London and lean on each other’s strengths—teamwork carries the mission.",
+  "No single moral sermon beyond that adventure bond in owner recall."
+ ],
+ language: [
+  "Owner pass—no foul or harsh language.",
+  "A tavern scene includes alcohol—not the focus of the book in owner recall."
+ ],
+ violence: [
+  "Paranormal vampire fiction—the vampire ruler is treated like a god; undeath and body takeover are central.",
+  "Heroes must defeat him with a potion after he takes over a victim’s body—fantasy horror, not real-world religion; preview deity/mythology comfort settings.",
+  "Quite a bit of vampire peril—not super gory or adult, but sustained scary beats in owner pass.",
+  "Flashback-weight material—one character recalls watching others succumb to vampire attack."
+ ],
+ romance: ["No romantic storyline or immodesty in owner pass."],
+ familyNegativity: [
+  "Found-family among orphan friends—not a strong parent-family arc on the page.",
+  "No anti-family message in owner recall."
  ],
  },
  {
