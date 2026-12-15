@@ -40,6 +40,11 @@
   }
 
   function coverThumb(title, author) {
+    var Art = global.HalalitHomeCoverArt;
+    if (Art && typeof Art.urlFor === "function") {
+      var baked = Art.urlFor(title, author);
+      if (baked) return baked.replace(/-L\.jpg$/i, "-S.jpg").replace(/-M\.jpg$/i, "-S.jpg");
+    }
     return "https://covers.openlibrary.org/b/title/" + encodeURIComponent(title) + "-S.jpg";
   }
 

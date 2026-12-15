@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build halalit-home-cover-art.js — baked Open Library cover URLs for home shelves.
+ * Build halalit-home-cover-art.js + bulk catalog pins (Open Library covers).
  * Run from repo root: node halalit/scripts/build-home-cover-art.mjs
  */
 import fs from "fs";
@@ -12,18 +12,44 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "../..");
 const suggestsPath = path.join(root, "halalit/www/halalit-suggests-data.js");
 const pinsPath = path.join(root, "halalit/www/halalit-catalog-pins.js");
-const outPath = path.join(root, "halalit/www/halalit-home-cover-art.js");
+const outCoverPath = path.join(root, "halalit/www/halalit-home-cover-art.js");
 
-function normKey(title, author) {
-  return `${String(title || "")
+const HOME_POPULAR = [
+  { title: "Harry Potter and the Sorcerer's Stone", author: "J. K. Rowling" },
+  { title: "The Hobbit", author: "J. R. R. Tolkien" },
+  { title: "Charlotte's Web", author: "E. B. White" },
+  { title: "The Girl Who Drank the Moon", author: "Kelly Barnhill" },
+  { title: "Fablehaven", author: "Brandon Mull" },
+  { title: "The Lion, the Witch and the Wardrobe", author: "C. S. Lewis" },
+  { title: "Ameena's Ramadan Diary", author: "Sara Kabil" },
+  { title: "Where the Wild Things Are", author: "Maurice Sendak" },
+  { title: "The Berenstain Bears and the Messy Room", author: "Stan and Jan Berenstain" },
+  { title: "Fortunately, the Milk", author: "Neil Gaiman" },
+  { title: "Ramona and Her Father", author: "Beverly Cleary" },
+  { title: "Spirit Animals", author: "Scholastic" },
+  { title: "Chronicles of Prydain", author: "Lloyd Alexander" },
+  { title: "Artemis Fowl", author: "Eoin Colfer" },
+  { title: "Green Deen", author: "Ibrahim Abdul-Matin" },
+  { title: "To Kill a Mockingbird", author: "Harper Lee" },
+  { title: "Pax", author: "Sara Pennypacker" },
+  { title: "The Lorax", author: "Dr. Seuss" },
+  { title: "Guess How Much I Love You", author: "Sam McBratney" },
+  { title: "Winnie-the-Pooh", author: "A. A. Milne" },
+  { title: "Matilda", author: "Roald Dahl" },
+  { title: "Echo Mountain", author: "Lauren Wolk" },
+  { title: "Pay Attention, Carter Jones", author: "Gary D. Schmidt" },
+];
+
+function normKey(s) {
+  return String(s || "")
     .toLowerCase()
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[^a-z0-9]+/g, " ")
-    .trim()}|${String(author || "")
-    .toLowerCase()
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()}`;
+    .trim();
+}
+
+function normKeyTitleAuthor(title, author) {
+  return `${normKey(title)}|${normKey(author)}`;
 }
 
 function loadPool() {
@@ -35,16 +61,18 @@ function loadPool() {
   return Data.flattenPool();
 }
 
-function loadPinFilter() {
-  const code = fs.readFileSync(pinsPath, "utf8").replace(/globalThis/g, "global");
-  const sandbox = { global: {} };
-  vm.runInNewContext(code, sandbox);
-  return sandbox.global.HalalitCatalogPins;
+function loadManualPinQueries() {
+  const manual = fs.readFileSync(pinsPath, "utf8").split("/* AUTO-PINS-START")[0];
+  const set = new Set();
+  const re = /queryExactNorm:\s*"([^"]+)"/g;
+  let m;
+  while ((m = re.exec(manual))) set.add(m[1]);
+  return set;
 }
 
 function titleScore(q, c) {
-  const qn = normKey(q, "").split("|")[0];
-  const cn = normKey(c, "").split("|")[0];
+  const qn = normKey(q);
+  const cn = normKey(c);
   if (!qn || !cn) return 0;
   if (cn === qn) return 100;
   if (cn.includes(qn) || qn.includes(cn)) return 84;
@@ -56,12 +84,12 @@ function titleScore(q, c) {
 }
 
 function authorScore(qAuthor, doc) {
-  const q = normKey("", qAuthor).split("|")[1];
+  const q = normKey(qAuthor);
   if (!q) return 0;
   const names = doc.author_name || [];
   let best = 0;
   for (const n of names) {
-    const a = normKey("", n).split("|")[1];
+    const a = normKey(n);
     if (!a) continue;
     if (a === q) best = Math.max(best, 100);
     else if (a.includes(q) || q.includes(a)) best = Math.max(best, 86);
@@ -69,18 +97,21 @@ function authorScore(qAuthor, doc) {
   return best;
 }
 
-function newestCatalogYear(doc, Pins) {
-  if (Pins?.newestCatalogYear) return Pins.newestCatalogYear(doc);
-  const py = doc?.publish_year;
-  if (Array.isArray(py) && py.length) {
-    let max = 0;
-    for (const y of py) {
-      if (typeof y === "number" && y > 0 && y < 3000 && y > max) max = y;
-    }
-    if (max) return max;
-  }
-  const y = doc?.first_publish_year;
-  return typeof y === "number" && y > 0 && y < 3000 ? y : 0;
+function normalizeOlTitle(doc) {
+  let t = doc?.title;
+  if (Array.isArray(t)) t = t[0];
+  return String(t || "").trim();
+}
+
+function authorNeedle(author) {
+  const parts = normKey(author).split(" ").filter((w) => w.length >= 3);
+  if (!parts.length) return normKey(author).split(" ")[0] || "x";
+  return parts[parts.length - 1];
+}
+
+function pinIdFromQuery(qn) {
+  const slug = qn.replace(/\s+/g, "-").slice(0, 48);
+  return `auto-${slug}`;
 }
 
 async function coverUrlIsPlaceholder(url) {
@@ -116,14 +147,8 @@ function coverUrlFromDoc(doc, size) {
 const JUNK_DOC_TITLE_RE =
   /\bmagazine\b|\bjournal\b|\bcompanion\b|\bmuggle\b|\bcritical\b|\banalysis\s+of\b|\bcollector\b|\bessay\b|\bstudy\s+guide\b/i;
 
-function rankDocs(docs, title, author, Pins) {
-  let list = docs.slice();
-  let pinnedFirst = null;
-  if (Pins?.filterCatalogDocs) {
-    const pack = Pins.filterCatalogDocs(list, title, author);
-    list = pack.docs || list;
-    if (pack.pinned && list[0]) pinnedFirst = list[0];
-  }
+function rankDocs(docs, title, author) {
+  const list = docs.slice();
   const scored = [];
   const seen = new Set();
   for (const d of list) {
@@ -136,17 +161,11 @@ function rankDocs(docs, title, author, Pins) {
     const ts = titleScore(title, d.title);
     const as = authorScore(author, d);
     const score = ts + as * 0.35;
-    const y = newestCatalogYear(d, Pins);
-    scored.push({ d, score, y });
+    scored.push({ d, score });
   }
-  scored.sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    return b.y - a.y;
-  });
+  scored.sort((a, b) => b.score - a.score);
   const out = [];
-  if (pinnedFirst) out.push(pinnedFirst);
   for (const row of scored) {
-    if (pinnedFirst && row.d === pinnedFirst) continue;
     if (row.score >= 65 || !out.length) out.push(row.d);
   }
   for (const row of scored) {
@@ -155,19 +174,22 @@ function rankDocs(docs, title, author, Pins) {
   return out;
 }
 
-async function resolveCoverUrl(docs, title, author, Pins) {
-  const candidates = rankDocs(docs, title, author, Pins);
+async function resolvePickedDoc(docs, title, author) {
+  const candidates = rankDocs(docs, title, author);
   for (const picked of candidates) {
     const url = coverUrlFromDoc(picked, "L");
-    if (url && !(await coverUrlIsPlaceholder(url))) return url;
+    if (url && !(await coverUrlIsPlaceholder(url))) return { doc: picked, url };
   }
-  return "";
+  return { doc: candidates[0] || null, url: "" };
 }
 
 async function fetchDocs(title, author) {
   const params = new URLSearchParams();
   params.set("limit", "20");
-  params.set("fields", "key,title,author_name,cover_i,isbn,first_publish_year,publish_year,edition_count");
+  params.set(
+    "fields",
+    "key,title,author_name,cover_i,isbn,first_publish_year,publish_year,edition_count",
+  );
   params.set("title", title);
   if (author) params.set("author", author);
   const url = `https://openlibrary.org/search.json?${params}`;
@@ -177,40 +199,92 @@ async function fetchDocs(title, author) {
   return data.docs || [];
 }
 
-const POPULAR = [
-  { title: "Harry Potter and the Sorcerer's Stone", author: "J. K. Rowling" },
-  { title: "The Hobbit", author: "J. R. R. Tolkien" },
-  { title: "The Lion, the Witch and the Wardrobe", author: "C. S. Lewis" },
-  { title: "Ameena's Ramadan Diary", author: "Sara Kabil" },
-  { title: "Artemis Fowl", author: "Eoin Colfer" },
-];
+function formatPin(pin) {
+  const lines = ["    {"];
+  lines.push(`      id: ${JSON.stringify(pin.id)},`);
+  lines.push(`      queryExactNorm: ${JSON.stringify(pin.queryExactNorm)},`);
+  lines.push(`      docTitleExactNorm: ${JSON.stringify(pin.docTitleExactNorm)},`);
+  lines.push(`      authorNeedle: ${JSON.stringify(pin.authorNeedle)},`);
+  if (pin.preferIsbns?.length) {
+    lines.push(`      preferIsbns: ${JSON.stringify(pin.preferIsbns)},`);
+  }
+  if (pin.preferCoverI != null) {
+    lines.push(`      preferCoverI: ${pin.preferCoverI},`);
+  }
+  lines.push("    },");
+  return lines.join("\n");
+}
+
+function spliceAutoPins(pinsSource, autoBlock) {
+  const start = "/* AUTO-PINS-START";
+  const end = "/* AUTO-PINS-END */";
+  const i0 = pinsSource.indexOf(start);
+  const i1 = pinsSource.indexOf(end);
+  if (i0 === -1 || i1 === -1) throw new Error("AUTO-PINS markers missing in halalit-catalog-pins.js");
+  const before = pinsSource.slice(0, i0);
+  const after = pinsSource.slice(i1);
+  return (
+    before +
+    start +
+      " — regenerate: node halalit/scripts/build-home-cover-art.mjs */\n" +
+      autoBlock +
+    after
+  );
+}
 
 async function main() {
-  const Pins = loadPinFilter();
+  const manualQueries = loadManualPinQueries();
   const pool = loadPool();
   const seen = new Set();
   const books = [];
-  for (const row of [...POPULAR, ...pool]) {
-    const k = normKey(row.title, row.author);
+  for (const row of [...HOME_POPULAR, ...pool]) {
+    const k = normKeyTitleAuthor(row.title, row.author);
     if (seen.has(k)) continue;
     seen.add(k);
     books.push(row);
   }
 
   const urls = {};
+  const autoPins = [];
+
   for (let i = 0; i < books.length; i++) {
     const b = books[i];
-    const k = normKey(b.title, b.author);
+    const k = normKeyTitleAuthor(b.title, b.author);
+    const qn = normKey(b.title);
     process.stderr.write(`[${i + 1}/${books.length}] ${b.title}\n`);
     try {
       const docs = await fetchDocs(b.title, b.author);
-      let url = await resolveCoverUrl(docs, b.title, b.author, Pins);
+      let { doc: picked, url } = await resolvePickedDoc(docs, b.title, b.author);
       if (!url) {
         const fallback = `https://covers.openlibrary.org/b/title/${encodeURIComponent(b.title)}-L.jpg`;
         if (!(await coverUrlIsPlaceholder(fallback))) url = fallback;
         else url = fallback;
       }
       urls[k] = url;
+
+      if (!manualQueries.has(qn)) {
+        const docTitle = picked ? normKey(normalizeOlTitle(picked)) : qn;
+        const pin = {
+          id: pinIdFromQuery(qn),
+          queryExactNorm: qn,
+          docTitleExactNorm: docTitle || qn,
+          authorNeedle: authorNeedle(b.author),
+        };
+        if (picked && picked.cover_i != null && picked.cover_i === picked.cover_i) {
+          pin.preferCoverI = picked.cover_i;
+        } else {
+          const idMatch = String(url).match(/\/b\/id\/(\d+)/);
+          if (idMatch) pin.preferCoverI = parseInt(idMatch[1], 10);
+        }
+        if (picked) {
+          const isbns = (picked.isbn || [])
+            .map((x) => String(x).replace(/[^0-9Xx]/g, ""))
+            .filter((x) => x.length === 10 || x.length === 13)
+            .slice(0, 3);
+          if (isbns.length) pin.preferIsbns = isbns;
+        }
+        autoPins.push(pin);
+      }
     } catch {
       urls[k] =
         `https://covers.openlibrary.org/b/title/${encodeURIComponent(b.title)}-L.jpg`;
@@ -218,7 +292,7 @@ async function main() {
     await new Promise((r) => setTimeout(r, 120));
   }
 
-  const body = `/**
+  const coverBody = `/**
  * Halalit — baked home shelf cover URLs (regenerate: node halalit/scripts/build-home-cover-art.mjs).
  */
 (function (global) {
@@ -240,8 +314,15 @@ async function main() {
   global.HalalitHomeCoverArt = { bookKey: bookKey, urlFor: urlFor, URLS: URLS };
 })(typeof window !== "undefined" ? window : this);
 `;
-  fs.writeFileSync(outPath, body);
-  process.stderr.write(`Wrote ${outPath} (${Object.keys(urls).length} covers)\\n`);
+  fs.writeFileSync(outCoverPath, coverBody);
+
+  const autoBlock = autoPins.map((p) => formatPin(p)).join("\n");
+  const pinsSource = fs.readFileSync(pinsPath, "utf8");
+  fs.writeFileSync(pinsPath, spliceAutoPins(pinsSource, autoBlock));
+
+  process.stderr.write(
+    `Wrote ${outCoverPath} (${Object.keys(urls).length} covers), ${autoPins.length} auto pins\\n`,
+  );
 }
 
 main().catch((e) => {

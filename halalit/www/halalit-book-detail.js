@@ -59,15 +59,25 @@
     return VS.resolveVetSource(title, author, hint && hint.tier, { aiScanOk: !!aiOk });
   }
 
-  function coverUrl(doc) {
+  function bakedCoverUrl(title, author) {
+    var Art = global.HalalitHomeCoverArt;
+    if (Art && typeof Art.urlFor === "function") {
+      var u = Art.urlFor(title, author);
+      if (u) return u.replace(/-L\.jpg$/i, "-M.jpg");
+    }
+    return "";
+  }
+
+  function coverUrl(doc, title, author) {
     var Thumb = global.HalalitCoverThumb;
     if (Thumb && typeof Thumb.coverUrlFromDoc === "function") {
-      return Thumb.coverUrlFromDoc(doc) || "";
+      var fromDoc = Thumb.coverUrlFromDoc(doc) || "";
+      if (fromDoc) return fromDoc;
     }
     if (doc && doc.cover_i) {
       return "https://covers.openlibrary.org/b/id/" + doc.cover_i + "-M.jpg";
     }
-    return "";
+    return bakedCoverUrl(title, author);
   }
 
   function isbnFromDoc(doc) {
@@ -119,7 +129,7 @@
     }
     if (!auth && author) auth = author;
     var isbn = isbnFromDoc(doc);
-    var url = coverUrl(doc);
+    var url = coverUrl(doc, title, author);
     var coverInner = url
       ? '<img src="' + esc(url) + '" alt="" />'
       : '<span aria-hidden="true">📖</span>';
@@ -165,9 +175,16 @@
       mount.innerHTML = '<p class="muted">No book specified. <a href="./index.html#bookcheck">Look up a book</a>.</p>';
       return;
     }
-    mount.innerHTML = '<p class="halalit-book-page__status">Loading book…</p>';
     var title = q.title;
     var author = q.author;
+    var earlyCover = bakedCoverUrl(title, author);
+    mount.innerHTML = earlyCover
+      ? '<div class="halalit-book-page__header halalit-book-page__header--loading">' +
+        '<div class="halalit-book-page__cover"><img src="' +
+        (global.HalalitBookPage ? global.HalalitBookPage.escapeHtml(earlyCover) : earlyCover) +
+        '" alt="" /></div>' +
+        '<div><p class="halalit-book-page__status muted">Loading notes…</p></div></div>'
+      : '<p class="halalit-book-page__status">Loading book…</p>';
     var VS = global.HalalitBookcheckVetSource;
     var hand =
       VS && typeof VS.resolveHandVetHint === "function" ? VS.resolveHandVetHint(title, author) : null;

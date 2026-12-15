@@ -187,6 +187,11 @@
   };
 
   function knownCoverUrl(title, author) {
+    var Art = global.HalalitHomeCoverArt;
+    if (Art && typeof Art.urlFor === "function") {
+      var baked = Art.urlFor(title, author);
+      if (baked) return baked.replace(/-L\.jpg$/i, "-M.jpg");
+    }
     return KNOWN_COVERS[coverKey(title, author)] || "";
   }
 
