@@ -1706,6 +1706,7 @@
  {
  titleRe: /\bjinx\b|\bjinx'?s magic\b|\bjinx'?s fire\b/i,
  authorRe: /blackwood|sage/i,
+ requireAuthor: true,
  requiresMagicOptIn: true,
  detail: bookNote("Jinx (Sage Blackwood, trilogy)", [
  "Hand-verified clean across the trilogy.",
@@ -7580,6 +7581,7 @@
  var e = VERIFIED_CLEAN[i];
  if (!e.titleRe.test(tl)) continue;
  if (e.requireAuthor && !al) continue;
+ if (e.authorRe && !al) continue;
  if (e.authorRe && al && !e.authorRe.test(al)) continue;
  return {
  tier: "verified_clean",

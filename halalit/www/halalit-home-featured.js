@@ -42,32 +42,6 @@
     { id: "adult", heading: "Older teens & adults", band: BAND.older_teen_adult },
   ];
 
-  var COVER_FETCH_OPTS = { requireEligible: false };
-  var COVER_PARALLEL = 3;
-  var coverWaitQueue = [];
-  var coverActive = 0;
-
-  function runCoverQueued(task) {
-    return new Promise(function (resolve) {
-      function start() {
-        coverActive += 1;
-        Promise.resolve()
-          .then(task)
-          .then(resolve, function () {
-            resolve();
-          })
-          .then(function () {
-            coverActive -= 1;
-            if (coverWaitQueue.length) {
-              coverWaitQueue.shift()();
-            }
-          });
-      }
-      if (coverActive < COVER_PARALLEL) start();
-      else coverWaitQueue.push(start);
-    });
-  }
-
   function normKeyPart(s) {
     return String(s || "")
       .toLowerCase()
@@ -166,6 +140,28 @@
     return rows;
   }
 
+  function canonicalRow(b) {
+    var Data = global.HalalitSuggestsData;
+    if (Data && typeof Data.canonicalBook === "function") {
+      var c = Data.canonicalBook(b.title, b.author);
+      if (c && c.title) return { title: c.title, author: c.author || b.author || "" };
+    }
+    return b;
+  }
+
+  function bakedCoverUrl(title, author) {
+    var Art = global.HalalitHomeCoverArt;
+    if (Art && typeof Art.urlFor === "function") {
+      var direct = Art.urlFor(title, author);
+      if (direct) return direct;
+    }
+    var Cover = global.HalalitCoverThumb;
+    if (Cover && typeof Cover.titleCoverFallbackUrl === "function") {
+      return Cover.titleCoverFallbackUrl(title, "L");
+    }
+    return "";
+  }
+
   function renderCoverLink(b, coverUrl, Page) {
     var href = Page ? Page.urlForBook(b.title, b.author) : "#";
     var titleAttr = Page ? Page.escapeHtml(b.title) : b.title;
@@ -173,7 +169,7 @@
       coverUrl
         ? '<img class="halalit-cover-thumb__img halalit-home-shelf__img" src="' +
           (Page ? Page.escapeHtml(coverUrl) : coverUrl) +
-          '" alt="" width="140" height="210" loading="lazy" decoding="async" referrerpolicy="no-referrer" />'
+          '" alt="" width="140" height="210" loading="eager" decoding="async" referrerpolicy="no-referrer" />'
         : '<span class="halalit-home-shelf__placeholder" aria-hidden="true">📖</span>';
     return (
       '<a href="' +
@@ -188,50 +184,21 @@
     );
   }
 
-  function paintRow(track, books, Page, Cover, onDone) {
+  function paintRow(track, books, Page, onDone) {
     if (!books.length) {
       track.innerHTML =
         '<p class="muted halalit-home-shelf__empty">More hand-checked titles coming soon.</p>';
       if (onDone) onDone();
       return;
     }
-    track.innerHTML = books
-      .map(function () {
-        return '<span class="halalit-home-shelf__slot muted">…</span>';
-      })
-      .join("");
-    var pending = books.length;
-    function doneOne() {
-      pending -= 1;
-      if (pending <= 0 && onDone) onDone();
-    }
-    books.forEach(function (b, idx) {
-      var slot = track.children[idx];
-      if (!slot) {
-        doneOne();
-        return;
-      }
-      function paint(url) {
-        slot.outerHTML = renderCoverLink(b, url, Page);
-        doneOne();
-      }
-      if (Cover && typeof Cover.fetchCoverDoc === "function") {
-        runCoverQueued(function () {
-          return Cover.fetchCoverDoc(b.title, b.author, COVER_FETCH_OPTS).then(function (doc) {
-            var url =
-              doc && typeof Cover.coverUrlFromDoc === "function"
-                ? Cover.coverUrlFromDoc(doc, "M")
-                : null;
-            if (!url && typeof Cover.titleCoverFallbackUrl === "function") {
-              url = Cover.titleCoverFallbackUrl(b.title, "M");
-            }
-            paint(url);
-          });
-        });
-      } else {
-        paint(null);
-      }
-    });
+  var html = "";
+  for (var i = 0; i < books.length; i++) {
+    var row = canonicalRow(books[i]);
+    var url = bakedCoverUrl(row.title, row.author);
+    html += renderCoverLink(row, url, Page);
+  }
+  track.innerHTML = html;
+  if (onDone) onDone();
   }
 
   function scrollStep(track) {
@@ -304,7 +271,6 @@
       exclude[bookKey(popular[i].title, popular[i].author)] = true;
     }
     var Page = global.HalalitBookPage;
-    var Cover = global.HalalitCoverThumb;
     var html = "";
     for (var r = 0; r < ROWS.length; r++) {
       var row = ROWS[r];
@@ -342,7 +308,7 @@
       var rowId = track.getAttribute("data-row");
       var list = rowId === "popular" ? popular : booksForBand(pool, trackToBand(rowId), exclude);
       wireShelfNav(section);
-      paintRow(track, list, Page, Cover, function () {
+      paintRow(track, list, Page, function () {
         updateNavState(section);
       });
     }

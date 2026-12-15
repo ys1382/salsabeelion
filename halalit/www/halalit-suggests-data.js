@@ -435,6 +435,54 @@
     },
   ];
 
+  function normKeyPart(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/[\u2018\u2019]/g, "'");
+  }
+
+  function bookKey(title, author) {
+    return normKeyPart(title) + "|" + normKeyPart(author);
+  }
+
+  /**
+   * Canonical display title/author from the hand-vetted browse pool (fixes casing and short titles).
+   * @returns {{ title: string, author: string }|null}
+   */
+  function canonicalBook(title, author) {
+    var rawTitle = String(title || "").trim();
+    var rawAuthor = String(author || "").trim();
+    if (!rawTitle) return null;
+    var pool = flattenPool();
+    for (var i = 0; i < pool.length; i++) {
+      if (bookKey(pool[i].title, pool[i].author) === bookKey(rawTitle, rawAuthor)) {
+        return { title: pool[i].title, author: pool[i].author || rawAuthor };
+      }
+    }
+    var matches = [];
+    for (var j = 0; j < pool.length; j++) {
+      if (normKeyPart(pool[j].title) !== normKeyPart(rawTitle)) continue;
+      if (rawAuthor && pool[j].author && normKeyPart(pool[j].author).indexOf(normKeyPart(rawAuthor)) === -1) {
+        continue;
+      }
+      matches.push(pool[j]);
+    }
+    if (matches.length === 1) {
+      return { title: matches[0].title, author: matches[0].author || rawAuthor };
+    }
+    if (rawAuthor) {
+      for (var m = 0; m < matches.length; m++) {
+        if (normKeyPart(matches[m].author).indexOf(normKeyPart(rawAuthor)) !== -1) {
+          return { title: matches[m].title, author: matches[m].author || rawAuthor };
+        }
+      }
+    }
+    if (matches.length) {
+      return { title: matches[0].title, author: rawAuthor || matches[0].author || "" };
+    }
+    return { title: rawTitle, author: rawAuthor };
+  }
+
   /** Deduped hand-vetted browse pool (standalones + series volumes). */
   function flattenPool() {
     var out = [];
@@ -480,5 +528,7 @@
     SPOTLIGHT_COUNT: 12,
     SEE_MORE_PAGE: 24,
     flattenPool: flattenPool,
+    canonicalBook: canonicalBook,
+    bookKey: bookKey,
   };
 })(typeof window !== "undefined" ? window : globalThis);

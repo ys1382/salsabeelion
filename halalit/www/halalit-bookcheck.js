@@ -746,9 +746,35 @@
     return false;
   }
 
-  function matchButtonLabel(doc) {
+  function effectiveAuthorLine(catalogAuthor, enteredAuthor) {
+    var c = String(catalogAuthor || "").trim();
+    var e = String(enteredAuthor || "").trim();
+    return c || e;
+  }
+
+  function displayTitleAuthor(enteredTitle, enteredAuthor, catalogTitle, catalogAuthor) {
+    var VS = global.HalalitBookcheckVetSource;
+    var canon =
+      VS && typeof VS.canonicalBarcodeBook === "function"
+        ? VS.canonicalBarcodeBook(enteredTitle || catalogTitle, enteredAuthor || catalogAuthor)
+        : null;
+    var Data = global.HalalitSuggestsData;
+    if (Data && typeof Data.canonicalBook === "function") {
+      var row = Data.canonicalBook(
+        (canon && canon.title) || enteredTitle || catalogTitle,
+        (canon && canon.author) || enteredAuthor || catalogAuthor
+      );
+      if (row && row.title) canon = row;
+    }
+    return {
+      title: (canon && canon.title) || catalogTitle || enteredTitle || "",
+      author: effectiveAuthorLine(catalogAuthor, (canon && canon.author) || enteredAuthor),
+    };
+  }
+
+  function matchButtonLabel(doc, enteredAuthor) {
     var ttl = normalizeOlTitle(doc) || "Untitled";
-    var auth = authorLine(doc) || "author unknown";
+    var auth = effectiveAuthorLine(authorLine(doc), enteredAuthor) || "author unknown";
     var yr = doc && doc.first_publish_year;
     if (yr && yr === yr) return ttl + " — " + auth + " (" + String(yr) + ")";
     return ttl + " — " + auth;
@@ -2772,8 +2798,9 @@
         }
       );
       applyCompactReportFlags();
-      catalogMeta.matchedTitle = ttl;
-      catalogMeta.matchedAuthor = auth;
+      var display = displayTitleAuthor(enteredTitle, enteredAuthor, ttl, auth);
+      catalogMeta.matchedTitle = display.title || ttl;
+      catalogMeta.matchedAuthor = display.author || effectiveAuthorLine(auth, enteredAuthor);
       var CoverMeta = global.HalalitCoverThumb;
       var PolicyCover = global.HalalitFamilyShelfPolicy;
       var shelfOptsCover = PolicyCover ? bookcheckShelfOpts(PolicyCover) : null;
@@ -2819,7 +2846,10 @@
       if (VSdoc && typeof VSdoc.resolveAiStagingHint === "function") {
         aiPreHint = VSdoc.resolveAiStagingHint(enteredTitle, enteredAuthor);
       }
-      if (titleIn && ttl && shouldSyncCatalogTitle(enteredTitle, ttl)) titleIn.value = ttl;
+      if (titleIn && ttl && shouldSyncCatalogTitle(enteredTitle, ttl)) {
+        var dispSync = displayTitleAuthor(enteredTitle, enteredAuthor, ttl, auth);
+        titleIn.value = dispSync.title || ttl;
+      }
       var canonDoc =
         VSdoc && typeof VSdoc.canonicalBarcodeBook === "function"
           ? VSdoc.canonicalBarcodeBook(enteredTitle, enteredAuthor)
@@ -3015,7 +3045,10 @@
       var Cover = global.HalalitCoverThumb;
 
       function appendCard(ttl, auth, doc) {
-        var displayAuth = auth || "Author unknown";
+        var disp = displayTitleAuthor(queryTitle, queryAuthor, ttl, auth);
+        ttl = disp.title || ttl;
+        auth = disp.author || auth;
+        var displayAuth = auth || queryAuthor || "Author unknown";
         var ageLine = ageBandLabel(ttl, auth || queryAuthor);
         var vetLine = vetStatusLine(ttl, auth || queryAuthor, doc);
         var href = Page && Page.urlForBook ? Page.urlForBook(ttl, auth) : "#";

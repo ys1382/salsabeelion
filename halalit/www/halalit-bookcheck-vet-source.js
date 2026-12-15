@@ -79,6 +79,19 @@
         author: /mull/i.test(foldAccents(latin || a)) ? latin || "Brandon Mull" : latin || a,
       };
     }
+    if (/^\s*jinx\s*$/i.test(foldAccents(t).trim()) && /blackwood|sage/i.test(blob)) {
+      return { title: "Jinx", author: "Sage Blackwood" };
+    }
+    if (/\bthis totally bites\b/i.test(foldAccents(t)) && /ames|ruth/i.test(blob)) {
+      return { title: "This Totally Bites!", author: "Ruth Ames" };
+    }
+    var Data = global.HalalitSuggestsData;
+    if (Data && typeof Data.canonicalBook === "function") {
+      var canon = Data.canonicalBook(t, a || latin);
+      if (canon && canon.title) {
+        return { title: canon.title, author: canon.author || latin || a };
+      }
+    }
     if (latin && latin !== a) {
       return { title: t, author: latin };
     }

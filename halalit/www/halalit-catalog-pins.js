@@ -125,6 +125,25 @@
       authorNeedle: "christopher",
       altDocTitleNorms: ["white mountains"],
     },
+    {
+      id: "jinx",
+      queryExactNorm: "jinx",
+      docTitleExactNorm: "jinx",
+      authorNeedle: "blackwood",
+      authorExcludeRe: /cabot|meg\s*cabot/i,
+      rejectDocTitleRe: /\bgraphic\b|\bcomic\b/i,
+      preferIsbns: ["9780062129901", "0062129900"],
+      preferCoverI: 7222246,
+    },
+    {
+      id: "this-totally-bites",
+      queryExactNorm: "this totally bites",
+      docTitleExactNorm: "this totally bites",
+      authorNeedle: "ames",
+      authorExcludeRe: /friedman/i,
+      altDocTitleNorms: ["this totally bites poison apple 2"],
+      preferCoverI: 10545226,
+    },
   ];
 
   function queryWantsNonMainEdition(queryTitle) {
@@ -260,17 +279,23 @@
       }
     }
     var best = matches[0];
-    var bestYear = matches[0].first_publish_year;
-    if (bestYear == null || bestYear !== bestYear) bestYear = 9999;
+    var bestYear = publishYearForPick(matches[0]);
     for (var j = 1; j < matches.length; j++) {
-      var y = matches[j].first_publish_year;
-      if (y == null || y !== y) continue;
-      if (y < bestYear) {
+      var y = publishYearForPick(matches[j]);
+      if (y > bestYear) {
         bestYear = y;
         best = matches[j];
       }
     }
     return best;
+  }
+
+  function publishYearForPick(doc) {
+    var y = doc && doc.first_publish_year;
+    if (typeof y === "number" && y > 0 && y < 3000) return y;
+    var ed = doc && doc.edition_count;
+    if (typeof ed === "number" && ed > 0) return ed;
+    return 0;
   }
 
   /**

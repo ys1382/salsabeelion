@@ -111,6 +111,13 @@
     }
     var ttl = doc ? normalizeOlTitle(doc) : title;
     var auth = doc ? authorLine(doc) : author;
+    var VSdisp = global.HalalitBookcheckVetSource;
+    if (VSdisp && typeof VSdisp.canonicalBarcodeBook === "function") {
+      var canon = VSdisp.canonicalBarcodeBook(title || ttl, author || auth);
+      if (canon && canon.title) ttl = canon.title;
+      if (canon && canon.author) auth = canon.author || auth;
+    }
+    if (!auth && author) auth = author;
     var isbn = isbnFromDoc(doc);
     var url = coverUrl(doc);
     var coverInner = url
