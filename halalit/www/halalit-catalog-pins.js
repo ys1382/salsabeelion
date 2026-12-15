@@ -28,7 +28,7 @@
 
   /** Catalog row is a tie-in / art book / comic — not the main novel for a pin. */
   var NON_MAIN_DOC_TITLE_RE =
-    /\bcoloring\b|\bcolouring\b|\bactivity\s+book\b|\bworkbook\b|\bstudy\s+guide\b|\baudiobook\b|\bfilm\s+comic\b|\bfilm\s+comics\b|\bpicture\s+book\b|\bgraphic\s+novel\b|\bcomic\s+adaptation\b|\bthe\s+art\s+of\b|\bsketchbook\b|\bart\s+book\b|\bvolume\s+\d+\b|\bvol\.?\s*\d+\b|\bpaperback,\s*reprint\b|\bby\s+hayao\s+miyazaki\b/i;
+    /\bcoloring\b|\bcolouring\b|\bactivity\s+book\b|\bworkbook\b|\bstudy\s+guide\b|\baudiobook\b|\bfilm\s+comic\b|\bfilm\s+comics\b|\bpicture\s+book\b|\bgraphic\s+novel\b|\bcomic\s+adaptation\b|\bthe\s+art\s+of\b|\bsketchbook\b|\bart\s+book\b|\bvolume\s+\d+\b|\bvol\.?\s*\d+\b|\bpaperback,\s*reprint\b|\bby\s+hayao\s+miyazaki\b|\bmagazine\b|\bjournal\b|\bcompanion\b|\bcritical\s+essay\b|\banalysis\s+of\b|\bmuggle\b|\bcollector'?s\b|\bbehind\s+the\s+scenes\b/i;
 
   /**
    * @typedef {object} CatalogPin
@@ -124,6 +124,17 @@
       docTitleExactNorm: "the white mountains",
       authorNeedle: "christopher",
       altDocTitleNorms: ["white mountains"],
+    },
+    {
+      id: "harry-potter-sorcerers-stone",
+      queryExactNorm: "harry potter and the sorcerer s stone",
+      docTitleExactNorm: "harry potter and the sorcerer s stone",
+      authorNeedle: "rowling",
+      authorExcludeRe: /adaptation|study|coloring|magazine|muggle|companion/i,
+      rejectDocTitleRe: /magazine|muggle|companion|critical|analysis|guide|essay|collector/i,
+      altDocTitleNorms: ["harry potter and the philosopher s stone"],
+      preferIsbns: ["9780590353427", "059035342X", "9781338596702"],
+      preferCoverI: 8739161,
     },
     {
       id: "jinx",

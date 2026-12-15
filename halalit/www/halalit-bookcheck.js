@@ -854,17 +854,6 @@
     return null;
   }
 
-  function fillImplicitAuthorForHandVet(title, enteredAuthor) {
-    var auth = String(enteredAuthor || "").trim();
-    if (auth) return auth;
-    var VS = global.HalalitBookcheckVetSource;
-    if (!VS || typeof VS.resolveImplicitAuthor !== "function") return "";
-    var imp = VS.resolveImplicitAuthor(title, "");
-    if (!imp) return "";
-    if (authorIn) authorIn.value = imp;
-    return imp;
-  }
-
   /** Hand-vetted or owner curated WARNINGS — skip extra catalog/AI pass. */
   function isSettledHandHint(hint, title, author) {
     if (handVetHintFor(title, author)) return true;
@@ -3128,6 +3117,17 @@
         var doc = scoredRows[gi].doc;
         appendCard(normalizeOlTitle(doc), authorLine(doc), doc);
       }
+    }
+
+    function fillImplicitAuthorForHandVet(title, enteredAuthor) {
+      var auth = String(enteredAuthor || "").trim();
+      if (auth) return auth;
+      var VS = global.HalalitBookcheckVetSource;
+      if (!VS || typeof VS.resolveImplicitAuthor !== "function") return "";
+      var imp = VS.resolveImplicitAuthor(title, "");
+      if (!imp) return "";
+      if (authorIn) authorIn.value = imp;
+      return imp;
     }
 
     function runLookupCore() {

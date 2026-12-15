@@ -90,6 +90,9 @@ function coverUrlFromDoc(doc, size) {
   return "";
 }
 
+const JUNK_DOC_TITLE_RE =
+  /\bmagazine\b|\bjournal\b|\bcompanion\b|\bmuggle\b|\bcritical\b|\banalysis\s+of\b|\bcollector\b|\bessay\b|\bstudy\s+guide\b/i;
+
 function pickDoc(docs, title, author, Pins) {
   let list = docs.slice();
   if (Pins?.filterCatalogDocs) {
@@ -101,6 +104,8 @@ function pickDoc(docs, title, author, Pins) {
   let bestScore = -1;
   let bestYear = -1;
   for (const d of list) {
+    const rawT = String(d.title || "");
+    if (JUNK_DOC_TITLE_RE.test(rawT)) continue;
     const url = coverUrlFromDoc(d, "M");
     if (!url) continue;
     const ts = titleScore(title, d.title);

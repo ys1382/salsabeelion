@@ -13,7 +13,7 @@
     return normPart(title) + "|" + normPart(author);
   }
   var URLS = {
-  "harry potter and the sorcerer s stone|j k rowling": "https://covers.openlibrary.org/b/id/276518-L.jpg",
+  "harry potter and the sorcerer s stone|j k rowling": "https://covers.openlibrary.org/b/id/8739161-L.jpg",
   "the hobbit|j r r tolkien": "https://covers.openlibrary.org/b/id/15266208-L.jpg",
   "the lion the witch and the wardrobe|c s lewis": "https://covers.openlibrary.org/b/id/12082720-L.jpg",
   "ameena s ramadan diary|sara kabil": "https://covers.openlibrary.org/b/id/10874682-L.jpg",
