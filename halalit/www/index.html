@@ -2849,50 +2849,6 @@
   <section id="panel-bookcheck" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-bookcheck" hidden>
     <div class="already-panel panel bookcheck-panel bookcheck-panel--slim" style="border-radius:14px;border:1px solid rgba(255,255,255,0.05);background:var(--panel);padding:1.25rem 1.5rem;max-width:52rem">
       <h2>Bookcheck</h2>
-      <p class="bookcheck-barcode-scanner-note muted" id="bookcheckScrollScannerNote" hidden style="margin:0 0 0.85rem;font-size:0.88rem">ISBN barcode scan is on <strong>Barcode Scanner</strong> on your phone or tablet—not on computers here.</p>
-      <p class="library-lead">Type a title and optional author. You’ll get a <strong>short vertical list</strong> of catalog matches (newest-looking covers first when Open Library has them)—each row shows <strong>author</strong> and an <strong>age band</strong>. Tap one for the full book page and notes.</p>
-      <p class="bookcheck-ai-notice muted" role="note"><strong>Personally vetted</strong> beats <strong>AI vetting</strong> every time. AI is a fast theme scan, not the owner’s full read.</p>
-      <div class="bookcheck-shelf-queue" id="bookcheckShelfQueue" aria-live="polite">
-        <div class="bookcheck-shelf-queue__head">
-          <h3>From your Personal Library</h3>
-          <button type="button" class="import-btn" id="bookcheckShelfRefresh" style="font-size:0.82rem;padding:0.35rem 0.65rem">Refresh list</button>
-        </div>
-        <p class="bookcheck-shelf-queue__summary" id="bookcheckShelfSummary"></p>
-        <div class="bookcheck-shelf-queue__copy-row">
-          <button type="button" class="import-btn" id="bookcheckCopyVetQueue">Copy vet queue for chat</button>
-          <button type="button" class="import-btn" id="bookcheckCopyFullShelf">Copy full shelf for chat</button>
-          <span class="muted" id="bookcheckCopyStatus" style="font-size:0.85rem" aria-live="polite"></span>
-        </div>
-        <label class="bookcheck-shelf-queue__paste-label" id="bookcheckShelfPasteLabel" hidden for="bookcheckShelfPaste">Paste into Cursor chat</label>
-        <textarea class="bookcheck-shelf-queue__paste" id="bookcheckShelfPaste" readonly hidden aria-label="Personal Library vet queue, ready to paste into chat"></textarea>
-        <p class="bookcheck-shelf-queue__empty muted" id="bookcheckShelfEmpty" hidden>No finished books on your shelf yet—add them under <strong>Already read</strong> or finish a Book Quest pick. <a href="./account.html">Sign in</a> to sync across devices.</p>
-        <div class="bookcheck-shelf-queue__section" id="bookcheckShelfQueueWrap" hidden>
-          <h4>Run Bookcheck next</h4>
-          <p class="bookcheck-shelf-queue__hint">Not on Halalit’s hand lists yet—tap a title to look it up (catalog, Wikipedia plot, Wikidata). Titles with an author usually match faster.</p>
-          <ul class="bookcheck-shelf-queue__list" id="bookcheckShelfQueueList"></ul>
-        </div>
-        <div class="bookcheck-shelf-queue__section" id="bookcheckShelfSettledWrap" hidden>
-          <h4>Already on Halalit’s lists</h4>
-          <p class="bookcheck-shelf-queue__hint">Hand-checked or flagged—Bookcheck should answer right away; tap to confirm or skim the note.</p>
-          <ul class="bookcheck-shelf-queue__list" id="bookcheckShelfSettledList"></ul>
-        </div>
-      </div>
-      <fieldset class="bookcheck-reader-age" id="bookcheckReaderAgeFieldset">
-        <legend>Who is reading?</legend>
-        <p class="bookcheck-reader-age-lead muted">Saved to your account—used for Bookcheck and Book Quest. Hand-vetted picks are judged against this band when you choose one.</p>
-        <label class="bookcheck-pref-row" for="bookcheckAgeYoung">
-          <input type="radio" name="bookcheckReaderAge" id="bookcheckAgeYoung" value="young_child" />
-          <span><strong>Young Child Reader</strong> — gentler picks (picture books and early chapter reads).</span>
-        </label>
-        <label class="bookcheck-pref-row" for="bookcheckAgeOlder">
-          <input type="radio" name="bookcheckReaderAge" id="bookcheckAgeOlder" value="older_child_young_teen" />
-          <span><strong>Older Child / Young Teen Reader</strong> — includes younger picks plus upper middle-grade.</span>
-        </label>
-        <label class="bookcheck-pref-row" for="bookcheckAgeTeen">
-          <input type="radio" name="bookcheckReaderAge" id="bookcheckAgeTeen" value="older_teen_adult" />
-          <span><strong>Older Teen / Adult Reader</strong> — includes all bands when a title is still clean but heavier or more intense.</span>
-        </label>
-      </fieldset>
       <label class="bookcheck-field" for="bookcheckTitle">Title</label>
       <input type="text" id="bookcheckTitle" autocomplete="off" placeholder="e.g. The Penderwicks" />
       <label class="bookcheck-field" for="bookcheckAuthor">Author <span class="muted">(optional, helps matching)</span></label>
