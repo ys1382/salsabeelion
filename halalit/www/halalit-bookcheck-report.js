@@ -1028,8 +1028,8 @@
     }
     var note =
       opts && opts.aiScanOk
-        ? "Teen/YA often includes romance. This isn’t hand-vetted—Bookcheck and Scroll Scanner can’t fully vet it on their own."
-        : "Teen/YA often includes romance. The scan didn’t finish—don’t rely on Bookcheck or Scroll Scanner alone.";
+        ? "Teen/YA often includes romance. This isn’t hand-vetted—Bookcheck and Barcode Scanner can’t fully vet it on their own."
+        : "Teen/YA often includes romance. The scan didn’t finish—don’t rely on Bookcheck or Barcode Scanner alone.";
     rows.unshift({
       id: "unvetted_teen",
       label: "Teen/YA",
