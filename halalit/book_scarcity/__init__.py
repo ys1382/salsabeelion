@@ -1,0 +1,1 @@
+"""Halalit book scarcity — API-backed availability snapshots and trend status."""

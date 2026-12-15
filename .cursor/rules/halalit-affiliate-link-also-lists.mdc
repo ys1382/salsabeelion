@@ -1,0 +1,28 @@
+---
+description: When the owner sends an Amazon link and names the book, also put that title on Book Wander, Book Quest, and Bookcheck if it is missing.
+alwaysApply: true
+---
+
+# Halalit — affiliate link also lists the book
+
+**When to use:** The owner sends an Amazon affiliate link and names the book (title, author, or “series book N”). If the chat is not that, ignore this rule.
+
+## Do in the same turn
+
+1. Add the URL in `halalit/www/halalit-amazon-affiliate.js`. Match the named volume only, so book 1 does not get book 2’s link.
+2. If that volume is missing from reader discovery, add it. Do not wait for a second “also put it on Book Wander” message. The owner may have forgotten earlier.
+3. **Book Wander** (`halalit-suggests-data.js`): a searchable card for the exact title. If it is a series volume, also add a series lobby entry in reading order, including earlier volumes that are already hand-checked.
+4. **Book Quest** (`play.html` `REC_VARIANTS` plus `halalit-bookquest-age-ratings.js`): one pick in the fitting genre, with a content band and an interest-through band.
+5. **Bookcheck:** if the title or its series is already hand-checked, extend that existing note so the real title matches. Then the Amazon button can show on a hand-checked lookup.
+6. **Completed Links (owner tab):** after adding public affiliate URL(s), update `AFFILIATE_SHIPPED_COMPLETED` in `halalit-book-links-list.js` — one **series** row when every volume in that batch has a link; **single-title** rows for one-offs. Volumes with **no** public link stay off that list (they remain on Book Links List unchecked).
+
+## Age and vet
+
+- Use the age already on the hand-vet roster or the series. A later volume keeps that series age.
+- If nothing is hand-checked yet, still add the link and the lists. Say in one line that it was not hand-checked before, and which age band you used.
+- Do not invent a new rejection or a new clean verdict. Listing a named book the owner just sent is not a fresh plot-vet.
+
+## Do not
+
+- Deploy unless the owner says deploy.
+- Attach the new URL to a different volume in the same series.

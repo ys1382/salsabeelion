@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#000000" />
+  <title>Doodlets — paper guide</title>
+  <meta http-equiv="Cache-Control" content="no-cache" />
+  <link rel="stylesheet" href="doodlets.css?v=20261212a" />
+</head>
+<body class="camera-body">
+  <a href="index.html" class="back-link">← Path</a>
+
+  <div class="camera-shell" id="cameraShell">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="overlay" aria-hidden="true"></canvas>
+
+    <div class="hud">
+      <p class="beat-label" id="beatLabel">Round shapes</p>
+      <p class="prompt" id="prompt">Draw a circle on paper, then point the camera at it.</p>
+      <p class="status" id="status" role="status"></p>
+    </div>
+
+    <div class="camera-controls">
+      <button type="button" class="btn ghost" id="lockBtn" hidden>Lock guide</button>
+      <button type="button" class="btn primary" id="startBtn">Turn on camera</button>
+      <button type="button" class="btn primary" id="doneBtn" hidden>Next step</button>
+    </div>
+  </div>
+
+  <p class="privacy-banner" id="privacyBanner" hidden>Person in view — guides stay off. Point at your paper only.</p>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+  <script src="doodlets-circle.js?v=20261212a"></script>
+  <script src="doodlets-trail.js?v=20261212a"></script>
+  <script src="doodlets-camera.js?v=20261212a"></script>
+</body>
+</html>

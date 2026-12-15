@@ -1,0 +1,15 @@
+# Book Wander — Halalit blurb voice
+
+**Goal:** Substantial enough to tempt a reader, short enough to read in one glance (not an essay).
+
+**Length:** About 3–4 sentences, roughly **280–480 characters**. Hard cap on site: **520** characters.
+
+**Voice:**
+- Original Halalit prose — never jacket, Amazon, Bookshop, or Wikipedia paste.
+- Hook first (who, where, what pulls you in).
+- One clear story promise; light spoilers only at the opening.
+- End with invitation or tension, not a theme essay or content-warning list.
+
+**Source file:** `suggests-blurbs-source.json` → `python3 halalit/scripts/compile_suggests_blurbs.py`
+
+**Regenerate (when Gemini billing works):** `python3 halalit/scripts/build_suggests_book_blurbs.py` with `HALALIT_BLURB_FRESH=1`
