@@ -310,7 +310,7 @@
  titleRe: /\bseekers of the (?:wild )?realm\b|\blegend of the realm\b/i,
  authorRe: /ott|alexandra/i,
  requiresMagicOptIn: true,
- detail: bookNote("Seekers duology (Alexandra Ott — Legend of the Realm, Seekers of the Wild Realm)", [
+ detail: bookNote("Seekers of the Wild Realm duology (Alexandra Ott — book 1: Seekers of the Wild Realm; book 2: Legend of the Realm)", [
  "Hand-verified clean across both books—middle-grade fantasy.",
  "Owner Parents Week pick (book 1); duology also on Earth Week list.",
  "Fantasy creatures and magic abilities (healers, empaths, and more)—Book Quest includes when magic is allowed.",

@@ -13,3 +13,5 @@
 **Source file:** `suggests-blurbs-source.json` → `python3 halalit/scripts/compile_suggests_blurbs.py`
 
 **Regenerate (when Gemini billing works):** `python3 halalit/scripts/build_suggests_book_blurbs.py` with `HALALIT_BLURB_FRESH=1`
+
+**After a batch regenerate:** read each blurb against the real book (vet note or publisher page). Batch runs have swapped place names across listings (e.g. Arden from *The Unicorn Quest* into unrelated titles) and misread jacket lines (“Fablehaven meets…”) as character names. Do not ship blurbs that reuse another Halalit card’s plot beats.
