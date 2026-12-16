@@ -2356,8 +2356,8 @@
  requiresMagicOptIn: true,
  negativeFamilyPortrayal: true,
  detail: bookNote("Spark (Sarah Beth Durst)", [
- "Hand-verified clean—middle-grade fantasy on a volcanic island; not Chris Baron’s different novel titled Spark.",
- "Human–dragon bonding magic is normal in this world—Book Quest includes when magic is allowed.",
+ "Hand-verified clean—middle-grade fantasy where guardians bond with storm beasts; not Chris Baron’s different novel titled Spark.",
+ "Storm-beast bonding magic is normal in this world—Book Quest includes when magic is allowed.",
  "Pro-environment arc against a corrupt politician who hides a destructive, inhumane lightning-relay practice—see catalog positive and scariness notes.",
  "Family strain: protagonist’s parents care but misunderstand her and struggle to back her against the villain; best friend’s parents are cold—see catalog family note.",
  "No foul language, substances, romance, or immodesty in owner recall.",
@@ -6281,13 +6281,13 @@
  authorRe: /durst|sarah\s*beth/i,
  positiveRepresentation: [
  "Standing up for the land and for people hurt by power—the heroine challenges a corrupt politician who won’t admit an environmentally destructive, inhumane practice.",
- "Caring families still matter, even when they fumble—friendship and dragon-bond courage carry the story."
+ "Caring families still matter, even when they fumble—friendship and storm-beast bond courage carry the story."
  ],
  language: ["No foul or harsh language."],
  violence: [
  "Serious scariness, not gory on the page—the lightning-relay tradition triggers environmental disasters (tornadoes and more).",
  "An underclass population dies in large numbers about every year because of the relay—preview sensitive readers.",
- "Volcanic-island peril and political danger raise stakes; not mature-rated gore in owner recall."
+ "Lightning harvest and political danger raise stakes; not mature-rated gore in owner recall."
  ],
  romance: ["No romantic storyline or immodesty."],
  familyNegativity: [
