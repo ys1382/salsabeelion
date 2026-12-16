@@ -48,6 +48,30 @@
     return "https://covers.openlibrary.org/b/title/" + encodeURIComponent(title) + "-S.jpg";
   }
 
+  function listMeta(title, author, Page) {
+    var Suggests = global.HalalitSuggests;
+    var verdict = "";
+    if (Suggests && typeof Suggests.buildBookPageModel === "function") {
+      verdict = Suggests.buildBookPageModel(title, author).verdict || "";
+    }
+    var blurb = "";
+    if (Suggests && typeof Suggests.localBookBlurb === "function") {
+      blurb = Suggests.localBookBlurb(title, author) || "";
+    } else {
+      var Blurbs = global.HalalitSuggestsBlurbs;
+      if (Blurbs && typeof Blurbs.get === "function") blurb = Blurbs.get(title, author) || "";
+    }
+    if (blurb && blurb.length > 220) {
+      var cut = blurb.slice(0, 220);
+      var dot = cut.lastIndexOf(". ");
+      blurb = (dot > 80 ? cut.slice(0, dot + 1) : cut) + "…";
+    }
+    var Aff = global.HalalitAmazonAffiliate;
+    var buy =
+      Aff && typeof Aff.linkRowCompactHtml === "function" ? Aff.linkRowCompactHtml(title, author) : "";
+    return { verdict: verdict, blurb: blurb, buy: buy };
+  }
+
   function boot() {
     var genreSel = document.getElementById("findGenre");
     var ageSel = document.getElementById("findAge");
@@ -90,16 +114,25 @@
       for (var k = 0; k < rows.length; k++) {
         var b = rows[k];
         var href = Page ? Page.urlForBook(b.title, b.author) : "#";
+        var meta = listMeta(b.title, b.author, Page);
         html +=
-          "<li><a href=\"" +
+          '<li class="halalit-find-list__item"><a class="halalit-find-list__main" href="' +
           href +
           '"><div class="halalit-find-list__thumb"><img src="' +
           coverThumb(b.title, b.author) +
-          '" alt="" loading="lazy" /></div><div><p class="halalit-find-list__title">' +
+          '" alt="" loading="lazy" /></div><div class="halalit-find-list__body"><p class="halalit-find-list__title">' +
           (Page ? Page.escapeHtml(b.title) : b.title) +
           '</p><p class="halalit-find-list__author">' +
           (b.author ? (Page ? Page.escapeHtml(b.author) : b.author) : "Hand-vetted pick") +
-          "</p></div></a></li>";
+          "</p>" +
+          (meta.verdict
+            ? '<p class="halalit-find-list__verdict">' + (Page ? Page.escapeHtml(meta.verdict) : meta.verdict) + "</p>"
+            : "") +
+          (meta.blurb
+            ? '<p class="halalit-find-list__blurb">' + (Page ? Page.escapeHtml(meta.blurb) : meta.blurb) + "</p>"
+            : "") +
+          (meta.buy ? '<div class="halalit-find-list__buy">' + meta.buy + "</div>" : "") +
+          "</div></a></li>";
       }
       list.innerHTML = html;
     }

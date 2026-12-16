@@ -1201,6 +1201,23 @@
     );
   }
 
+  /** Compact row for browse lists — link only when owner URL exists. */
+  function linkRowCompactHtml(title, author) {
+    var hit = linkForBook(title, author);
+    if (!hit || !hit.url) return "";
+    var label = hit.label || "View on Amazon";
+    return (
+      '<p class="halalit-affiliate__row halalit-affiliate__row--compact">' +
+      '<a class="halalit-affiliate__link" href="' +
+      escapeHtml(hit.url) +
+      '" target="_blank" rel="noopener noreferrer sponsored">' +
+      escapeHtml(label) +
+      "</a> " +
+      '<span class="halalit-affiliate__tag">(paid link)</span>' +
+      "</p>"
+    );
+  }
+
   /** Sentence on every book. Amazon button only when this title has an owner URL. */
   function blockHtml(title, author) {
     var hit = linkForBook(title, author);
@@ -1234,6 +1251,7 @@
     SITE_STATEMENT: SITE_STATEMENT,
     linkForBook: linkForBook,
     homeFeaturedCovers: homeFeaturedCovers,
+    linkRowCompactHtml: linkRowCompactHtml,
     blockHtml: blockHtml,
   };
 })(typeof window !== "undefined" ? window : global);

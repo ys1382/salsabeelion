@@ -1,6 +1,6 @@
 /**
  * Book Wander (Halalit Suggests) — browse hand-vetted recommendations.
- * Age gate, spotlight, themed rooms, series lobby (next unread), trusted search.
+ * Age gate, spotlight, themed rooms, series lobby (next unread), vibe/theme search.
  */
 (function (global) {
   var PREFILL_KEY = "halalitSuggestsBookcheckPrefill";
@@ -835,8 +835,29 @@
         ? '<p class="halalit-suggests__book-author muted">' + escapeHtml(author) + "</p>"
         : "") +
       (meta ? '<p class="halalit-suggests__meta muted">' + escapeHtml(meta) + "</p>" : "") +
+      listCardExtrasHtml(title, author) +
       action +
       "</div></article>"
+    );
+  }
+
+  function listCardExtrasHtml(title, author) {
+    var model = buildBookPageModel(title, author);
+    var blurb = localBookBlurb(title, author);
+    if (blurb && blurb.length > 220) {
+      var cut = blurb.slice(0, 220);
+      var dot = cut.lastIndexOf(". ");
+      blurb = (dot > 80 ? cut.slice(0, dot + 1) : cut) + "…";
+    }
+    var Aff = global.HalalitAmazonAffiliate;
+    var buy =
+      Aff && typeof Aff.linkRowCompactHtml === "function" ? Aff.linkRowCompactHtml(title, author) : "";
+    return (
+      '<p class="halalit-suggests__list-verdict">' +
+      escapeHtml(model.verdict) +
+      "</p>" +
+      (blurb ? '<p class="halalit-suggests__list-blurb muted">' + escapeHtml(blurb) + "</p>" : "") +
+      buy
     );
   }
 
@@ -917,22 +938,92 @@
       return out;
     }
 
+    function themeName(id) {
+      for (var i = 0; i < D.THEMES.length; i++) {
+        if (D.THEMES[i].id === id) return D.THEMES[i].name;
+      }
+      return "";
+    }
+
+    function themeQueryTokens(q) {
+      var n = normTitle(q);
+      if (!n) return [];
+      var parts = n.split(" ");
+      var out = [];
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].length > 2) out.push(parts[i]);
+      }
+      return out;
+    }
+
+    function themeNamesForIds(ids) {
+      var names = [];
+      for (var i = 0; i < (ids || []).length; i++) {
+        var label = themeName(ids[i]);
+        if (label) names.push(label);
+      }
+      return names.join(" ");
+    }
+
+    function bookVibeBlob(title, author, themeIds, seriesName) {
+      var parts = [title, author, seriesName || "", themeNamesForIds(themeIds), localBookBlurb(title, author)];
+      var pack = collectDetails(title, author);
+      if (pack.lines && pack.lines.length) parts.push(pack.lines.slice(0, 5).join(" "));
+      return normTitle(parts.join(" "));
+    }
+
+    function scoreVibeQuery(blob, qNorm, tokens) {
+      var score = 0;
+      if (!blob || !qNorm) return 0;
+      if (blob.indexOf(qNorm) !== -1) score += 12;
+      if (!tokens.length) {
+        if (qNorm.length > 2 && blob.indexOf(qNorm) !== -1) return score;
+        return score;
+      }
+      var matched = 0;
+      for (var i = 0; i < tokens.length; i++) {
+        if (blob.indexOf(tokens[i]) !== -1) {
+          matched++;
+          score += 4;
+        }
+      }
+      if (matched === tokens.length && tokens.length > 1) score += 6;
+      if (matched === 0 && score < 12) return 0;
+      return score;
+    }
+
     function searchHits(q) {
-      q = normTitle(q);
+      q = String(q || "").trim();
       if (!q) return [];
-      var hits = [];
+      var qNorm = normTitle(q);
+      if (!qNorm) return [];
+      var tokens = themeQueryTokens(q);
+      var scored = [];
       var stand = allStandaloneForBand();
       for (var i = 0; i < stand.length; i++) {
         var b = stand[i];
-        var hay = normTitle(b.title + " " + (b.author || ""));
-        if (hay.indexOf(q) !== -1) hits.push({ kind: "book", book: b });
+        var blob = bookVibeBlob(b.title, b.author, b.themeIds || [], "");
+        var score = scoreVibeQuery(blob, qNorm, tokens);
+        if (score > 0) scored.push({ score: score, item: { kind: "book", book: b } });
       }
       var series = seriesCardsForBand();
       for (var j = 0; j < series.length; j++) {
         var s = series[j];
-        var hay2 = normTitle(s.series.name + " " + s.rep.volume.title + " " + (s.rep.volume.author || ""));
-        if (hay2.indexOf(q) !== -1) hits.push(s);
+        var vol = s.rep.volume;
+        var blob2 = bookVibeBlob(
+          vol.title,
+          vol.author,
+          s.series.themeIds || [],
+          s.series.name
+        );
+        var score2 = scoreVibeQuery(blob2, qNorm, tokens);
+        if (score2 > 0) scored.push({ score: score2, item: s });
       }
+      scored.sort(function (a, b) {
+        return b.score - a.score;
+      });
+      var hits = [];
+      for (var k = 0; k < scored.length; k++) hits.push(scored[k].item);
       return hits;
     }
 
@@ -963,13 +1054,6 @@
         ageBand: book.ageBand,
         themeIds: book.themeIds || [],
       });
-    }
-
-    function themeName(id) {
-      for (var i = 0; i < D.THEMES.length; i++) {
-        if (D.THEMES[i].id === id) return D.THEMES[i].name;
-      }
-      return "";
     }
 
   function listHtml(lines) {
@@ -1177,18 +1261,28 @@
         "</div>" +
         '<p class="halalit-suggests__lead">Books Halalit would suggest — hand-checked only. No public reviews; use Bookcheck for a title’s note, and feedback boxes if you want to tell the owner something private.</p>' +
         occasionBannerHtml() +
-        '<label class="halalit-suggests__search-label" for="halalitSuggestsSearch">Search trusted titles</label>' +
-        '<input type="search" id="halalitSuggestsSearch" class="halalit-suggests__search" placeholder="Title or author…" value="' +
+        '<label class="halalit-suggests__search-label" for="halalitSuggestsSearch">Search by vibe or theme</label>' +
+        '<input type="search" id="halalitSuggestsSearch" class="halalit-suggests__search" placeholder="e.g. Arctic friendship, cozy family, fox rescue…" value="' +
         escapeHtml(state.search) +
-        '" />' +
+        '" autocomplete="off" />' +
         (state.search
-          ? '<div class="halalit-suggests__grid" data-grid="search">' +
-            searchHits(state.search)
-              .map(function (item, idx) {
-                return renderItem(item, "search", idx);
-              })
-              .join("") +
-            "</div>"
+          ? (function () {
+              var rows = searchHits(state.search);
+              if (!rows.length) {
+                return (
+                  '<p class="halalit-suggests__search-empty muted">No trusted match for that vibe in your age band—try fewer words, a theme room below, or Bookcheck for a specific title.</p>'
+                );
+              }
+              return (
+                '<div class="halalit-suggests__grid" data-grid="search">' +
+                rows
+                  .map(function (item, idx) {
+                    return renderItem(item, "search", idx);
+                  })
+                  .join("") +
+                "</div>"
+              );
+            })()
           : "") +
         (state.search
           ? ""
@@ -1508,6 +1602,8 @@
     bootPage: bootPage,
     consumeBookcheckPrefill: consumeBookcheckPrefill,
     seriesRepresentative: seriesRepresentative,
+    buildBookPageModel: buildBookPageModel,
+    localBookBlurb: localBookBlurb,
     PREFILL_KEY: PREFILL_KEY,
   };
 

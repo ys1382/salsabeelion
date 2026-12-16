@@ -3302,6 +3302,19 @@
           queryAuthor || auth,
           doc
         );
+        var blurb = "";
+        var Blurbs = global.HalalitSuggestsBlurbs;
+        if (Blurbs && typeof Blurbs.get === "function") {
+          blurb = Blurbs.get(ttl, auth) || "";
+        }
+        if (blurb && blurb.length > 200) {
+          var cutB = blurb.slice(0, 200);
+          var dotB = cutB.lastIndexOf(". ");
+          blurb = (dotB > 70 ? cutB.slice(0, dotB + 1) : cutB) + "…";
+        }
+        var Aff = global.HalalitAmazonAffiliate;
+        var buyRow =
+          Aff && typeof Aff.linkRowCompactHtml === "function" ? Aff.linkRowCompactHtml(ttl, auth) : "";
         var href = Page && Page.urlForBook ? Page.urlForBook(ttl, auth) : "#";
         var coverUrl =
           doc && Cover && typeof Cover.coverUrlFromDoc === "function"
@@ -3332,7 +3345,12 @@
             "</p>" +
             '<p class="halalit-bookcheck-results__vet muted">' +
             escapeHtml(vetLine) +
-            "</p></div>";
+            "</p>" +
+            (blurb
+              ? '<p class="halalit-bookcheck-results__blurb muted">' + escapeHtml(blurb) + "</p>"
+              : "") +
+            buyRow +
+            "</div>";
           li.appendChild(a);
           matchList.appendChild(li);
         }
