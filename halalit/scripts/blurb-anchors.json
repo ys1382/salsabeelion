@@ -1,0 +1,22 @@
+{
+  "seekers of the wild realm|alexandra ott": {
+    "must": ["Bryn", "Wild Realm"],
+    "must_not": ["Fable", "Arden", "elven", "finishing school", "Nibbis"]
+  },
+  "legend of the realm|alexandra ott": {
+    "must": ["Bryn", "Lilja"],
+    "must_not": ["Fable", "Arden", "elven", "finishing school", "Nibbis"]
+  },
+  "spark|sarah beth durst": {
+    "must": ["Pixit", "Alorria"],
+    "must_not": ["Nibbis", "carved and kept"]
+  },
+  "secret in the stone|kamilla benko": {
+    "must": ["Arden", "Claire"],
+    "must_not": ["Fable", "Pixit", "Wild Realm"]
+  },
+  "the gilded girl|alyssa colman": {
+    "must": ["Marie", "finishing school"],
+    "must_not": ["Arden", "Pixit", "Wild Realm"]
+  }
+}
