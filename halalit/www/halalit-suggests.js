@@ -1006,18 +1006,43 @@
         var score = scoreVibeQuery(blob, qNorm, tokens);
         if (score > 0) scored.push({ score: score, item: { kind: "book", book: b } });
       }
-      var series = seriesCardsForBand();
-      for (var j = 0; j < series.length; j++) {
-        var s = series[j];
-        var vol = s.rep.volume;
-        var blob2 = bookVibeBlob(
-          vol.title,
-          vol.author,
-          s.series.themeIds || [],
-          s.series.name
-        );
-        var score2 = scoreVibeQuery(blob2, qNorm, tokens);
-        if (score2 > 0) scored.push({ score: score2, item: s });
+      var shelf = loadAlreadyRead();
+      for (var si = 0; si < D.SERIES.length; si++) {
+        var ser = D.SERIES[si];
+        var vols = ser.volumes || [];
+        var bestScore = 0;
+        var bestVol = null;
+        for (var vi = 0; vi < vols.length; vi++) {
+          var v = vols[vi];
+          if (!bandFitsReader(v.ageBand, state.readerBand)) continue;
+          var blobS = bookVibeBlob(v.title, v.author, ser.themeIds || [], ser.name);
+          var sc = scoreVibeQuery(blobS, qNorm, tokens);
+          if (sc > bestScore) {
+            bestScore = sc;
+            bestVol = v;
+          }
+        }
+        if (bestScore <= 0 || !bestVol) continue;
+        var rep = seriesRepresentative(ser, shelf);
+        if (rep) {
+          scored.push({
+            score: bestScore,
+            item: { series: ser, rep: rep, kind: "series" },
+          });
+        } else {
+          scored.push({
+            score: bestScore,
+            item: {
+              kind: "book",
+              book: {
+                title: bestVol.title,
+                author: bestVol.author,
+                ageBand: bestVol.ageBand,
+                themeIds: ser.themeIds || [],
+              },
+            },
+          });
+        }
       }
       scored.sort(function (a, b) {
         return b.score - a.score;

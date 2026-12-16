@@ -48,6 +48,12 @@
       blurb: "Moms and mother-figures woven into the tale.",
       occasion: "mothers",
     },
+    {
+      id: "dragons",
+      name: "Dragons & dragon bonds",
+      blurb: "Hand-vetted reads where dragons matter—quests, bonds, and wild-realm adventure.",
+      occasion: null,
+    },
   ];
 
   /**
@@ -68,17 +74,88 @@
     {
       id: "spirit-animals",
       name: "Spirit Animals",
-      themeIds: ["adventure", "nature"],
+      themeIds: ["adventure", "nature", "dragons"],
       volumes: [
         { title: "Spirit Animals", author: "Scholastic", ageBand: BAND.older_child_young_teen },
+        { title: "The Dragon's Eye", author: "Sarwat Chadda", ageBand: BAND.older_child_young_teen },
       ],
     },
     {
       id: "fablehaven",
       name: "Fablehaven",
-      themeIds: ["adventure"],
+      themeIds: ["adventure", "dragons"],
       volumes: [
         { title: "Fablehaven", author: "Brandon Mull", ageBand: BAND.older_child_young_teen },
+        { title: "Rise of the Evening Star", author: "Brandon Mull", ageBand: BAND.older_child_young_teen },
+        { title: "Grip of the Shadow Plague", author: "Brandon Mull", ageBand: BAND.older_child_young_teen },
+        { title: "Secrets of the Dragon Sanctuary", author: "Brandon Mull", ageBand: BAND.older_child_young_teen },
+        { title: "Keys to the Demon Prison", author: "Brandon Mull", ageBand: BAND.older_child_young_teen },
+      ],
+    },
+    {
+      id: "wings-of-fire",
+      name: "Wings of Fire (first arc)",
+      themeIds: ["dragons", "adventure"],
+      volumes: [
+        { title: "The Dragonet Prophecy", author: "Tui T. Sutherland", ageBand: BAND.older_child_young_teen },
+        { title: "The Lost Heir", author: "Tui T. Sutherland", ageBand: BAND.older_child_young_teen },
+        { title: "The Hidden Kingdom", author: "Tui T. Sutherland", ageBand: BAND.older_child_young_teen },
+        { title: "The Dark Secret", author: "Tui T. Sutherland", ageBand: BAND.older_child_young_teen },
+        { title: "The Brightest Night", author: "Tui T. Sutherland", ageBand: BAND.older_child_young_teen },
+      ],
+    },
+    {
+      id: "dragons-in-a-bag",
+      name: "Dragons in a Bag",
+      themeIds: ["dragons", "adventure", "cozy_family"],
+      volumes: [
+        { title: "Dragons in a Bag", author: "Zetta Elliott", ageBand: BAND.older_child_young_teen },
+        { title: "The Dragon Thief", author: "Zetta Elliott", ageBand: BAND.older_child_young_teen },
+        { title: "The Enchanted Bridge", author: "Zetta Elliott", ageBand: BAND.older_child_young_teen },
+        { title: "The War of the Witches", author: "Zetta Elliott", ageBand: BAND.older_child_young_teen },
+      ],
+    },
+    {
+      id: "unwanteds",
+      name: "The Unwanteds",
+      themeIds: ["dragons", "adventure"],
+      volumes: [
+        { title: "The Unwanteds", author: "Lisa McMann", ageBand: BAND.older_child_young_teen },
+        { title: "Island of Silence", author: "Lisa McMann", ageBand: BAND.older_child_young_teen },
+        { title: "Island of Fire", author: "Lisa McMann", ageBand: BAND.older_child_young_teen },
+        { title: "Island of Legends", author: "Lisa McMann", ageBand: BAND.older_child_young_teen },
+        { title: "Island of Shipwrecks", author: "Lisa McMann", ageBand: BAND.older_child_young_teen },
+        { title: "Island of Graves", author: "Lisa McMann", ageBand: BAND.older_child_young_teen },
+        { title: "Island of Dragons", author: "Lisa McMann", ageBand: BAND.older_child_young_teen },
+      ],
+    },
+    {
+      id: "dragon-slippers",
+      name: "Dragon Slippers",
+      themeIds: ["dragons", "adventure"],
+      volumes: [
+        { title: "Dragon Slippers", author: "Jessica Day George", ageBand: BAND.older_child_young_teen },
+        { title: "Dragon Flight", author: "Jessica Day George", ageBand: BAND.older_child_young_teen },
+        { title: "Dragon Spear", author: "Jessica Day George", ageBand: BAND.older_child_young_teen },
+      ],
+    },
+    {
+      id: "land-of-roar",
+      name: "The Land of Roar",
+      themeIds: ["dragons", "adventure"],
+      volumes: [
+        { title: "The Land of Roar", author: "Jenny McLachlan", ageBand: BAND.older_child_young_teen },
+        { title: "Return to Roar", author: "Jenny McLachlan", ageBand: BAND.older_child_young_teen },
+        { title: "The Battle for Roar", author: "Jenny McLachlan", ageBand: BAND.older_child_young_teen },
+      ],
+    },
+    {
+      id: "seekers-wild-realm",
+      name: "Seekers of the Wild Realm",
+      themeIds: ["dragons", "adventure", "nature"],
+      volumes: [
+        { title: "Seekers of the Wild Realm", author: "Alexandra Ott", ageBand: BAND.older_child_young_teen },
+        { title: "Legend of the Realm", author: "Alexandra Ott", ageBand: BAND.older_child_young_teen },
       ],
     },
     {
@@ -241,7 +318,7 @@
       title: "Spark",
       author: "Sarah Beth Durst",
       ageBand: BAND.older_child_young_teen,
-      themeIds: ["nature"],
+      themeIds: ["nature", "dragons"],
       spotlight: true,
     },
     {
@@ -308,10 +385,10 @@
       spotlight: false,
     },
     {
-      title: "Seekers of the Wild Realm",
-      author: "Alexandra Ott",
+      title: "Shadow of the Dragon: Kira",
+      author: "Kate O'Hearn",
       ageBand: BAND.older_child_young_teen,
-      themeIds: ["nature", "adventure", "cozy_family"],
+      themeIds: ["dragons", "adventure"],
       spotlight: false,
     },
     {
@@ -402,7 +479,7 @@
       title: "The Hobbit",
       author: "J. R. R. Tolkien",
       ageBand: BAND.older_teen_adult,
-      themeIds: ["adventure"],
+      themeIds: ["adventure", "dragons"],
       spotlight: false,
     },
     {
