@@ -516,6 +516,19 @@
       }
     }
 
+    if (handTier === "verified_clean" && CurRomance && typeof CurRomance.magicPresentMatch === "function") {
+      var mp = CurRomance.magicPresentMatch(title, author);
+      if (mp && mp.label) {
+        rows.push({
+          id: "magic_present",
+          label: mp.label,
+          status: "caution",
+          note:
+            "Fantasy magic, spells, or magical worlds are part of the story—Book Quest skips when magic is turned off in Advanced settings.",
+        });
+      }
+    }
+
     for (var i = 0; i < parsed.bullets.length; i++) {
       var bullet = parsed.bullets[i];
       var comfortLabel = null;

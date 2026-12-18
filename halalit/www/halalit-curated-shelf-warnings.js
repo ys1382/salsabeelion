@@ -162,7 +162,7 @@
  {
  titleRe: /\bunicorn school\b/i,
  authorRe: /chapman/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Unicorn School (Linda Chapman)", [
  "Hand-verified clean chapter-book series.",
  "Fantasy magic—Book Quest includes these when otherwise clean; exclude magic in Advanced recommendations settings on the play page if needed.",
@@ -174,7 +174,7 @@
  /\bfirst[- ]class friends\b|\bthe surprise party\b|\bthe treasure hunt\b|\bthe school play\b|\bthe pet show\b|\bteam magic\b/i,
  authorRe: /chapman/i,
  requireAuthor: true,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Unicorn School (Linda Chapman)", [
  "Hand-verified clean chapter-book series.",
  "Fantasy magic—Book Quest includes these when otherwise clean; exclude magic in Advanced recommendations settings on the play page if needed.",
@@ -194,7 +194,7 @@
  titleRe:
  /\bvampire plagues?\b.*\blondon\b|\blondon\b.*\bvampire plagues?\b|\blondon,?\s*1850\b/i,
  authorRe: /rook|jeapes/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  requiresDeityMythologyOptIn: true,
  requiresSubstanceOptIn: true,
  detail: bookNote("Vampire Plagues: London, 1850 (Sebastian Rook, book 1)", [
@@ -209,7 +209,7 @@
  {
  titleRe: /\bchronicles of prydain\b|\bprydain chronicles\b/i,
  authorRe: /alexander/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  requiresSubstanceOptIn: true,
  detail: bookNote("Chronicles of Prydain (Lloyd Alexander)", [
  "Hand-verified clean overall.",
@@ -221,7 +221,7 @@
  titleRe:
  /\bbook of three\b|\bblack cauldron\b|\bcastle of llyr\b|\btaran wanderer\b|\bhigh king\b/i,
  authorRe: /alexander/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  requiresSubstanceOptIn: true,
  detail: bookNote("Chronicles of Prydain (Lloyd Alexander)", [
  "Hand-verified clean overall.",
@@ -249,7 +249,7 @@
  {
  titleRe: /\bprince of nowhere\b/i,
  authorRe: /hassan|rochelle/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("The Prince of Nowhere (Rochelle Hassan)", [
  "Hand-verified clean cover to cover.",
  "Enchanted mist, magic letters, and a shape-shifting friend. A pass if your family doesn’t read fantasy magic.",
@@ -309,7 +309,7 @@
  {
  titleRe: /\bseekers of the (?:wild )?realm\b|\blegend of the realm\b/i,
  authorRe: /ott|alexandra/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Seekers of the Wild Realm duology (Alexandra Ott — book 1: Seekers of the Wild Realm; book 2: Legend of the Realm)", [
  "Hand-verified clean across both books—middle-grade fantasy.",
  "Owner Parents Week pick (book 1); duology also on Earth Week list.",
@@ -391,7 +391,7 @@
  titleRe: /\bmedusa\b/i,
  authorRe: /marsh|katherine/i,
  requiresDeityMythologyOptIn: true,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Medusa (Katherine Marsh — The Myth of Monsters, book 1)", [
  "Hand-verified mostly plot-clean for book 1—middle-grade Greek-mythology fantasy; books 2–3 not owner-read or owner-vetted in this note.",
  "Olympian gods, myth magic, prophecies/oracles, and an underworld-style afterlife (Asphodel, Tartarus, and similar) treated as real—Book Quest includes when magic and deity comfort allow.",
@@ -406,7 +406,7 @@
  {
  titleRe: /\bmayhem at misfit mansion\b|\bmisfit mansion\b/i,
  authorRe: /davault|kay/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  romancePresent: "innocent",
  negativeFamilyPortrayal: true,
  detail: bookNote("Misfit Mansion (Kay Davault — graphic novels, books 1–2)", [
@@ -423,7 +423,7 @@
  {
  titleRe: /\brose legacy\b|\bqueen'?s secret\b|\brider'?s reign\b/i,
  authorRe: /george|jessica/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  romancePresent: "innocent",
  negativeFamilyPortrayal: true,
  detail: bookNote("The Rose Legacy (Jessica Day George, trilogy)", [
@@ -497,7 +497,7 @@
  titleRe:
  /\bartemis fowl\b|\barctic incident\b|\beternity code\b|\bopal deception\b|\blost colony\b|\btime paradox\b|\batlantis complex\b|\blast guardian\b/i,
  authorRe: /colfer/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  requiresSubstanceOptIn: true,
  romancePresent: "innocent",
  detail: bookNote("Artemis Fowl (Eoin Colfer — owner pass covers books 1–8)", [
@@ -581,7 +581,7 @@
  titleRe:
  /\blion,?\s+the\s+witch\s+and\s+the\s+wardrobe\b|\bthe\s+lion,?\s+the\s+witch\s+and\s+the\s+wardrobe\b/i,
  authorRe: /c\.?\s*s\.?\s*lewis|cs\s*lewis/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  requiresDeityMythologyOptIn: true,
  detail: bookNote("The Lion, the Witch and the Wardrobe (C. S. Lewis)", [
  "Hand-verified clean for this book (Chronicles of Narnia book 1).",
@@ -594,7 +594,7 @@
  {
  titleRe: /\bthe hobbit\b|\bhobbit, or there and back again\b/i,
  authorRe: /tolkien|j\.?\s*r\.?\s*r\.?\s*tolkien/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  requiresSubstanceOptIn: true,
  detail: bookNote("The Hobbit (J. R. R. Tolkien)", [
  "Hand-verified clean in core plot.",
@@ -608,7 +608,7 @@
  titleRe:
  /\blord of the rings\b|\bfellowship of the ring\b|\bthe two towers\b|\breturn of the king\b/i,
  authorRe: /tolkien|j\.?\s*r\.?\s*r\.?\s*tolkien/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  requiresSubstanceOptIn: true,
  detail: bookNote("The Lord of the Rings (J. R. R. Tolkien)", [
  "Hand-verified clean for the main trilogy.",
@@ -635,7 +635,7 @@
  {
  titleRe: /\ba wrinkle in time\b|\ba wind in the door\b/i,
  authorRe: /l[’'`]?engle|lengle|madeleine/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("A Wrinkle in Time / A Wind in the Door (first two books)", [
  "Hand-verified plot-clean overall.",
  "Protagonist sometimes framed harshly for not handling crisis pressure perfectly."
@@ -760,7 +760,7 @@
  titleRe:
  /\bfablehaven\b|\brise of the evening star\b|\bgrip of the shadow plague\b|\bsecrets of the dragon sanctuary\b|\bkeys to the demon prison\b/i,
  authorRe: /mull|brandon/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Fablehaven (Brandon Mull)", [
  "Hand-verified clean overall.",
  "Some parent-bashing tone—parents aren’t trusted with the truth while kids take on dangerous world-saving stakes.",
@@ -771,7 +771,7 @@
  {
  titleRe: /\bsky raiders\b|\brogue knight\b|\bcrystal keepers\b|\bdeath weavers\b|\btime jumpers\b/i,
  authorRe: /mull|brandon/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Five Kingdoms (Brandon Mull)", [
  "Listed on Halalit with owner affiliate links—all five books.",
  "Same adventure-fantasy lane as Fablehaven; owner has not posted separate cover-to-cover plot notes for this series.",
@@ -781,7 +781,7 @@
  {
  titleRe: /\bworld without heroes\b|\bseeds of rebellion\b|\bchasing the prophecy\b/i,
  authorRe: /mull|brandon/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Beyonders (Brandon Mull)", [
  "Listed on Halalit with owner affiliate links—all three books.",
  "Same adventure-fantasy lane as Fablehaven; owner has not posted separate cover-to-cover plot notes for this trilogy.",
@@ -864,7 +864,7 @@
  {
  titleRe: /fortunately,?\s*the milk/i,
  authorRe: /gaiman|neil/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Fortunately, the Milk (Neil Gaiman)", [
   "Hand-verified clean overall.",
   "No alcohol or drug mentions.",
@@ -877,7 +877,7 @@
  {
  titleRe: /\bcoraline\b/i,
  authorRe: /gaiman|neil/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Coraline (Neil Gaiman)", [
   "Hand-verified clean on Halalit’s romance and immodesty rules—owner pass: no romantic storyline and no immodesty.",
   "Fantasy horror (Other World, button eyes)—very scary for younger readers; preview scariness in catalog notes.",
@@ -887,7 +887,7 @@
  {
  titleRe: /\bgirl who drank the moon\b/i,
  authorRe: /barnhill|kelly/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("The Girl Who Drank the Moon (Kelly Barnhill)", [
  "Hand-verified clean overall.",
  "Owner Mother’s Week and Grandparents Week pick.",
@@ -1093,7 +1093,7 @@
  titleRe:
  /\bthe unwanteds\b(?!\s*quests)|\bisland of silence\b|\bisland of fire\b|\bisland of legends\b|\bisland of shipwrecks\b|\bisland of graves\b|\bisland of dragons\b/i,
  authorRe: /mcmann|lisa/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  negativeFamilyPortrayal: true,
  detail: bookNote("The Unwanteds (first series— Lisa McMann)", [
  "Hand-verified clean— <em>The Unwanteds</em> through <em>Island of Dragons</em>.",
@@ -1201,7 +1201,7 @@
  {
  titleRe: /\bharold and the purple crayon\b|\bharold\b.*\bpurple crayon\b/i,
  authorRe: /johnson|crockett/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Harold and the Purple Crayon (Crockett Johnson)", [
  "Hand-verified clean—classic picture book for young children.",
  "Whimsical fantasy—a boy’s purple crayon draws whatever he needs; Book Quest includes when magic is allowed.",
@@ -1222,7 +1222,7 @@
  {
  titleRe: /\bella enchanted\b/i,
  authorRe: /levine|gail/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  romancePresent: "high_school",
  requiresSubstanceOptIn: true,
  negativeFamilyPortrayal: true,
@@ -1238,7 +1238,7 @@
  {
  titleRe: /\bogre enchanted\b/i,
  authorRe: /levine|gail/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Ogre Enchanted (Gail Carson Levine)", [
  "Listed on Halalit with owner affiliate link.",
  "Companion to Ella Enchanted—magic adventure in the same world.",
@@ -1264,7 +1264,7 @@
  {
  titleRe: /\bgirl who could not dream\b|\bthe girl who could not dream\b/i,
  authorRe: /durst|sarah\s*beth/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("The Girl Who Could Not Dream (Sarah Beth Durst)", [
  "Listed on Halalit with owner affiliate link.",
  "Not the same book as Spark (Sarah Beth Durst).",
@@ -1274,7 +1274,7 @@
  {
  titleRe: /\bhowl'?s moving castle\b/i,
  authorRe: /wynne jones|diana wynne|\bjones,?\s*diana/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Howl's Moving Castle (Diana Wynne Jones)", [
  "Hand-verified clean for this book only.",
  "Halalit recommends the novel as a standalone; books 2 and 3 are not on Halalit's recommend list.",
@@ -1464,7 +1464,7 @@
  {
  titleRe: /\bthe magic finger\b|\bmagic finger\b/i,
  authorRe: /dahl|roald/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("The Magic Finger (Roald Dahl)", [
  "Hand-verified clean—short Dahl fantasy for older picture-book / early chapter readers.",
  "Owner Dec 11 pass—no swearing, drugs, romance, or immodesty.",
@@ -1685,7 +1685,7 @@
  {
  titleRe: /\bdragons in a bag\b|\bthe dragon thief\b|\bdragon thief\b|\benchanted bridge\b|\bwar of the witches\b/i,
  authorRe: /elliott|zetta/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Dragons in a Bag (Zetta Elliott, books 1–4)", [
  "Hand-verified clean— <em>Dragons in a Bag</em>, <em>The Dragon Thief</em>, <em>The Enchanted Bridge</em>, and <em>The War of the Witches</em>.",
  "Urban fantasy magic throughout—Book Quest skips when magic is turned off.",
@@ -1706,7 +1706,7 @@
  {
  titleRe: /\bjinx\b|\bjinx'?s magic\b|\bjinx'?s fire\b/i,
  authorRe: /blackwood|sage/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Jinx (Sage Blackwood, trilogy)", [
  "Hand-verified clean across the trilogy.",
  "Fantasy magic throughout—tree-speaking, emotion-reading, bottled deaths, and battle magic; Book Quest includes when magic is allowed.",
@@ -1720,7 +1720,7 @@
  {
  titleRe: /\bthe gilded girl\b|\btarnished garden\b|\bgilded magic\b/i,
  authorRe: /colman|alyssa/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  requiresSubstanceOptIn: true,
  detail: bookNote("Gilded Magic duology (Alyssa Colman)", [
  "Hand-verified clean— <em>The Gilded Girl</em> (book 1) and <em>The Tarnished Garden</em> (book 2).",
@@ -1832,7 +1832,7 @@
  titleRe: /\bgirl and the witch'?s garden\b/i,
  authorRe: /bowman|erin/i,
  negativeFamilyPortrayal: true,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("The Girl and the Witch's Garden (Erin Bowman)", [
  "Hand-verified clean—middle-grade herbal-magic fantasy.",
  "Immortality-potion magic and witch-garden fantasy—Book Quest includes when magic is allowed.",
@@ -1945,7 +1945,7 @@
  {
  titleRe: /\btrials of morrigan crow\b|\bnevermoor:\s*the trials of morrigan crow\b/i,
  authorRe: /townsend|jessica/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  negativeFamilyPortrayal: true,
  detail: bookNote("Nevermoor: The Trials of Morrigan Crow (Jessica Townsend, book 1)", [
  "Hand-verified clean—book 1 only.",
@@ -1973,7 +1973,7 @@
  {
  titleRe: /\bland of roar\b|\breturn to roar\b|\bbattle for roar\b/i,
  authorRe: /mclachlan|jenny/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("The Land of Roar (Jenny McLachlan, trilogy)", [
  "Hand-verified clean— book 1 cover to cover; books 2–3 OK for readers per owner though the second half of the trilogy was not re-read cover to cover yet.",
  "Imaginary-world fantasy adventure with dragons and magic.",
@@ -2199,7 +2199,7 @@
  {
  titleRe: /\bsavvy\b|\bscumble\b|\bswitch\b/i,
  authorRe: /law|ingrid/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Savvy (Ingrid Law)", [
  "Hand-verified very clean for the series.",
  "Owner Parents Week and Father’s Week pick—book 1 only; not Mother’s Week (mother shown non-negatively).",
@@ -2211,7 +2211,7 @@
  {
  titleRe: /\bsnow and rose\b|\bsnow & rose\b/i,
  authorRe: /winfield\s*martin|emily\s*winfield/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Snow and Rose (Emily Winfield Martin)", [
   "Hand-verified clean—sister fairy-tale fantasy for older kids.",
   "Owner Dec 11 pass—no foul language; drugs neither focused nor treated positively.",
@@ -2224,7 +2224,7 @@
  {
  titleRe: /\bsquire\s*&\s*knight\b|\bsquire and knight\b/i,
  authorRe: /chantler|scott/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Squire & Knight (Scott Chantler — graphic novels)", [
  "Hand-verified mostly plot-clean—middle-grade fantasy graphic novel(s); duology in progress—this note covers owner’s pass on <em>Wayward Travelers</em> beats; preview any later volume separately.",
  "Fantasy magic is central—misplaced spells drive much of the trouble—Book Quest includes when magic is allowed.",
@@ -2320,7 +2320,7 @@
  {
  titleRe: /\btidesong\b|\btide song\b/i,
  authorRe: /wendy\s*xu|\bxu,?\s*wendy/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Tidesong (Wendy Xu, graphic novel)", [
  "Standalone graphic novel—hand-verified clean.",
  "No fanservice—still preview panel art.",
@@ -2332,7 +2332,7 @@
  titleRe:
  /\bwild rescuers\b|\bguardians of the taiga\b|\bescape to the mesa\b|\bexpedition on the tundra\b|\bsentinels in the deep ocean\b/i,
  authorRe: /stacyplays|stacy/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Wild Rescuers (StacyPlays)", [
  "Hand-verified clean across all four books—middle-grade wildlife rescue adventures.",
  "Fantasy-science tone—enhanced or magical wolves and rescue tech read as magic and/or light sci-fi; Book Quest includes when magic is allowed.",
@@ -2353,7 +2353,7 @@
  {
  titleRe: /\bspark\b/i,
  authorRe: /durst|sarah\s*beth/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  negativeFamilyPortrayal: true,
  detail: bookNote("Spark (Sarah Beth Durst)", [
  "Hand-verified clean—middle-grade fantasy where guardians bond with storm beasts; not Chris Baron’s different novel titled Spark.",
@@ -2392,7 +2392,7 @@
  titleRe:
  /\bwing & claw\b|\bwing and claw\b|\bforest of wonders\b|\bcavern of secrets\b|\bbeast of stone\b/i,
  authorRe: /park|linda sue/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Wing & Claw (Linda Sue Park, trilogy)", [
   "Hand-verified clean across the series—botanical/animal fantasy with herbal magic.",
   "Owner pass: no romantic storyline and no immodesty across the trilogy.",
@@ -2904,7 +2904,7 @@
  titleRe:
  /\bthe dragonet prophecy\b|\bthe lost heir\b|\bthe hidden kingdom\b|\bthe dark secret\b|\bthe brightest night\b/i,
  authorRe: /sutherland|tui/i,
- requiresMagicOptIn: true,
+ magicPresent: "present",
  detail: bookNote("Wings of Fire— first arc (Tui T. Sutherland)", [
  "Hand-verified clean—books 1–5 only.",
  "Halalit’s public affiliate links cover this first arc only.",
@@ -7603,14 +7603,18 @@
  romancePresent === "innocent" ||
  romancePresent === "high_school" ||
  (!romancePresent && !!e.requiresLightRomanceOptIn);
+ var magicPresent = e.magicPresent === "present" ? "present" : null;
+ var magicOptIn =
+ magicPresent === "present" || (!magicPresent && !!e.requiresMagicOptIn);
  return {
  tier: "verified_clean",
  detail: e.detail,
  romancePresent: romancePresent,
+ magicPresent: magicPresent,
  requiresIslamicLiteratureInterest: !!e.requiresIslamicLiteratureInterest,
  requiresLightRomanceOptIn: lightRomanceOptIn,
  requiresDeityMythologyOptIn: !!e.requiresDeityMythologyOptIn,
- requiresMagicOptIn: !!e.requiresMagicOptIn,
+ requiresMagicOptIn: magicOptIn,
  requiresSubstanceOptIn: !!e.requiresSubstanceOptIn,
  requiresCulturalMisrepresentationOptIn: !!e.requiresCulturalMisrepresentationOptIn,
  requiresMentalHealthComfortOptIn: !!e.requiresMentalHealthComfortOptIn,
@@ -7968,6 +7972,10 @@
  high_school: "Romance Present: High School Level",
  };
 
+ var MAGIC_PRESENT_LABELS = {
+ present: "Magic: Present.",
+ };
+
  /**
  * Hand-checked romance level when owner set romancePresent on the vet note.
  * @param {string} title
@@ -7980,6 +7988,20 @@
  var label = ROMANCE_PRESENT_LABELS[vc.romancePresent];
  if (!label) return null;
  return { label: label, level: vc.romancePresent };
+ }
+
+ /**
+ * Hand-checked magic label when owner set magicPresent on the vet note.
+ * @param {string} title
+ * @param {string} author
+ * @returns {{ label: string, level: string }|null}
+ */
+ function magicPresentMatch(title, author) {
+ var vc = verifiedCleanMatch(title, author);
+ if (!vc || !vc.magicPresent) return null;
+ var label = MAGIC_PRESENT_LABELS[vc.magicPresent];
+ if (!label) return null;
+ return { label: label, level: vc.magicPresent };
  }
 
  /** Bookcheck advanced filter: which comfort-note categories a line of text matches. */
@@ -8068,6 +8090,8 @@
  comfortNoteCategories: comfortNoteCategories,
  romancePresentMatch: romancePresentMatch,
  romancePresentLabels: ROMANCE_PRESENT_LABELS,
+ magicPresentMatch: magicPresentMatch,
+ magicPresentLabels: MAGIC_PRESENT_LABELS,
  mentalHealthComfortLabel: MENTAL_HEALTH_COMFORT_LABEL,
  mentalHealthComfortMatch: mentalHealthComfortMatch,
  readerTitleSignalsIslamicLiteratureInterest: readerTitleSignalsIslamicLiteratureInterest,

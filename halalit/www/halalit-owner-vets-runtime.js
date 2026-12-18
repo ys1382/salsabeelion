@@ -67,15 +67,19 @@
       romancePresent === "innocent" ||
       romancePresent === "high_school" ||
       (!romancePresent && !!f.requiresLightRomanceOptIn);
+    var magicPresent = f.magicPresent === "present" ? "present" : null;
+    var magicOptIn =
+      magicPresent === "present" || (!magicPresent && !!f.requiresMagicOptIn);
     return {
       tier: "verified_clean",
       detail: entry.detail,
       ownerOnSite: true,
       romancePresent: romancePresent,
+      magicPresent: magicPresent,
       requiresIslamicLiteratureInterest: !!f.requiresIslamicLiteratureInterest,
       requiresLightRomanceOptIn: lightRomance,
       requiresDeityMythologyOptIn: !!f.requiresDeityMythologyOptIn,
-      requiresMagicOptIn: !!f.requiresMagicOptIn,
+      requiresMagicOptIn: magicOptIn,
       requiresSubstanceOptIn: !!f.requiresSubstanceOptIn,
       requiresCulturalMisrepresentationOptIn: !!f.requiresCulturalMisrepresentationOptIn,
       negativeFamilyPortrayal: !!f.negativeFamilyPortrayal,

@@ -3,7 +3,6 @@
  */
 (function (global) {
   var FLAG_DEFS = [
-    { key: "requiresMagicOptIn", label: "Magic opt-in (Book Quest & Bookcheck)" },
     { key: "requiresDeityMythologyOptIn", label: "Deity / mythology opt-in" },
     { key: "requiresSubstanceOptIn", label: "Alcohol / drug mentions opt-in" },
     { key: "requiresCulturalMisrepresentationOptIn", label: "Cultural misrepresentation opt-in" },
@@ -23,6 +22,12 @@
         '<option value="innocent">Innocent</option>' +
         '<option value="high_school">High school level</option>' +
         '<option value="none">None</option>' +
+        "</select></label>",
+      '<label class="owner-vet-field">Magic present<select id="' +
+        id +
+        'MagicPresent" data-vet-magic-present>' +
+        '<option value="">— not set —</option>' +
+        '<option value="present">Present</option>' +
         "</select></label>",
     ];
     for (var i = 0; i < FLAG_DEFS.length; i++) {
@@ -50,6 +55,8 @@
     var out = {};
     var romanceEl = wrap.querySelector("[data-vet-romance-present]");
     if (romanceEl && romanceEl.value) out.romancePresent = romanceEl.value;
+    var magicEl = wrap.querySelector("[data-vet-magic-present]");
+    if (magicEl && magicEl.value) out.magicPresent = magicEl.value;
     var boxes = wrap.querySelectorAll("[data-vet-flag]");
     for (var i = 0; i < boxes.length; i++) {
       var key = boxes[i].getAttribute("data-vet-flag");
@@ -68,6 +75,12 @@
       if (!rp && flags.requiresLightRomanceOptIn) rp = "innocent";
       romanceEl.value =
         rp === "innocent" || rp === "none" || rp === "high_school" ? rp : "";
+    }
+    var magicEl = wrap.querySelector("[data-vet-magic-present]");
+    if (magicEl) {
+      var mgp = flags.magicPresent;
+      if (!mgp && flags.requiresMagicOptIn) mgp = "present";
+      magicEl.value = mgp === "present" ? mgp : "";
     }
     var boxes = wrap.querySelectorAll("[data-vet-flag]");
     for (var i = 0; i < boxes.length; i++) {
