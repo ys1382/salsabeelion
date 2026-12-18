@@ -5,7 +5,6 @@
   var FLAG_DEFS = [
     { key: "requiresMagicOptIn", label: "Magic opt-in (Book Quest & Bookcheck)" },
     { key: "requiresDeityMythologyOptIn", label: "Deity / mythology opt-in" },
-    { key: "requiresLightRomanceOptIn", label: "Light romance opt-in" },
     { key: "requiresSubstanceOptIn", label: "Alcohol / drug mentions opt-in" },
     { key: "requiresCulturalMisrepresentationOptIn", label: "Cultural misrepresentation opt-in" },
     { key: "negativeFamilyPortrayal", label: "Negative family portrayal (parent note)" },
@@ -15,7 +14,16 @@
 
   function flagsHtml(idPrefix) {
     var id = idPrefix || "ownerVet";
-    var parts = ['<p class="owner-vet-flags-lead muted">Same flags as code hand-vets—readers only see them if their settings allow.</p>'];
+    var parts = [
+      '<p class="owner-vet-flags-lead muted">Same flags as code hand-vets—readers only see them if their settings allow.</p>',
+      '<label class="owner-vet-field">Romance present<select id="' +
+        id +
+        'RomancePresent" data-vet-romance-present>' +
+        '<option value="">— not set —</option>' +
+        '<option value="innocent">Innocent</option>' +
+        '<option value="none">None</option>' +
+        "</select></label>",
+    ];
     for (var i = 0; i < FLAG_DEFS.length; i++) {
       var f = FLAG_DEFS[i];
       var slug = f.key.replace(/^requires/, "").replace(/OptIn$/, "");
@@ -39,6 +47,8 @@
     var wrap = root.querySelector("#" + id + "FlagsWrap");
     if (!wrap) return {};
     var out = {};
+    var romanceEl = wrap.querySelector("[data-vet-romance-present]");
+    if (romanceEl && romanceEl.value) out.romancePresent = romanceEl.value;
     var boxes = wrap.querySelectorAll("[data-vet-flag]");
     for (var i = 0; i < boxes.length; i++) {
       var key = boxes[i].getAttribute("data-vet-flag");
@@ -51,6 +61,12 @@
     var id = idPrefix || "ownerVet";
     var wrap = root.querySelector("#" + id + "FlagsWrap");
     if (!wrap || !flags) return;
+    var romanceEl = wrap.querySelector("[data-vet-romance-present]");
+    if (romanceEl) {
+      var rp = flags.romancePresent;
+      if (!rp && flags.requiresLightRomanceOptIn) rp = "innocent";
+      romanceEl.value = rp === "innocent" || rp === "none" ? rp : "";
+    }
     var boxes = wrap.querySelectorAll("[data-vet-flag]");
     for (var i = 0; i < boxes.length; i++) {
       var key = boxes[i].getAttribute("data-vet-flag");

@@ -336,7 +336,7 @@
  {
  titleRe: /\bat first bite\b/i,
  authorRe: /ames|friedman|aimee|ruth/i,
- requiresLightRomanceOptIn: true,
+ romancePresent: "none",
  detail: bookNote("At First Bite (Poison Apple #8, Ruth Ames)", [
  "Hand-verified clean.",
  "Light romance and crush beats—not adult, dark, or LGBTQ.",
@@ -346,7 +346,7 @@
  {
  titleRe: /\bthis totally bites\b/i,
  authorRe: /ames|friedman|aimee|ruth/i,
- requiresLightRomanceOptIn: true,
+ romancePresent: "none",
  detail: bookNote("This Totally Bites! (Poison Apple #2, Ruth Ames)", [
  "Hand-verified clean.",
  "Light romance, crushes, and a prom—preview if school dances matter for your family.",
@@ -377,7 +377,7 @@
  {
  titleRe: /\bdragon slippers\b|\bdragon flight\b|\bdragon spear\b/i,
  authorRe: /george|jessica/i,
- requiresLightRomanceOptIn: true,
+ romancePresent: "none",
  requiresDeityMythologyOptIn: true,
  detail: bookNote("Dragon Slippers (Jessica Day George, trilogy)", [
  "Hand-verified clean.",
@@ -407,7 +407,7 @@
  titleRe: /\bmayhem at misfit mansion\b|\bmisfit mansion\b/i,
  authorRe: /davault|kay/i,
  requiresMagicOptIn: true,
- requiresLightRomanceOptIn: true,
+ romancePresent: "innocent",
  negativeFamilyPortrayal: true,
  detail: bookNote("Misfit Mansion (Kay Davault — graphic novels, books 1–2)", [
  "Hand-verified mostly plot-clean across books 1 and 2—middle-grade graphic novels; spooky Halloween-town tone, not religious belief focus.",
@@ -424,7 +424,7 @@
  titleRe: /\brose legacy\b|\bqueen'?s secret\b|\brider'?s reign\b/i,
  authorRe: /george|jessica/i,
  requiresMagicOptIn: true,
- requiresLightRomanceOptIn: true,
+ romancePresent: "innocent",
  negativeFamilyPortrayal: true,
  detail: bookNote("The Rose Legacy (Jessica Day George, trilogy)", [
  "Hand-verified clean across all three books—middle-grade horse fantasy.",
@@ -466,7 +466,7 @@
  titleRe:
  /\btime and space machine\b|\bspy force revealed\b|\bnightmare vortex\b|\bhollywood mission\b|\bamazon experiment\b|\bblue'?s revenge\b|\bfinal curtain\b/i,
  authorRe: /abela|deborah/i,
- requiresLightRomanceOptIn: true,
+ romancePresent: "innocent",
  detail: bookNote("Spy Force / Max Remy (Deborah Abela)", [
  "Hand-verified clean for books 1–6 and 10 (<em>The Final Curtain</em>).",
  "Earlier books: romance hints; some family friction toward the mother—not only imperfect-family noise.",
@@ -486,7 +486,7 @@
  {
  titleRe: /\bspy force\b|\bmax remy\b/i,
  authorRe: /abela|deborah/i,
- requiresLightRomanceOptIn: true,
+ romancePresent: "innocent",
  detail: bookNote("Spy Force / Max Remy (Deborah Abela)", [
  "Hand-verified clean for books 1–6 and 10.",
  "Volumes 7–9 (<em>The Venice Job</em>, <em>Mission in Malta</em>, <em>The French Code</em>) are not owner hand-vetted—affiliate links may still appear.",
@@ -499,7 +499,7 @@
  authorRe: /colfer/i,
  requiresMagicOptIn: true,
  requiresSubstanceOptIn: true,
- requiresLightRomanceOptIn: true,
+ romancePresent: "innocent",
  detail: bookNote("Artemis Fowl (Eoin Colfer — owner pass covers books 1–8)", [
  "Hand-verified clean overall for the main series—see category flags; intensity rises in later books.",
  "Sci-fi fairy world—centaurs, healing magic, resurrection beat, time travel, possession, and blood-magic stakes in later volumes.",
@@ -527,7 +527,7 @@
  titleRe: /\bairman\b/i,
  authorRe: /eoin\s*colfer/i,
  requiresSubstanceOptIn: true,
- requiresLightRomanceOptIn: true,
+ romancePresent: "innocent",
  negativeFamilyPortrayal: true,
  detail: bookNote("Airman (Eoin Colfer)", [
  "Hand-verified clean overall.",
@@ -1223,7 +1223,7 @@
  titleRe: /\bella enchanted\b/i,
  authorRe: /levine|gail/i,
  requiresMagicOptIn: true,
- requiresLightRomanceOptIn: true,
+ romancePresent: "none",
  requiresSubstanceOptIn: true,
  negativeFamilyPortrayal: true,
  detail: bookNote("Ella Enchanted (Gail Carson Levine)", [
@@ -1800,7 +1800,7 @@
  /\bgirl who could fly\b|\bboy who knew everything\b|\bgirl who fell out of the sky\b|\bpiper mccloud\b/i,
  authorRe: /forester|victoria/i,
  negativeFamilyPortrayal: true,
- requiresLightRomanceOptIn: true,
+ romancePresent: "innocent",
  requiresMagicOptIn: true,
  requiresSubstanceOptIn: true,
  detail: bookNote("Piper McCloud trilogy (Victoria Forester)", [
@@ -1816,7 +1816,7 @@
  {
  titleRe: /\bhorrible harry\b/i,
  authorRe: /kline|suzy/i,
- requiresLightRomanceOptIn: true,
+ romancePresent: "innocent",
  detail: bookNote("Horrible Harry (Suzy Kline, linked classroom series)", [
  "Hand-verified clean across the linked volumes—early chapter books for young readers.",
  "Friendship, fairness, and small moral lessons in each story—see catalog positive note.",
@@ -1894,7 +1894,7 @@
  {
  titleRe: /\bflunked\b|\bfairy tale reform school\b|\bcharmed\b|\btricked\b|\bspellbound\b|\bwished\b/i,
  authorRe: /calonita|jen/i,
- requiresLightRomanceOptIn: true,
+ romancePresent: "none",
  detail: bookNote("Fairy Tale Reform School (Jen Calonita)", [
  "Hand-verified clean with light/dating romance mentions.",
  "Series ends on a cliffhanger—note for parents finishing the arc.",
@@ -1904,7 +1904,7 @@
  {
  titleRe: /\btwo princesses of bamarre\b/i,
  authorRe: /levine|gail/i,
- requiresLightRomanceOptIn: true,
+ romancePresent: "none",
  detail: bookNote("The Two Princesses of Bamarre (Gail Carson Levine)", [
  "Hand-verified clean with light romance—no kissing until after marriage.",
  "Flag possible Stockholm-style attachment toward a dragon captor—parent preview.",
@@ -1958,7 +1958,7 @@
  titleRe: /\bcity of fire\b|\bcity of ice\b|\bcity of death\b|\bcity trilogy\b/i,
  authorRe: /yep|laurence/i,
  requiresDeityMythologyOptIn: true,
- requiresLightRomanceOptIn: true,
+ romancePresent: "none",
  requiresSubstanceOptIn: true,
  negativeFamilyPortrayal: true,
  detail: bookNote("City Trilogy (Laurence Yep)— City of Fire, City of Ice, City of Death", [
@@ -2277,7 +2277,7 @@
  titleRe: /\bhero'?s guide\b|\bthe hero'?s guide\b|\bleague of princes\b/i,
  authorRe: /healy|christopher/i,
  negativeFamilyPortrayal: true,
- requiresLightRomanceOptIn: true,
+ romancePresent: "none",
  requiresSubstanceOptIn: true,
  detail: bookNote("The Hero's Guide / League of Princes (Christopher Healy)", [
  "Hand-verified clean.",
@@ -7593,11 +7593,16 @@
  if (!e.titleRe.test(tl)) continue;
  if (e.requireAuthor && !al) continue;
  if (e.authorRe && al && !e.authorRe.test(al)) continue;
+ var romancePresent =
+ e.romancePresent === "innocent" || e.romancePresent === "none" ? e.romancePresent : null;
+ var lightRomanceOptIn =
+ romancePresent === "innocent" || (!romancePresent && !!e.requiresLightRomanceOptIn);
  return {
  tier: "verified_clean",
  detail: e.detail,
+ romancePresent: romancePresent,
  requiresIslamicLiteratureInterest: !!e.requiresIslamicLiteratureInterest,
- requiresLightRomanceOptIn: !!e.requiresLightRomanceOptIn,
+ requiresLightRomanceOptIn: lightRomanceOptIn,
  requiresDeityMythologyOptIn: !!e.requiresDeityMythologyOptIn,
  requiresMagicOptIn: !!e.requiresMagicOptIn,
  requiresSubstanceOptIn: !!e.requiresSubstanceOptIn,
@@ -7951,6 +7956,25 @@
  return null;
  }
 
+ var ROMANCE_PRESENT_LABELS = {
+ innocent: "Romance Present: Innocent",
+ none: "Romance Present: None",
+ };
+
+ /**
+ * Hand-checked romance level when owner set romancePresent on the vet note.
+ * @param {string} title
+ * @param {string} author
+ * @returns {{ label: string, level: string }|null}
+ */
+ function romancePresentMatch(title, author) {
+ var vc = verifiedCleanMatch(title, author);
+ if (!vc || !vc.romancePresent) return null;
+ var label = ROMANCE_PRESENT_LABELS[vc.romancePresent];
+ if (!label) return null;
+ return { label: label, level: vc.romancePresent };
+ }
+
  /** Bookcheck advanced filter: which comfort-note categories a line of text matches. */
  function comfortNoteCategories(text) {
  var d = String(text || "");
@@ -8035,6 +8059,8 @@
  titleSuggestsFantasyMagic: titleSuggestsFantasyMagic,
  curatedDetailSubstanceOptIn: curatedDetailSubstanceOptIn,
  comfortNoteCategories: comfortNoteCategories,
+ romancePresentMatch: romancePresentMatch,
+ romancePresentLabels: ROMANCE_PRESENT_LABELS,
  mentalHealthComfortLabel: MENTAL_HEALTH_COMFORT_LABEL,
  mentalHealthComfortMatch: mentalHealthComfortMatch,
  readerTitleSignalsIslamicLiteratureInterest: readerTitleSignalsIslamicLiteratureInterest,

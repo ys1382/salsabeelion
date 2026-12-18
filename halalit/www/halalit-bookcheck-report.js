@@ -497,6 +497,22 @@
       note: parsed.heading || handDetail,
     });
 
+    var CurRomance = global.HalalitCuratedShelfWarnings;
+    if (handTier === "verified_clean" && CurRomance && typeof CurRomance.romancePresentMatch === "function") {
+      var rp = CurRomance.romancePresentMatch(title, author);
+      if (rp && rp.label) {
+        rows.push({
+          id: "romance_present",
+          label: rp.label,
+          status: rp.level === "innocent" ? "caution" : "ok",
+          note:
+            rp.level === "innocent"
+              ? "Crushes, light dating, or a prom-level beat—not adult, dark, or LGBTQ romance."
+              : "No romance thread called out in Halalit’s hand note for this title.",
+        });
+      }
+    }
+
     for (var i = 0; i < parsed.bullets.length; i++) {
       var bullet = parsed.bullets[i];
       var comfortLabel = null;

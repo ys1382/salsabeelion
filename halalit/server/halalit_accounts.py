@@ -105,6 +105,7 @@ OWNER_VET_FLAG_KEYS = frozenset(
         "negativeFamilyPortrayal",
     }
 )
+OWNER_VET_ROMANCE_PRESENT = frozenset({"innocent", "none"})
 
 KNOWN_DATA_KEYS = frozenset(
     {
@@ -1308,6 +1309,9 @@ def _vet_row_to_public(row: sqlite3.Row) -> dict[str, Any]:
     if not isinstance(flags, dict):
         flags = {}
     clean_flags = {k: bool(flags[k]) for k in OWNER_VET_FLAG_KEYS if flags.get(k)}
+    romance_present = str(flags.get("romancePresent") or "").strip()
+    if romance_present in OWNER_VET_ROMANCE_PRESENT:
+        clean_flags["romancePresent"] = romance_present
     return {
         "id": row["id"],
         "title": row["title"],
@@ -1375,10 +1379,17 @@ def _parse_owner_vet_fields(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         else:
             detail = "Hand-rejected on site by the owner."
     flags_in = body.get("flags") if isinstance(body.get("flags"), dict) else {}
-    flags: dict[str, bool] = {}
+    flags: dict[str, Any] = {}
     for k in OWNER_VET_FLAG_KEYS:
         if flags_in.get(k):
             flags[k] = True
+    romance_present = str(
+        body.get("romancePresent") or flags_in.get("romancePresent") or ""
+    ).strip()
+    if romance_present in OWNER_VET_ROMANCE_PRESENT:
+        flags["romancePresent"] = romance_present
+    elif flags_in.get("requiresLightRomanceOptIn"):
+        flags["romancePresent"] = "innocent"
     if tier in ("flag_review", "parked", "no_recommend_fanservice"):
         flags["excludesBookQuest"] = True
     return 200, {

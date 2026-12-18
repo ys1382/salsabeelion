@@ -57,12 +57,17 @@
 
   function verifiedShape(entry) {
     var f = entry.flags || {};
+    var romancePresent =
+      f.romancePresent === "innocent" || f.romancePresent === "none" ? f.romancePresent : null;
+    var lightRomance =
+      romancePresent === "innocent" || (!romancePresent && !!f.requiresLightRomanceOptIn);
     return {
       tier: "verified_clean",
       detail: entry.detail,
       ownerOnSite: true,
+      romancePresent: romancePresent,
       requiresIslamicLiteratureInterest: !!f.requiresIslamicLiteratureInterest,
-      requiresLightRomanceOptIn: !!f.requiresLightRomanceOptIn,
+      requiresLightRomanceOptIn: lightRomance,
       requiresDeityMythologyOptIn: !!f.requiresDeityMythologyOptIn,
       requiresMagicOptIn: !!f.requiresMagicOptIn,
       requiresSubstanceOptIn: !!f.requiresSubstanceOptIn,
