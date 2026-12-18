@@ -105,7 +105,7 @@ OWNER_VET_FLAG_KEYS = frozenset(
         "negativeFamilyPortrayal",
     }
 )
-OWNER_VET_ROMANCE_PRESENT = frozenset({"innocent", "none"})
+OWNER_VET_ROMANCE_PRESENT = frozenset({"innocent", "none", "high_school"})
 
 KNOWN_DATA_KEYS = frozenset(
     {

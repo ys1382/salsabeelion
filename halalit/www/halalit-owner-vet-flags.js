@@ -21,6 +21,7 @@
         'RomancePresent" data-vet-romance-present>' +
         '<option value="">— not set —</option>' +
         '<option value="innocent">Innocent</option>' +
+        '<option value="high_school">High school level</option>' +
         '<option value="none">None</option>' +
         "</select></label>",
     ];
@@ -65,7 +66,8 @@
     if (romanceEl) {
       var rp = flags.romancePresent;
       if (!rp && flags.requiresLightRomanceOptIn) rp = "innocent";
-      romanceEl.value = rp === "innocent" || rp === "none" ? rp : "";
+      romanceEl.value =
+        rp === "innocent" || rp === "none" || rp === "high_school" ? rp : "";
     }
     var boxes = wrap.querySelectorAll("[data-vet-flag]");
     for (var i = 0; i < boxes.length; i++) {

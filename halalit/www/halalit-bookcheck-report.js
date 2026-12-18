@@ -501,14 +501,17 @@
     if (handTier === "verified_clean" && CurRomance && typeof CurRomance.romancePresentMatch === "function") {
       var rp = CurRomance.romancePresentMatch(title, author);
       if (rp && rp.label) {
+        var rpNote =
+          rp.level === "innocent"
+            ? "Crushes, light dating, or a prom-level beat—not adult, dark, or LGBTQ romance."
+            : rp.level === "high_school"
+              ? "High-school-level feelings, dating, or kissing—not adult, dark, or LGBTQ romance."
+              : "No romance thread called out in Halalit’s hand note for this title.";
         rows.push({
           id: "romance_present",
           label: rp.label,
-          status: rp.level === "innocent" ? "caution" : "ok",
-          note:
-            rp.level === "innocent"
-              ? "Crushes, light dating, or a prom-level beat—not adult, dark, or LGBTQ romance."
-              : "No romance thread called out in Halalit’s hand note for this title.",
+          status: rp.level === "none" ? "ok" : "caution",
+          note: rpNote,
         });
       }
     }

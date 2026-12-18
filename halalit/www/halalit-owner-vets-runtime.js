@@ -58,9 +58,15 @@
   function verifiedShape(entry) {
     var f = entry.flags || {};
     var romancePresent =
-      f.romancePresent === "innocent" || f.romancePresent === "none" ? f.romancePresent : null;
+      f.romancePresent === "innocent" ||
+      f.romancePresent === "none" ||
+      f.romancePresent === "high_school"
+        ? f.romancePresent
+        : null;
     var lightRomance =
-      romancePresent === "innocent" || (!romancePresent && !!f.requiresLightRomanceOptIn);
+      romancePresent === "innocent" ||
+      romancePresent === "high_school" ||
+      (!romancePresent && !!f.requiresLightRomanceOptIn);
     return {
       tier: "verified_clean",
       detail: entry.detail,

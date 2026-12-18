@@ -377,7 +377,7 @@
  {
  titleRe: /\bdragon slippers\b|\bdragon flight\b|\bdragon spear\b/i,
  authorRe: /george|jessica/i,
- requiresLightRomanceOptIn: true,
+ romancePresent: "high_school",
  requiresDeityMythologyOptIn: true,
  detail: bookNote("Dragon Slippers (Jessica Day George, trilogy)", [
  "Hand-verified clean.",
@@ -1223,7 +1223,7 @@
  titleRe: /\bella enchanted\b/i,
  authorRe: /levine|gail/i,
  requiresMagicOptIn: true,
- requiresLightRomanceOptIn: true,
+ romancePresent: "high_school",
  requiresSubstanceOptIn: true,
  negativeFamilyPortrayal: true,
  detail: bookNote("Ella Enchanted (Gail Carson Levine)", [
@@ -1904,7 +1904,7 @@
  {
  titleRe: /\btwo princesses of bamarre\b/i,
  authorRe: /levine|gail/i,
- requiresLightRomanceOptIn: true,
+ romancePresent: "innocent",
  detail: bookNote("The Two Princesses of Bamarre (Gail Carson Levine)", [
  "Hand-verified clean with light romance—no kissing until after marriage.",
  "Flag possible Stockholm-style attachment toward a dragon captor—parent preview.",
@@ -1958,7 +1958,7 @@
  titleRe: /\bcity of fire\b|\bcity of ice\b|\bcity of death\b|\bcity trilogy\b/i,
  authorRe: /yep|laurence/i,
  requiresDeityMythologyOptIn: true,
- requiresLightRomanceOptIn: true,
+ romancePresent: "none",
  requiresSubstanceOptIn: true,
  negativeFamilyPortrayal: true,
  detail: bookNote("City Trilogy (Laurence Yep)— City of Fire, City of Ice, City of Death", [
@@ -2277,7 +2277,7 @@
  titleRe: /\bhero'?s guide\b|\bthe hero'?s guide\b|\bleague of princes\b/i,
  authorRe: /healy|christopher/i,
  negativeFamilyPortrayal: true,
- requiresLightRomanceOptIn: true,
+ romancePresent: "innocent",
  requiresSubstanceOptIn: true,
  detail: bookNote("The Hero's Guide / League of Princes (Christopher Healy)", [
  "Hand-verified clean.",
@@ -7594,9 +7594,15 @@
  if (e.requireAuthor && !al) continue;
  if (e.authorRe && al && !e.authorRe.test(al)) continue;
  var romancePresent =
- e.romancePresent === "innocent" || e.romancePresent === "none" ? e.romancePresent : null;
+ e.romancePresent === "innocent" ||
+ e.romancePresent === "none" ||
+ e.romancePresent === "high_school"
+ ? e.romancePresent
+ : null;
  var lightRomanceOptIn =
- romancePresent === "innocent" || (!romancePresent && !!e.requiresLightRomanceOptIn);
+ romancePresent === "innocent" ||
+ romancePresent === "high_school" ||
+ (!romancePresent && !!e.requiresLightRomanceOptIn);
  return {
  tier: "verified_clean",
  detail: e.detail,
@@ -7959,6 +7965,7 @@
  var ROMANCE_PRESENT_LABELS = {
  innocent: "Romance Present: Innocent",
  none: "Romance Present: None",
+ high_school: "Romance Present: High School Level",
  };
 
  /**
