@@ -336,7 +336,7 @@
  {
  titleRe: /\bat first bite\b/i,
  authorRe: /ames|friedman|aimee|ruth/i,
- requiresLightRomanceOptIn: true,
+ romancePresent: "high_school",
  detail: bookNote("At First Bite (Poison Apple #8, Ruth Ames)", [
  "Hand-verified clean.",
  "Light romance and crush beats—not adult, dark, or LGBTQ.",
@@ -346,7 +346,7 @@
  {
  titleRe: /\bthis totally bites\b/i,
  authorRe: /ames|friedman|aimee|ruth/i,
- requiresLightRomanceOptIn: true,
+ romancePresent: "high_school",
  detail: bookNote("This Totally Bites! (Poison Apple #2, Ruth Ames)", [
  "Hand-verified clean.",
  "Light romance, crushes, and a prom—preview if school dances matter for your family.",
@@ -1958,7 +1958,7 @@
  titleRe: /\bcity of fire\b|\bcity of ice\b|\bcity of death\b|\bcity trilogy\b/i,
  authorRe: /yep|laurence/i,
  requiresDeityMythologyOptIn: true,
- romancePresent: "none",
+ romancePresent: "innocent",
  requiresSubstanceOptIn: true,
  negativeFamilyPortrayal: true,
  detail: bookNote("City Trilogy (Laurence Yep)— City of Fire, City of Ice, City of Death", [
