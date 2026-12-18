@@ -336,7 +336,7 @@
  {
  titleRe: /\bat first bite\b/i,
  authorRe: /ames|friedman|aimee|ruth/i,
- romancePresent: "none",
+ requiresLightRomanceOptIn: true,
  detail: bookNote("At First Bite (Poison Apple #8, Ruth Ames)", [
  "Hand-verified clean.",
  "Light romance and crush beats—not adult, dark, or LGBTQ.",
@@ -346,7 +346,7 @@
  {
  titleRe: /\bthis totally bites\b/i,
  authorRe: /ames|friedman|aimee|ruth/i,
- romancePresent: "none",
+ requiresLightRomanceOptIn: true,
  detail: bookNote("This Totally Bites! (Poison Apple #2, Ruth Ames)", [
  "Hand-verified clean.",
  "Light romance, crushes, and a prom—preview if school dances matter for your family.",
@@ -377,7 +377,7 @@
  {
  titleRe: /\bdragon slippers\b|\bdragon flight\b|\bdragon spear\b/i,
  authorRe: /george|jessica/i,
- romancePresent: "none",
+ requiresLightRomanceOptIn: true,
  requiresDeityMythologyOptIn: true,
  detail: bookNote("Dragon Slippers (Jessica Day George, trilogy)", [
  "Hand-verified clean.",
@@ -1223,7 +1223,7 @@
  titleRe: /\bella enchanted\b/i,
  authorRe: /levine|gail/i,
  requiresMagicOptIn: true,
- romancePresent: "none",
+ requiresLightRomanceOptIn: true,
  requiresSubstanceOptIn: true,
  negativeFamilyPortrayal: true,
  detail: bookNote("Ella Enchanted (Gail Carson Levine)", [
@@ -1894,7 +1894,7 @@
  {
  titleRe: /\bflunked\b|\bfairy tale reform school\b|\bcharmed\b|\btricked\b|\bspellbound\b|\bwished\b/i,
  authorRe: /calonita|jen/i,
- romancePresent: "none",
+ requiresLightRomanceOptIn: true,
  detail: bookNote("Fairy Tale Reform School (Jen Calonita)", [
  "Hand-verified clean with light/dating romance mentions.",
  "Series ends on a cliffhanger—note for parents finishing the arc.",
@@ -1904,7 +1904,7 @@
  {
  titleRe: /\btwo princesses of bamarre\b/i,
  authorRe: /levine|gail/i,
- romancePresent: "none",
+ requiresLightRomanceOptIn: true,
  detail: bookNote("The Two Princesses of Bamarre (Gail Carson Levine)", [
  "Hand-verified clean with light romance—no kissing until after marriage.",
  "Flag possible Stockholm-style attachment toward a dragon captor—parent preview.",
@@ -1958,7 +1958,7 @@
  titleRe: /\bcity of fire\b|\bcity of ice\b|\bcity of death\b|\bcity trilogy\b/i,
  authorRe: /yep|laurence/i,
  requiresDeityMythologyOptIn: true,
- romancePresent: "none",
+ requiresLightRomanceOptIn: true,
  requiresSubstanceOptIn: true,
  negativeFamilyPortrayal: true,
  detail: bookNote("City Trilogy (Laurence Yep)— City of Fire, City of Ice, City of Death", [
@@ -2277,7 +2277,7 @@
  titleRe: /\bhero'?s guide\b|\bthe hero'?s guide\b|\bleague of princes\b/i,
  authorRe: /healy|christopher/i,
  negativeFamilyPortrayal: true,
- romancePresent: "none",
+ requiresLightRomanceOptIn: true,
  requiresSubstanceOptIn: true,
  detail: bookNote("The Hero's Guide / League of Princes (Christopher Healy)", [
  "Hand-verified clean.",
