@@ -2517,6 +2517,7 @@
  },
  {
  titleRe: POKEMON_GOLD_SILVER_CRYSTAL_TITLE_RE,
+ immodestyPresent: "swimsuits_revealing",
  detail: bookNote("Pokemon Adventures— Gold & Silver arc (Crystal main character)", [
  "Parked on Halalit’s parent-discretion list—not the hardest fanservice auto-reject.",
  "Clothes become more revealing in this arc than Red & Blue–Lance—Crystal’s outfits are often very short and tight; preview every volume.",
@@ -2525,6 +2526,7 @@
  },
  {
  titleRe: POKEMON_XY_TITLE_RE,
+ immodestyPresent: "swimsuits_revealing",
  detail: bookNote("Pokemon Adventures— X & Y storyline", [
  "Parked on Halalit’s parent-discretion list—not the hardest fanservice auto-reject.",
  "Clothes become more revealing again in the X & Y storyline—preview human characters and outfits volume by volume.",
@@ -2580,6 +2582,7 @@
  {
  titleRe: /\bbabymouse\b.*\bbeach babe\b|\bbeach babe\b.*\babymouse\b/i,
  authorRe: /holm|jennifer/i,
+ immodestyPresent: "swimsuits_revealing",
  detail: bookNote("Babymouse: Beach Babe (Jennifer L. Holm)", [
  "beach/bikini immodesty flag; not a series-wide Babymouse ban.",
  "Not on Book Quest; most other Babymouse volumes are hand-verified for Book Quest when otherwise clean."
@@ -4281,6 +4284,7 @@
  titleRe: /\bfrozen 2\b.*\bmanga\b/i,
  authorRe: /tanemura|arina/i,
  tier: "flag_review",
+ immodestyPresent: "swimsuits_revealing",
  detail: bookNote("Frozen 2: The Manga (Arina Tanemura)", [
  "Clean Disney plot with brief romantic beats.",
  "Flag comic format and Elsa in tight outfits—Halalit won’t auto-recommend.",
@@ -4299,6 +4303,7 @@
  {
  titleRe: /\bdanny phantom\b/i,
  tier: "user_discretion",
+ immodestyPresent: "swimsuits_revealing",
  detail: bookNote("Danny Phantom (graphic novel)", [
  "Not official fanservice, but immodesty runs throughout the graphic series—preview panels.",
  "Clean plot with some boyfriend/girlfriend beats.",
@@ -4755,12 +4760,31 @@
  },
  /* Owner shelf vet— Personal Library paste items 1–116 (May 2026) */
  {
+ titleRe: /\bamelia bedelia sets sail\b/i,
+ authorRe: /parish|herman|lynne/i,
+ tier: "user_discretion",
+ immodestyPresent: "swimsuits_revealing",
+ detail: bookNote("Amelia Bedelia Sets Sail (Herman Parish — chapter book)", [
+ "Hand-vetted for modesty—swimsuit/revealing-outfit beats in owner recall.",
+ "This volume only; other chapter books are separate lookups."
+ ], USER_DISCRETION_PREVIEW_CLOSING),
+ },
+ {
+ titleRe: /\bamelia bedelia dances off\b/i,
+ authorRe: /parish|herman|lynne/i,
+ tier: "user_discretion",
+ immodestyPresent: "swimsuits_revealing",
+ detail: bookNote("Amelia Bedelia Dances Off (Herman Parish — chapter book)", [
+ "Hand-vetted for modesty—swimsuit/revealing-outfit beats in owner recall.",
+ "This volume only; other chapter books are separate lookups."
+ ], USER_DISCRETION_PREVIEW_CLOSING),
+ },
+ {
  titleRe: /\bamelia bedelia\b/i,
  authorRe: /parish|herman|lynne/i,
  tier: "user_discretion",
  detail: bookNote("Amelia Bedelia Chapter Books (Herman Parish)", [
- "Generally fine.",
- "A scene has the protagonist strip down to her bikini in writing—preview modesty.",
+ "Generally fine—no immodesty flag on the series line except Sets Sail and Dances Off (separate entries).",
  "Book 7 hints that a cousin may be an illegitimate child—preview if that topic bothers you."
  ], USER_DISCRETION_PREVIEW_CLOSING),
  },
@@ -4897,8 +4921,7 @@
  authorRe: /moss/i,
  tier: "user_discretion",
  detail: bookNote("Butterfly Meadow (Olivia Moss)", [
- "Plot reads clean.",
- "The butterflies are basically fairies with somewhat revealing clothing—not fanservice."
+ "Plot reads clean."
  ], USER_DISCRETION_PREVIEW_CLOSING),
  },
  {
@@ -4908,8 +4931,7 @@
  requireAuthor: true,
  tier: "user_discretion",
  detail: bookNote("Butterfly Meadow (Olivia Moss)", [
- "Plot reads clean.",
- "The butterflies are basically fairies with somewhat revealing clothing—not fanservice."
+ "Plot reads clean."
  ], USER_DISCRETION_PREVIEW_CLOSING),
  },
  {
@@ -5218,6 +5240,7 @@
  titleRe: /\bfresh start\b/i,
  authorRe: /galligan|gale/i,
  tier: "flag_review",
+ immodestyPresent: "swimsuits_revealing",
  detail: bookNote("Fresh Start (Gale Galligan)", [
  "immodest outfits in dance scenes.",
  "Flag: discussion of women's menstrual cycles.",
@@ -7498,9 +7521,16 @@
  if (!e.titleRe || !e.titleRe.test(tl)) continue;
  if (e.requireAuthor && !al) continue;
  if (e.authorRe && al && !e.authorRe.test(al)) continue;
+ var immodestyPresent =
+  e.immodestyPresent === "none" ||
+  e.immodestyPresent === "swimsuits_revealing" ||
+  e.immodestyPresent === "nudity_fanservice"
+   ? e.immodestyPresent
+   : null;
  return {
  tier: "user_discretion",
  detail: e.detail,
+ immodestyPresent: immodestyPresent,
  requiresMentalHealthComfortOptIn: !!e.requiresMentalHealthComfortOptIn,
  requiresCulturalMisrepresentationOptIn: !!e.requiresCulturalMisrepresentationOptIn,
  };
@@ -7598,11 +7628,18 @@
  var magicPresent = e.magicPresent === "present" ? "present" : null;
  var magicOptIn =
  magicPresent === "present" || (!magicPresent && !!e.requiresMagicOptIn);
+ var immodestyPresent =
+ e.immodestyPresent === "none" ||
+ e.immodestyPresent === "swimsuits_revealing" ||
+ e.immodestyPresent === "nudity_fanservice"
+  ? e.immodestyPresent
+  : null;
  return {
  tier: "verified_clean",
  detail: e.detail,
  romancePresent: romancePresent,
  magicPresent: magicPresent,
+ immodestyPresent: immodestyPresent,
  requiresIslamicLiteratureInterest: !!e.requiresIslamicLiteratureInterest,
  requiresLightRomanceOptIn: lightRomanceOptIn,
  requiresDeityMythologyOptIn: !!e.requiresDeityMythologyOptIn,
@@ -7968,6 +8005,50 @@
  present: "Magic: Present.",
  };
 
+ var IMMODESTY_PRESENT_LABELS = {
+ none: "Immodesty: None",
+ swimsuits_revealing: "Immodesty: Swimsuits / revealing outfits",
+ nudity_fanservice: "Immodesty: Nudity / fanservice",
+ };
+
+ function handVetEntryImmodestyMatch(arr, title, author) {
+ var tl = norm(title);
+ var al = norm(author);
+ if (!tl || !arr) return null;
+ for (var i = 0; i < arr.length; i++) {
+  var e = arr[i];
+  if (e.authorWide) continue;
+  if (!e.titleRe || !e.titleRe.test(tl)) continue;
+  if (e.requireAuthor && !al) continue;
+  if (e.authorRe && al && !e.authorRe.test(al)) continue;
+  var level =
+   e.immodestyPresent === "none" ||
+   e.immodestyPresent === "swimsuits_revealing" ||
+   e.immodestyPresent === "nudity_fanservice"
+    ? e.immodestyPresent
+    : null;
+  if (!level) continue;
+  var label = IMMODESTY_PRESENT_LABELS[level];
+  if (!label) continue;
+  return { label: label, level: level };
+ }
+ return null;
+ }
+
+ /**
+ * Hand-checked immodesty label when owner set immodestyPresent on the vet note.
+ * @param {string} title
+ * @param {string} author
+ * @returns {{ label: string, level: string }|null}
+ */
+ function immodestyPresentMatch(title, author) {
+ var hit =
+  handVetEntryImmodestyMatch(USER_DISCRETION_PARKED, title, author) ||
+  handVetEntryImmodestyMatch(WARNINGS, title, author) ||
+  handVetEntryImmodestyMatch(VERIFIED_CLEAN, title, author);
+ return hit;
+ }
+
  /**
  * Hand-checked romance level when owner set romancePresent on the vet note.
  * @param {string} title
@@ -8084,6 +8165,8 @@
  romancePresentLabels: ROMANCE_PRESENT_LABELS,
  magicPresentMatch: magicPresentMatch,
  magicPresentLabels: MAGIC_PRESENT_LABELS,
+ immodestyPresentMatch: immodestyPresentMatch,
+ immodestyPresentLabels: IMMODESTY_PRESENT_LABELS,
  mentalHealthComfortLabel: MENTAL_HEALTH_COMFORT_LABEL,
  mentalHealthComfortMatch: mentalHealthComfortMatch,
  readerTitleSignalsIslamicLiteratureInterest: readerTitleSignalsIslamicLiteratureInterest,

@@ -70,12 +70,19 @@
     var magicPresent = f.magicPresent === "present" ? "present" : null;
     var magicOptIn =
       magicPresent === "present" || (!magicPresent && !!f.requiresMagicOptIn);
+    var immodestyPresent =
+      f.immodestyPresent === "none" ||
+      f.immodestyPresent === "swimsuits_revealing" ||
+      f.immodestyPresent === "nudity_fanservice"
+        ? f.immodestyPresent
+        : null;
     return {
       tier: "verified_clean",
       detail: entry.detail,
       ownerOnSite: true,
       romancePresent: romancePresent,
       magicPresent: magicPresent,
+      immodestyPresent: immodestyPresent,
       requiresIslamicLiteratureInterest: !!f.requiresIslamicLiteratureInterest,
       requiresLightRomanceOptIn: lightRomance,
       requiresDeityMythologyOptIn: !!f.requiresDeityMythologyOptIn,

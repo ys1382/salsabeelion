@@ -107,6 +107,9 @@ OWNER_VET_FLAG_KEYS = frozenset(
 )
 OWNER_VET_ROMANCE_PRESENT = frozenset({"innocent", "none", "high_school"})
 OWNER_VET_MAGIC_PRESENT = frozenset({"present"})
+OWNER_VET_IMMODESTY_PRESENT = frozenset(
+    {"none", "swimsuits_revealing", "nudity_fanservice"}
+)
 
 KNOWN_DATA_KEYS = frozenset(
     {
@@ -1316,6 +1319,9 @@ def _vet_row_to_public(row: sqlite3.Row) -> dict[str, Any]:
     magic_present = str(flags.get("magicPresent") or "").strip()
     if magic_present in OWNER_VET_MAGIC_PRESENT:
         clean_flags["magicPresent"] = magic_present
+    immodesty_present = str(flags.get("immodestyPresent") or "").strip()
+    if immodesty_present in OWNER_VET_IMMODESTY_PRESENT:
+        clean_flags["immodestyPresent"] = immodesty_present
     return {
         "id": row["id"],
         "title": row["title"],
@@ -1401,6 +1407,11 @@ def _parse_owner_vet_fields(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         flags["magicPresent"] = magic_present
     elif flags_in.get("requiresMagicOptIn"):
         flags["magicPresent"] = "present"
+    immodesty_present = str(
+        body.get("immodestyPresent") or flags_in.get("immodestyPresent") or ""
+    ).strip()
+    if immodesty_present in OWNER_VET_IMMODESTY_PRESENT:
+        flags["immodestyPresent"] = immodesty_present
     if tier in ("flag_review", "parked", "no_recommend_fanservice"):
         flags["excludesBookQuest"] = True
     return 200, {

@@ -529,6 +529,24 @@
       }
     }
 
+    if (CurRomance && typeof CurRomance.immodestyPresentMatch === "function") {
+      var ip = CurRomance.immodestyPresentMatch(title, author);
+      if (ip && ip.label) {
+        var ipNote =
+          ip.level === "none"
+            ? "No immodesty thread called out in Halalit’s hand note for this title."
+            : ip.level === "swimsuits_revealing"
+              ? "More revealing than typical kid-comic shorts and tees—swimwear, tight clothes, or low-cut outfits show up."
+              : "Repeated undressed or nearly undressed scenes, or series known for fanservice—not only normal comic clothing.";
+        rows.push({
+          id: "immodesty_present",
+          label: ip.label,
+          status: ip.level === "none" ? "ok" : "caution",
+          note: ipNote,
+        });
+      }
+    }
+
     for (var i = 0; i < parsed.bullets.length; i++) {
       var bullet = parsed.bullets[i];
       var comfortLabel = null;

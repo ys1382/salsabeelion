@@ -29,6 +29,14 @@
         '<option value="">— not set —</option>' +
         '<option value="present">Present</option>' +
         "</select></label>",
+      '<label class="owner-vet-field">Immodesty present<select id="' +
+        id +
+        'ImmodestyPresent" data-vet-immodesty-present>' +
+        '<option value="">— not set —</option>' +
+        '<option value="none">None</option>' +
+        '<option value="swimsuits_revealing">Swimsuits / revealing</option>' +
+        '<option value="nudity_fanservice">Nudity / fanservice</option>' +
+        "</select></label>",
     ];
     for (var i = 0; i < FLAG_DEFS.length; i++) {
       var f = FLAG_DEFS[i];
@@ -57,6 +65,8 @@
     if (romanceEl && romanceEl.value) out.romancePresent = romanceEl.value;
     var magicEl = wrap.querySelector("[data-vet-magic-present]");
     if (magicEl && magicEl.value) out.magicPresent = magicEl.value;
+    var immodestyEl = wrap.querySelector("[data-vet-immodesty-present]");
+    if (immodestyEl && immodestyEl.value) out.immodestyPresent = immodestyEl.value;
     var boxes = wrap.querySelectorAll("[data-vet-flag]");
     for (var i = 0; i < boxes.length; i++) {
       var key = boxes[i].getAttribute("data-vet-flag");
@@ -81,6 +91,14 @@
       var mgp = flags.magicPresent;
       if (!mgp && flags.requiresMagicOptIn) mgp = "present";
       magicEl.value = mgp === "present" ? mgp : "";
+    }
+    var immodestyEl = wrap.querySelector("[data-vet-immodesty-present]");
+    if (immodestyEl) {
+      var imp = flags.immodestyPresent;
+      immodestyEl.value =
+        imp === "none" || imp === "swimsuits_revealing" || imp === "nudity_fanservice"
+          ? imp
+          : "";
     }
     var boxes = wrap.querySelectorAll("[data-vet-flag]");
     for (var i = 0; i < boxes.length; i++) {
