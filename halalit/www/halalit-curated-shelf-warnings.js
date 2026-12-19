@@ -291,7 +291,7 @@
  authorRe: /hynes|margaret/i,
  detail: bookNote("Escape: A Survivor's Guide (Margaret Hynes)", [
  "Hand-verified clean—juvenile nonfiction survival guide with playful fantasy escape scenarios (e.g. vampires, aliens).",
- "Comic-style illustrated characters; possible mild physical immodesty, not bikini-level fanservice.",
+ "Comic-style illustrated characters—preview if your family is cautious about panel art.",
  "Book Quest nonfiction when reader age band fits."
  ]),
  },
@@ -2660,12 +2660,6 @@
  */
  var NO_RECOMMEND_KNOWN_FANSERVICE = [
  {
- titleRe: /\bkaguya-?sama\b|\blove is war\b|\bkaguyasama\b|\bかぐや様\b/i,
- detail: bookNote("Kaguya-sama: Love Is War (manga)", [
- "Not a parent-discretion ‘see as we go’ title—off Halalit’s family shelf and Book Quest."
- ], FANSERVICE_NO_RECOMMEND_CLOSING),
- },
- {
  titleRe: /\bsorceline\b/i,
  authorRe: /douy[eé]|antista/i,
  detail: bookNote("Sorceline (Sylvia Douyé / Paola Antista)", [
@@ -3899,10 +3893,8 @@
  tier: "flag_review",
  detail: bookNote("Secret Hero Society (Derek Fridolfs, graphic novels)", [
  "Fort Solitude (book 2): Harley Quinn says winning does not matter when her partner went missing—on-page hint at canonical Ivy/Harley LGBTQ relationship.",
- "Plot otherwise reads clean but panels include fanservice risk.",
- "Halalit won’t recommend without a graphic hand-check.",
- GRAPHIC_PHYSICAL_IMMODESTY_NOTE
- ], "Outside Halalit recommendations and Book Quest."),
+ "Plot otherwise reads clean in owner recall."
+ ]),
  },
  {
  titleRe: /\bsheets\b/i,
