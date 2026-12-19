@@ -2665,6 +2665,7 @@
  {
  titleRe: /\bsorceline\b/i,
  authorRe: /douy[eé]|antista/i,
+ immodestyPresent: "nudity_fanservice",
  detail: bookNote("Sorceline (Sylvia Douyé / Paola Antista)", [
  "Plot hand-vetted largely clean.",
  "panel immodesty: the protagonist’s mother wears a deep v-neck throughout the first five books.",
@@ -3385,6 +3386,7 @@
  authorRe: /takaya|hatake|natsuki/i,
  requireAuthor: true,
  tier: "flag_review",
+ immodestyPresent: "nudity_fanservice",
  detail: bookNote("Fruits Basket (Natsuki Takaya)", [
  "Many immodest scenes. Many side characters turn back into people with no clothes on.",
  "Several characters are in adult relationships.",
@@ -3726,6 +3728,7 @@
  titleRe: /\bthe jungle book\b|\bjungle book\b|\bmowgli\b/i,
  authorRe: /kipling|rudyard/i,
  tier: "flag_review",
+ immodestyPresent: "nudity_fanservice",
  detail: bookNote("The Jungle Book (Rudyard Kipling)", [
  "Halalit won’t recommend this book.",
  "Mowgli is described without clothing in the jungle—serious immodesty / nudity concern."
@@ -8043,6 +8046,7 @@
  */
  function immodestyPresentMatch(title, author) {
  var hit =
+  handVetEntryImmodestyMatch(NO_RECOMMEND_KNOWN_FANSERVICE, title, author) ||
   handVetEntryImmodestyMatch(USER_DISCRETION_PARKED, title, author) ||
   handVetEntryImmodestyMatch(WARNINGS, title, author) ||
   handVetEntryImmodestyMatch(VERIFIED_CLEAN, title, author);
