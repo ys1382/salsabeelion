@@ -13,6 +13,7 @@ const root = path.resolve(__dirname, "../..");
 const suggestsPath = path.join(root, "halalit/www/halalit-suggests-data.js");
 const pinsPath = path.join(root, "halalit/www/halalit-catalog-pins.js");
 const outCoverPath = path.join(root, "halalit/www/halalit-home-cover-art.js");
+const homeShelfPath = path.join(root, "halalit/www/halalit-home-shelf-data.js");
 const aliasesPath = path.join(root, "halalit/scripts/cover-bake-aliases.json");
 
 function loadAliases() {
@@ -69,6 +70,46 @@ function loadPool() {
   const Data = sandbox.global.HalalitSuggestsData;
   if (!Data || typeof Data.flattenPool !== "function") throw new Error("flattenPool missing");
   return Data.flattenPool();
+}
+
+function loadHomeShelfBooks() {
+  if (!fs.existsSync(homeShelfPath)) return null;
+  let code = fs.readFileSync(homeShelfPath, "utf8");
+  code = code.replace(/typeof window !== "undefined" \? window : this/g, "global");
+  const sandbox = { global: {} };
+  vm.runInNewContext(code, sandbox);
+  const rows = sandbox.global.HalalitHomeShelfData?.books;
+  if (!rows || !rows.length) return null;
+  return rows.map((b) => ({ title: b.title, author: b.author || "", shelfRow: b }));
+}
+
+function writeHomeShelfWithCoverUrls(shelfRows, urls) {
+  const books = shelfRows.map((row) => {
+    const k = normKeyTitleAuthor(row.title, row.author);
+    const coverUrl = urls[k] || row.coverUrl || "";
+    return {
+      title: row.title,
+      author: row.author || "",
+      ageBand: row.ageBand,
+      popular: !!row.popular,
+      coverUrl,
+    };
+  });
+  const body = `/**
+ * Halalit — home page shelf rows only (not Book Wander). Regenerate: node halalit/scripts/build-home-shelf-data.mjs
+ * coverUrl filled by: node halalit/scripts/build-home-cover-art.mjs
+ */
+(function (global) {
+  var BAND = {
+    young_child: "young_child",
+    older_child_young_teen: "older_child_young_teen",
+    older_teen_adult: "older_teen_adult",
+  };
+  var BOOKS = ${JSON.stringify(books, null, 2)};
+  global.HalalitHomeShelfData = { BAND: BAND, books: BOOKS };
+})(typeof window !== "undefined" ? window : this);
+`;
+  fs.writeFileSync(homeShelfPath, body);
 }
 
 function loadManualPinQueries() {
@@ -305,13 +346,30 @@ async function main() {
   const aliases = loadAliases();
   const manualQueries = loadManualPinQueries();
   const pool = loadPool();
+  const homeShelf = loadHomeShelfBooks();
   const seen = new Set();
   const books = [];
-  for (const row of [...HOME_POPULAR, ...pool]) {
+  const shelfRowsForWrite = [];
+  const bakeSource = homeShelf
+    ? homeShelf.map((h) => {
+        shelfRowsForWrite.push(h.shelfRow);
+        return { title: h.title, author: h.author };
+      })
+    : [...HOME_POPULAR, ...pool];
+  for (const row of bakeSource) {
     const k = normKeyTitleAuthor(row.title, row.author);
     if (seen.has(k)) continue;
     seen.add(k);
     books.push(row);
+  }
+
+  const pinSource = [];
+  const pinSeen = new Set();
+  for (const row of [...HOME_POPULAR, ...pool]) {
+    const k = normKeyTitleAuthor(row.title, row.author);
+    if (pinSeen.has(k)) continue;
+    pinSeen.add(k);
+    pinSource.push(row);
   }
 
   const urls = {};
@@ -391,6 +449,11 @@ async function main() {
 })(typeof window !== "undefined" ? window : this);
 `;
   fs.writeFileSync(outCoverPath, coverBody);
+
+  if (homeShelf && shelfRowsForWrite.length) {
+    writeHomeShelfWithCoverUrls(shelfRowsForWrite, urls);
+    process.stderr.write(`Updated ${homeShelfPath} with coverUrl on each row\\n`);
+  }
 
   const autoBlock = autoPins.map((p) => formatPin(p)).join("\n");
   const pinsSource = fs.readFileSync(pinsPath, "utf8");

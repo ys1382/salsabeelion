@@ -1,5 +1,5 @@
 /**
- * Halalit home — horizontal shelf rows with arrow scroll + Open Library covers.
+ * Halalit home — horizontal shelf rows (home-only list + baked coverUrl per row).
  */
 (function (global) {
   var BAND = {
@@ -7,33 +7,6 @@
     older_child_young_teen: "older_child_young_teen",
     older_teen_adult: "older_teen_adult",
   };
-
-  /** Display priority — mainstream hand-vetted / flagged titles first. */
-  var HOME_POPULAR_ORDER = [
-    { title: "Harry Potter and the Sorcerer's Stone", author: "J. K. Rowling" },
-    { title: "The Hobbit", author: "J. R. R. Tolkien" },
-    { title: "Charlotte's Web", author: "E. B. White" },
-    { title: "The Girl Who Drank the Moon", author: "Kelly Barnhill" },
-    { title: "Fablehaven", author: "Brandon Mull" },
-    { title: "The Lion, the Witch and the Wardrobe", author: "C. S. Lewis" },
-    { title: "Ameena's Ramadan Diary", author: "Sara Kabil" },
-    { title: "Where the Wild Things Are", author: "Maurice Sendak" },
-    { title: "The Berenstain Bears and the Messy Room", author: "Stan and Jan Berenstain" },
-    { title: "Fortunately, the Milk", author: "Neil Gaiman" },
-    { title: "Ramona and Her Father", author: "Beverly Cleary" },
-    { title: "Spirit Animals", author: "Scholastic" },
-    { title: "Chronicles of Prydain", author: "Lloyd Alexander" },
-    { title: "Artemis Fowl", author: "Eoin Colfer" },
-    { title: "Green Deen", author: "Ibrahim Abdul-Matin" },
-    { title: "To Kill a Mockingbird", author: "Harper Lee" },
-    { title: "Pax", author: "Sara Pennypacker" },
-    { title: "The Lorax", author: "Dr. Seuss" },
-    { title: "Guess How Much I Love You", author: "Sam McBratney" },
-    { title: "Winnie-the-Pooh", author: "A. A. Milne" },
-    { title: "Matilda", author: "Roald Dahl" },
-    { title: "Echo Mountain", author: "Lauren Wolk" },
-    { title: "Pay Attention, Carter Jones", author: "Gary D. Schmidt" },
-  ];
 
   var ROWS = [
     { id: "popular", heading: "Popular on Halalit’s shelf", band: null },
@@ -52,85 +25,28 @@
     return normKeyPart(title) + "|" + normKeyPart(author);
   }
 
-  function shelfAuthorFor(title, author) {
-    var a = String(author || "").trim();
-    var VS = global.HalalitBookcheckVetSource;
-    if (!a && VS && typeof VS.resolveImplicitAuthor === "function") {
-      a = VS.resolveImplicitAuthor(title, "") || "";
-    }
-    return a;
-  }
-
-  function hasOwnerShelfNote(title, author) {
-    var auth = shelfAuthorFor(title, author);
-    var VS = global.HalalitBookcheckVetSource;
-    if (VS && typeof VS.resolveHandVetHint === "function" && VS.resolveHandVetHint(title, auth)) {
-      return true;
-    }
-    var Cur = global.HalalitCuratedShelfWarnings;
-    if (!Cur) return false;
-    if (typeof Cur.verifiedCleanMatch === "function" && Cur.verifiedCleanMatch(title, auth)) {
-      return true;
-    }
-    if (typeof Cur.userDiscretionParkedMatch === "function" && Cur.userDiscretionParkedMatch(title, auth)) {
-      return true;
-    }
-    if (typeof Cur.match === "function" && Cur.match(title, auth)) return true;
-    if (typeof Cur.deityComfortMatch === "function" && Cur.deityComfortMatch(title, auth)) return true;
-    if (typeof Cur.parentNoteMatch === "function" && Cur.parentNoteMatch(title, auth)) return true;
-    return false;
-  }
-
-  function contentBandFor(title, author, ageBandHint) {
-    if (ageBandHint) return ageBandHint;
-    var Age = global.HalalitBookquestAgeRatings;
-    if (Age && typeof Age.contentBand === "function") {
-      return Age.contentBand(null, title, author);
-    }
-    return BAND.older_child_young_teen;
-  }
-
   function buildPool() {
-    var Data = global.HalalitSuggestsData;
-    var raw = Data && typeof Data.flattenPool === "function" ? Data.flattenPool() : [];
+    var Shelf = global.HalalitHomeShelfData;
+    if (!Shelf || !Shelf.books || !Shelf.books.length) return [];
     var out = [];
-    var seen = {};
-    function add(title, author, ageBandHint, requireNote) {
-      var key = bookKey(title, author);
-      if (seen[key]) return;
-      if (requireNote && !hasOwnerShelfNote(title, author)) return;
-      seen[key] = true;
+    for (var i = 0; i < Shelf.books.length; i++) {
+      var b = Shelf.books[i];
+      if (!b || !b.title) continue;
       out.push({
-        title: title,
-        author: author || "",
-        ageBand: contentBandFor(title, author, ageBandHint),
+        title: b.title,
+        author: b.author || "",
+        ageBand: b.ageBand || BAND.older_child_young_teen,
+        popular: !!b.popular,
+        coverUrl: String(b.coverUrl || "").trim(),
       });
-    }
-    for (var p = 0; p < HOME_POPULAR_ORDER.length; p++) {
-      var pop = HOME_POPULAR_ORDER[p];
-      add(pop.title, pop.author, null, true);
-    }
-    for (var i = 0; i < raw.length; i++) {
-      var row = raw[i];
-      add(row.title, row.author, row.ageBand, true);
     }
     return out;
   }
 
   function popularList(pool) {
-    var byKey = {};
-    for (var i = 0; i < pool.length; i++) {
-      byKey[bookKey(pool[i].title, pool[i].author)] = pool[i];
-    }
     var out = [];
-    var used = {};
-    for (var p = 0; p < HOME_POPULAR_ORDER.length; p++) {
-      var c = HOME_POPULAR_ORDER[p];
-      var key = bookKey(c.title, c.author);
-      if (!byKey[key]) continue;
-      if (used[key]) continue;
-      used[key] = true;
-      out.push(byKey[key]);
+    for (var i = 0; i < pool.length; i++) {
+      if (pool[i].popular) out.push(pool[i]);
     }
     return out;
   }
@@ -150,54 +66,13 @@
     return rows;
   }
 
-  function canonicalRow(b) {
-    var Data = global.HalalitSuggestsData;
-    if (Data && typeof Data.canonicalBook === "function") {
-      var c = Data.canonicalBook(b.title, b.author);
-      if (c && c.title) return { title: c.title, author: c.author || b.author || "" };
-    }
-    return b;
-  }
-
-  function bakedCoverUrl(title, author) {
+  function coverUrlForBook(b) {
+    if (b.coverUrl) return b.coverUrl;
     var Art = global.HalalitHomeCoverArt;
-    if (!Art || typeof Art.urlFor !== "function") return "";
-    var canon = { title: title, author: shelfAuthorFor(title, author) };
-    var Data = global.HalalitSuggestsData;
-    if (Data && typeof Data.canonicalBook === "function") {
-      var c = Data.canonicalBook(canon.title, canon.author);
-      if (c && c.title) canon = { title: c.title, author: c.author || canon.author || "" };
+    if (Art && typeof Art.urlFor === "function") {
+      return Art.urlFor(b.title, b.author) || "";
     }
-    return Art.urlFor(canon.title, canon.author) || Art.urlFor(title, shelfAuthorFor(title, author)) || "";
-  }
-
-  function paintAuthorSafeCover(card, title, author) {
-    if (!card || !card.isConnected) return;
-    var Cover = global.HalalitCoverThumb;
-    if (!Cover || typeof Cover.fetchCoverDoc !== "function" || typeof Cover.coverUrlFromDoc !== "function") {
-      return;
-    }
-    var auth = shelfAuthorFor(title, author);
-    Cover.fetchCoverDoc(title, auth, { requireEligible: false, preferRecentCover: true }).then(function (doc) {
-      if (!doc || !card.isConnected) return;
-      var url = Cover.coverUrlFromDoc(doc, "L");
-      if (!url) return;
-      var img = card.querySelector("img.halalit-home-shelf__img");
-      var ph = card.querySelector(".halalit-home-shelf__placeholder");
-      if (!img) {
-        img = document.createElement("img");
-        img.className = "halalit-cover-thumb__img halalit-home-shelf__img";
-        img.width = 140;
-        img.height = 210;
-        img.loading = "eager";
-        img.decoding = "async";
-        img.referrerPolicy = "no-referrer";
-        img.alt = "";
-        if (ph) ph.remove();
-        card.insertBefore(img, card.firstChild);
-      }
-      if (img.getAttribute("src") !== url) img.setAttribute("src", url);
-    });
+    return "";
   }
 
   function renderCoverLink(b, coverUrl, Page) {
@@ -207,7 +82,7 @@
       coverUrl
         ? '<img class="halalit-cover-thumb__img halalit-home-shelf__img" src="' +
           (Page ? Page.escapeHtml(coverUrl) : coverUrl) +
-          '" alt="" width="140" height="210" loading="eager" decoding="async" referrerpolicy="no-referrer" />'
+          '" alt="" width="140" height="210" loading="eager" decoding="async" fetchpriority="high" referrerpolicy="no-referrer" />'
         : '<span class="halalit-home-shelf__placeholder" aria-hidden="true">📖</span>';
     return (
       '<a href="' +
@@ -231,25 +106,12 @@
       if (onDone) onDone();
       return;
     }
-  var html = "";
-  for (var i = 0; i < books.length; i++) {
-    var row = canonicalRow(books[i]);
-    var url = bakedCoverUrl(row.title, row.author);
-    html += renderCoverLink(row, url, Page);
-  }
-  track.innerHTML = html;
-    var links = track.querySelectorAll(".halalit-home-shelf__card");
-    for (var li = 0; li < links.length; li++) {
-      var card = links[li];
-      var label = card.getAttribute("title") || "";
-      var book = li < books.length ? canonicalRow(books[li]) : null;
-      var t = book ? book.title : label;
-      var a = book ? book.author : "";
-      if (!bakedCoverUrl(t, a) || card.querySelector(".halalit-home-shelf__placeholder")) {
-        paintAuthorSafeCover(card, t, a);
-      }
+    var html = "";
+    for (var i = 0; i < books.length; i++) {
+      html += renderCoverLink(books[i], coverUrlForBook(books[i]), Page);
     }
-  if (onDone) onDone();
+    track.innerHTML = html;
+    if (onDone) onDone();
   }
 
   function scrollStep(track) {
@@ -313,7 +175,7 @@
     var pool = buildPool();
     if (!pool.length) {
       host.innerHTML =
-        '<p class="muted" style="font-size:0.9rem">Shelf rows fill in as more titles are hand-checked.</p>';
+        '<p class="muted" style="font-size:0.9rem">Home shelves are empty — run the home shelf build script in the repo.</p>';
       return;
     }
     var popular = popularList(pool);
@@ -331,20 +193,6 @@
       html += shelfSectionHtml(row);
     }
     host.innerHTML = html;
-    host.addEventListener(
-      "error",
-      function (e) {
-        var img = e.target;
-        if (!img || !img.classList || !img.classList.contains("halalit-home-shelf__img")) return;
-        if (img.dataset.coverRetry === "1") return;
-        img.dataset.coverRetry = "1";
-        var card = img.closest ? img.closest(".halalit-home-shelf__card") : null;
-        if (!card) return;
-        var label = card.getAttribute("title") || "";
-        paintAuthorSafeCover(card, label, card.getAttribute("data-author") || "");
-      },
-      true
-    );
     var sections = host.querySelectorAll(".halalit-home-shelf");
     for (var t = 0; t < sections.length; t++) {
       var section = sections[t];
@@ -370,19 +218,9 @@
     return null;
   }
 
-  function bootWhenReady() {
-    var wait =
-      global.HalalitOwnerVetsRuntime && global.HalalitOwnerVetsRuntime.ready
-        ? global.HalalitOwnerVetsRuntime.ready
-        : Promise.resolve();
-    wait.then(boot).catch(function () {
-      boot();
-    });
-  }
-
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootWhenReady);
+    document.addEventListener("DOMContentLoaded", boot);
   } else {
-    bootWhenReady();
+    boot();
   }
 })(typeof window !== "undefined" ? window : this);
