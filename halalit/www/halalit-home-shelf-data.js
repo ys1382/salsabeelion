@@ -91,7 +91,7 @@
     "author": "Sara Pennypacker",
     "ageBand": "older_child_young_teen",
     "popular": true,
-    "coverUrl": "https://covers.openlibrary.org/b/title/Pax-L.jpg"
+    "coverUrl": "https://covers.openlibrary.org/b/id/7442551-L.jpg"
   },
   {
     "title": "Pay Attention, Carter Jones",

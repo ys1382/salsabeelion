@@ -59,7 +59,30 @@
     return VS.resolveVetSource(title, author, hint && hint.tier, { aiScanOk: !!aiOk });
   }
 
+  function normCoverKeyPart(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/[\u2018\u2019]/g, "'");
+  }
+
+  function shelfCoverUrl(title, author) {
+    var Shelf = global.HalalitHomeShelfData;
+    if (!Shelf || !Shelf.books || !Shelf.books.length) return "";
+    var t = normCoverKeyPart(title);
+    var a = normCoverKeyPart(author);
+    for (var i = 0; i < Shelf.books.length; i++) {
+      var row = Shelf.books[i];
+      if (!row || !row.coverUrl) continue;
+      if (normCoverKeyPart(row.title) !== t) continue;
+      if (a && row.author && normCoverKeyPart(row.author) !== a) continue;
+      return String(row.coverUrl);
+    }
+    return "";
+  }
+
   function bakedCoverUrl(title, author) {
+    var fromShelf = shelfCoverUrl(title, author);
+    if (fromShelf) return fromShelf.replace(/-L\.jpg$/i, "-M.jpg");
     var Art = global.HalalitHomeCoverArt;
     if (Art && typeof Art.urlFor === "function") {
       var u = Art.urlFor(title, author);
@@ -211,105 +234,119 @@
           ? AI.fetchThemeScan(title, author, graphic, {})
           : Promise.resolve(null);
 
+    function finishFromCatalog(data) {
+      var docs = (data && data.docs) || [];
+      var Pins = global.HalalitCatalogPins;
+      if (Pins && typeof Pins.filterCatalogDocs === "function") {
+        var pinPack = Pins.filterCatalogDocs(docs, title, author);
+        docs = pinPack.docs || docs;
+      }
+      var Thumb = global.HalalitCoverThumb;
+      var doc =
+        Thumb && typeof Thumb.pickDocWithCover === "function"
+          ? Thumb.pickDocWithCover(docs, title, author, { preferRecentCover: true })
+          : null;
+      if (!doc) doc = pickBestDoc(docs, title, author);
+      var BC = global.HalalitBookcheck;
+      if (
+        hand &&
+        doc &&
+        BC &&
+        typeof BC.queryMatchesCatalogDoc === "function" &&
+        !BC.queryMatchesCatalogDoc(title, author, normalizeOlTitle(doc), authorLine(doc))
+      ) {
+        doc = null;
+      }
+      var packP = fetchWorkDescription(doc).then(function (desc) {
+        return { combined: desc, description: desc };
+      });
+      var hint = hand || { tier: "unclear", detail: "", signals: [] };
+      if (!hand && doc && Policy && typeof Policy.inferCatalogFamilyHint === "function") {
+        hint = Policy.inferCatalogFamilyHint(doc);
+      }
+      return packP.then(function (pack) {
+        function paint(aiResult, pending) {
+          var merged = mergeAiHint(hint, aiResult, doc, pack, title, author);
+          var Report = global.HalalitBookcheckReport;
+          var report =
+            Report && typeof Report.build === "function"
+              ? Report.build({
+                  title: title,
+                  author: author,
+                  doc: doc,
+                  hint: merged,
+                  supplementText: pack.combined,
+                  descriptionOnly: pack.description,
+                  hadWikipedia: false,
+                  aiScanOk: !!(aiResult && aiResult.ok),
+                  aiThemes:
+                    AI && aiResult && aiResult.ok && typeof AI.presentThemeBriefs === "function"
+                      ? AI.presentThemeBriefs(aiResult)
+                      : [],
+                })
+              : null;
+          var vetTitle = doc ? normalizeOlTitle(doc) : title;
+          var vetAuthor = doc ? authorLine(doc) : author;
+          if (hand && (!doc || !vetTitle)) {
+            vetTitle = title;
+            vetAuthor = author;
+          }
+          if (
+            hand &&
+            doc &&
+            BC &&
+            typeof BC.queryMatchesCatalogDoc === "function" &&
+            BC.queryMatchesCatalogDoc(title, author, vetTitle, vetAuthor)
+          ) {
+            vetTitle = title;
+            vetAuthor = author;
+          }
+          var vet = vetSourceFor(vetTitle, vetAuthor, merged, aiResult && aiResult.ok);
+          var summaryEl = renderPage(mount, title, author, doc, merged, report, vet, !!pending);
+          if (summaryEl && pack.description) {
+            summaryEl.innerHTML =
+              '<p class="halalit-book-page__summary">' +
+              (global.HalalitBookPage ? global.HalalitBookPage.escapeHtml(pack.description) : pack.description) +
+              "</p>";
+          }
+          if (pending) return;
+          var notesHost = el("bookDetailNotes");
+          if (notesHost && global.HalalitBookPage) {
+            notesHost.innerHTML = global.HalalitBookPage.flatNotesHtml(report);
+          }
+        }
+        if (!aiPromise) {
+          paint(null, false);
+          return;
+        }
+        paint(null, true);
+        aiPromise.then(function (aiResult) {
+          paint(aiResult, false);
+        });
+      });
+    }
+
+    function canRenderWithoutCatalog() {
+      return !!(hand || bakedCoverUrl(title, author));
+    }
+
     global
       .fetch(searchUrl)
       .then(function (r) {
+        if (!r.ok) throw new Error("catalog");
         return r.json();
       })
-      .then(function (data) {
-        var docs = (data && data.docs) || [];
-        var Pins = global.HalalitCatalogPins;
-        if (Pins && typeof Pins.filterCatalogDocs === "function") {
-          var pinPack = Pins.filterCatalogDocs(docs, title, author);
-          docs = pinPack.docs || docs;
-        }
-        var Thumb = global.HalalitCoverThumb;
-        var doc =
-          Thumb && typeof Thumb.pickDocWithCover === "function"
-            ? Thumb.pickDocWithCover(docs, title, author, { preferRecentCover: true })
-            : null;
-        if (!doc) doc = pickBestDoc(docs, title, author);
-        var BC = global.HalalitBookcheck;
-        if (
-          hand &&
-          doc &&
-          BC &&
-          typeof BC.queryMatchesCatalogDoc === "function" &&
-          !BC.queryMatchesCatalogDoc(title, author, normalizeOlTitle(doc), authorLine(doc))
-        ) {
-          doc = null;
-        }
-        var packP = fetchWorkDescription(doc).then(function (desc) {
-          return { combined: desc, description: desc };
-        });
-        var hint = hand || { tier: "unclear", detail: "", signals: [] };
-        if (!hand && doc && Policy && typeof Policy.inferCatalogFamilyHint === "function") {
-          hint = Policy.inferCatalogFamilyHint(doc);
-        }
-        return packP.then(function (pack) {
-          function paint(aiResult, pending) {
-            var merged = mergeAiHint(hint, aiResult, doc, pack, title, author);
-            var Report = global.HalalitBookcheckReport;
-            var report =
-              Report && typeof Report.build === "function"
-                ? Report.build({
-                    title: title,
-                    author: author,
-                    doc: doc,
-                    hint: merged,
-                    supplementText: pack.combined,
-                    descriptionOnly: pack.description,
-                    hadWikipedia: false,
-                    aiScanOk: !!(aiResult && aiResult.ok),
-                    aiThemes:
-                      AI && aiResult && aiResult.ok && typeof AI.presentThemeBriefs === "function"
-                        ? AI.presentThemeBriefs(aiResult)
-                        : [],
-                  })
-                : null;
-            var vetTitle = doc ? normalizeOlTitle(doc) : title;
-            var vetAuthor = doc ? authorLine(doc) : author;
-            if (hand && (!doc || !vetTitle)) {
-              vetTitle = title;
-              vetAuthor = author;
-            }
-            if (
-              hand &&
-              doc &&
-              BC &&
-              typeof BC.queryMatchesCatalogDoc === "function" &&
-              BC.queryMatchesCatalogDoc(title, author, vetTitle, vetAuthor)
-            ) {
-              vetTitle = title;
-              vetAuthor = author;
-            }
-            var vet = vetSourceFor(vetTitle, vetAuthor, merged, aiResult && aiResult.ok);
-            var summaryEl = renderPage(mount, title, author, doc, merged, report, vet, !!pending);
-            if (summaryEl && pack.description) {
-              summaryEl.innerHTML =
-                '<p class="halalit-book-page__summary">' +
-                (global.HalalitBookPage ? global.HalalitBookPage.escapeHtml(pack.description) : pack.description) +
-                "</p>";
-            }
-            if (pending) return;
-            var notesHost = el("bookDetailNotes");
-            if (notesHost && global.HalalitBookPage) {
-              notesHost.innerHTML = global.HalalitBookPage.flatNotesHtml(report);
-            }
-          }
-          if (!aiPromise) {
-            paint(null, false);
-            return;
-          }
-          paint(null, true);
-          aiPromise.then(function (aiResult) {
-            paint(aiResult, false);
-          });
-        });
-      })
+      .then(finishFromCatalog)
       .catch(function () {
-        mount.innerHTML =
-          '<p class="muted">Could not load this book. <a href="./index.html#bookcheck">Try Bookcheck</a>.</p>';
+        if (!canRenderWithoutCatalog()) {
+          mount.innerHTML =
+            '<p class="muted">Could not load this book. <a href="./index.html#bookcheck">Try Bookcheck</a>.</p>';
+          return;
+        }
+        finishFromCatalog({ docs: [] }).catch(function () {
+          mount.innerHTML =
+            '<p class="muted">Could not load this book. <a href="./index.html#bookcheck">Try Bookcheck</a>.</p>';
+        });
       });
   }
 

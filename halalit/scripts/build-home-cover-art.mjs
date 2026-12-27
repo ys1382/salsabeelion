@@ -384,7 +384,7 @@ async function main() {
       const pack = await fetchDocsForBook(b, aliases);
       const picked = pack.picked;
       let url = pack.url;
-      if (!url) {
+      if (!url && !String(b.author || "").trim()) {
         const fallback = `https://covers.openlibrary.org/b/title/${encodeURIComponent(b.title)}-L.jpg`;
         if (!(await coverUrlIsPlaceholder(fallback))) url = fallback;
       }
@@ -414,8 +414,7 @@ async function main() {
         autoPins.push(pin);
       }
     } catch {
-      urls[k] =
-        `https://covers.openlibrary.org/b/title/${encodeURIComponent(b.title)}-L.jpg`;
+      /* Do not guess by title only when author is set — short titles (e.g. Pax) hit wrong books. */
     }
     await new Promise((r) => setTimeout(r, 120));
   }

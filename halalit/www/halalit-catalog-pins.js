@@ -206,6 +206,17 @@
       rejectDocTitleRe: /\bcollection\b|\bset\b|\bwitch queen\b|\bmoon beam\b|\b\d+\s*books\b/i,
       preferCoverI: 14538905,
     },
+    {
+      id: "pax-pennypacker",
+      queryExactNorm: "pax",
+      docTitleExactNorm: "pax",
+      authorNeedle: "pennypacker",
+      requireAuthorNeedle: true,
+      authorExcludeRe: /welters|sacrament|penance|o\.s\.b/i,
+      rejectDocTitleRe: /sacrament|penance|confession|o\.s\.b/i,
+      preferCoverI: 7442551,
+      preferIsbns: ["9780062377012"],
+    },
   /* AUTO-PINS-START — regenerate: node halalit/scripts/build-home-cover-art.mjs */
     {
       id: "auto-ameena-s-ramadan-diary",

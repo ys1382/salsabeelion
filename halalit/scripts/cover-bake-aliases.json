@@ -33,6 +33,14 @@
     "preferCoverI": 10874682
   },
   {
+    "matchTitle": "Pax",
+    "matchAuthor": "Sara Pennypacker",
+    "searchTitle": "Pax",
+    "searchAuthor": "Sara Pennypacker",
+    "preferCoverI": 7442551,
+    "preferIsbns": ["9780062377012"]
+  },
+  {
     "matchTitle": "The War of the Witches",
     "matchAuthor": "Zetta Elliott",
     "searchTitle": "War of the Witches",
