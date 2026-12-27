@@ -52,22 +52,32 @@
     return normKeyPart(title) + "|" + normKeyPart(author);
   }
 
-  function hasOwnerShelfNote(title, author) {
+  function shelfAuthorFor(title, author) {
+    var a = String(author || "").trim();
     var VS = global.HalalitBookcheckVetSource;
-    if (VS && typeof VS.resolveHandVetHint === "function" && VS.resolveHandVetHint(title, author)) {
+    if (!a && VS && typeof VS.resolveImplicitAuthor === "function") {
+      a = VS.resolveImplicitAuthor(title, "") || "";
+    }
+    return a;
+  }
+
+  function hasOwnerShelfNote(title, author) {
+    var auth = shelfAuthorFor(title, author);
+    var VS = global.HalalitBookcheckVetSource;
+    if (VS && typeof VS.resolveHandVetHint === "function" && VS.resolveHandVetHint(title, auth)) {
       return true;
     }
     var Cur = global.HalalitCuratedShelfWarnings;
     if (!Cur) return false;
-    if (typeof Cur.verifiedCleanMatch === "function" && Cur.verifiedCleanMatch(title, author)) {
+    if (typeof Cur.verifiedCleanMatch === "function" && Cur.verifiedCleanMatch(title, auth)) {
       return true;
     }
-    if (typeof Cur.userDiscretionParkedMatch === "function" && Cur.userDiscretionParkedMatch(title, author)) {
+    if (typeof Cur.userDiscretionParkedMatch === "function" && Cur.userDiscretionParkedMatch(title, auth)) {
       return true;
     }
-    if (typeof Cur.match === "function" && Cur.match(title, author)) return true;
-    if (typeof Cur.deityComfortMatch === "function" && Cur.deityComfortMatch(title, author)) return true;
-    if (typeof Cur.parentNoteMatch === "function" && Cur.parentNoteMatch(title, author)) return true;
+    if (typeof Cur.match === "function" && Cur.match(title, auth)) return true;
+    if (typeof Cur.deityComfortMatch === "function" && Cur.deityComfortMatch(title, auth)) return true;
+    if (typeof Cur.parentNoteMatch === "function" && Cur.parentNoteMatch(title, auth)) return true;
     return false;
   }
 
@@ -151,10 +161,43 @@
 
   function bakedCoverUrl(title, author) {
     var Art = global.HalalitHomeCoverArt;
-    if (Art && typeof Art.urlFor === "function") {
-      return Art.urlFor(title, author) || "";
+    if (!Art || typeof Art.urlFor !== "function") return "";
+    var canon = { title: title, author: shelfAuthorFor(title, author) };
+    var Data = global.HalalitSuggestsData;
+    if (Data && typeof Data.canonicalBook === "function") {
+      var c = Data.canonicalBook(canon.title, canon.author);
+      if (c && c.title) canon = { title: c.title, author: c.author || canon.author || "" };
     }
-    return "";
+    return Art.urlFor(canon.title, canon.author) || Art.urlFor(title, shelfAuthorFor(title, author)) || "";
+  }
+
+  function paintAuthorSafeCover(card, title, author) {
+    if (!card || !card.isConnected) return;
+    var Cover = global.HalalitCoverThumb;
+    if (!Cover || typeof Cover.fetchCoverDoc !== "function" || typeof Cover.coverUrlFromDoc !== "function") {
+      return;
+    }
+    var auth = shelfAuthorFor(title, author);
+    Cover.fetchCoverDoc(title, auth, { requireEligible: false, preferRecentCover: true }).then(function (doc) {
+      if (!doc || !card.isConnected) return;
+      var url = Cover.coverUrlFromDoc(doc, "L");
+      if (!url) return;
+      var img = card.querySelector("img.halalit-home-shelf__img");
+      var ph = card.querySelector(".halalit-home-shelf__placeholder");
+      if (!img) {
+        img = document.createElement("img");
+        img.className = "halalit-cover-thumb__img halalit-home-shelf__img";
+        img.width = 140;
+        img.height = 210;
+        img.loading = "eager";
+        img.decoding = "async";
+        img.referrerPolicy = "no-referrer";
+        img.alt = "";
+        if (ph) ph.remove();
+        card.insertBefore(img, card.firstChild);
+      }
+      if (img.getAttribute("src") !== url) img.setAttribute("src", url);
+    });
   }
 
   function renderCoverLink(b, coverUrl, Page) {
@@ -171,6 +214,8 @@
       href +
       '" class="halalit-home-shelf__card" role="listitem" title="' +
       titleAttr +
+      '" data-author="' +
+      (Page ? Page.escapeHtml(b.author || "") : b.author || "") +
       '">' +
       img +
       '<span class="halalit-home-shelf__label">' +
@@ -193,6 +238,17 @@
     html += renderCoverLink(row, url, Page);
   }
   track.innerHTML = html;
+    var links = track.querySelectorAll(".halalit-home-shelf__card");
+    for (var li = 0; li < links.length; li++) {
+      var card = links[li];
+      var label = card.getAttribute("title") || "";
+      var book = li < books.length ? canonicalRow(books[li]) : null;
+      var t = book ? book.title : label;
+      var a = book ? book.author : "";
+      if (!bakedCoverUrl(t, a) || card.querySelector(".halalit-home-shelf__placeholder")) {
+        paintAuthorSafeCover(card, t, a);
+      }
+    }
   if (onDone) onDone();
   }
 
@@ -283,14 +339,9 @@
         if (img.dataset.coverRetry === "1") return;
         img.dataset.coverRetry = "1";
         var card = img.closest ? img.closest(".halalit-home-shelf__card") : null;
-        img.remove();
-        if (card && !card.querySelector(".halalit-home-shelf__placeholder")) {
-          var ph = document.createElement("span");
-          ph.className = "halalit-home-shelf__placeholder";
-          ph.setAttribute("aria-hidden", "true");
-          ph.textContent = "📖";
-          card.insertBefore(ph, card.firstChild);
-        }
+        if (!card) return;
+        var label = card.getAttribute("title") || "";
+        paintAuthorSafeCover(card, label, card.getAttribute("data-author") || "");
       },
       true
     );
@@ -319,9 +370,19 @@
     return null;
   }
 
+  function bootWhenReady() {
+    var wait =
+      global.HalalitOwnerVetsRuntime && global.HalalitOwnerVetsRuntime.ready
+        ? global.HalalitOwnerVetsRuntime.ready
+        : Promise.resolve();
+    wait.then(boot).catch(function () {
+      boot();
+    });
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
+    document.addEventListener("DOMContentLoaded", bootWhenReady);
   } else {
-    boot();
+    bootWhenReady();
   }
 })(typeof window !== "undefined" ? window : this);
