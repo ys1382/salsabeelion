@@ -90,6 +90,36 @@
     return String(t || "").trim();
   }
 
+  function resolveLookupAuthor(title, author) {
+    var a = String(author || "").trim();
+    if (a) return a;
+    var VS = global.HalalitBookcheckVetSource;
+    if (VS && typeof VS.resolveImplicitAuthor === "function") {
+      var imp = VS.resolveImplicitAuthor(title, "");
+      if (imp) return imp;
+    }
+    var Data = global.HalalitSuggestsData;
+    if (Data && typeof Data.uniqueAuthorForHandVettedTitle === "function") {
+      return Data.uniqueAuthorForHandVettedTitle(title) || "";
+    }
+    return "";
+  }
+
+  function docAuthorMatches(author, doc) {
+    if (!author) return true;
+    var VS = global.HalalitBookcheckVetSource;
+    var names = doc && doc.author_name ? doc.author_name : [];
+  if (!names.length) return false;
+    for (var i = 0; i < names.length; i++) {
+      if (VS && typeof VS.authorsCompatible === "function") {
+        if (VS.authorsCompatible(author, names[i])) return true;
+      } else if (normKey(names[i]).indexOf(normKey(author)) !== -1 || normKey(author).indexOf(normKey(names[i])) !== -1) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function titleMatchScore(d, title, author) {
     var qn = normKey(title);
     var tn = normKey(normalizeTitle(d));
@@ -97,11 +127,8 @@
     if (qn && tn === qn) score = 100;
     else if (qn && (tn.indexOf(qn) !== -1 || qn.indexOf(tn) !== -1)) score = 72;
     if (author) {
-      var names = d.author_name || [];
-      var an = normKey(author);
-      for (var j = 0; j < names.length; j++) {
-        if (normKey(names[j]).indexOf(an) !== -1) score += 20;
-      }
+      if (docAuthorMatches(author, d)) score += 35;
+      else score -= 80;
     }
     return score;
   }
@@ -119,11 +146,12 @@
   function pickDocWithCover(docs, title, author, pickOpts) {
     pickOpts = pickOpts || {};
     var preferRecent = pickOpts.preferRecentCover !== false;
+    var lookupAuthor = resolveLookupAuthor(title, author);
     var list = docs && docs.length ? docs.slice() : [];
     if (!list.length) return null;
     var Pins = global.HalalitCatalogPins;
     if (Pins && typeof Pins.filterCatalogDocs === "function") {
-      var pack = Pins.filterCatalogDocs(list, title, author);
+      var pack = Pins.filterCatalogDocs(list, title, lookupAuthor || author);
       if (pack.docs && pack.docs.length) {
         if (pack.pinned && pack.docs[0] && coverUrlFromDoc(pack.docs[0])) {
           return pack.docs[0];
@@ -154,7 +182,8 @@
     for (var i = 0; i < list.length; i++) {
       var d = list[i];
       if (!coverUrlFromDoc(d)) continue;
-      var score = titleMatchScore(d, title, author);
+      if (lookupAuthor && !docAuthorMatches(lookupAuthor, d)) continue;
+      var score = titleMatchScore(d, title, lookupAuthor);
       if (score > bestScore) {
         bestScore = score;
         best = d;
@@ -177,10 +206,7 @@
       }
       return recent;
     }
-    if (best) return best;
-    for (var k = 0; k < list.length; k++) {
-      if (coverUrlFromDoc(list[k])) return list[k];
-    }
+    if (best && bestScore >= (lookupAuthor ? 50 : 0)) return best;
     return null;
   }
 

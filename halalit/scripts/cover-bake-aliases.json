@@ -31,5 +31,25 @@
     "matchTitle": "Ameena's Ramadan Diary",
     "matchAuthor": "Sara Kabil",
     "preferCoverI": 10874682
+  },
+  {
+    "matchTitle": "The War of the Witches",
+    "matchAuthor": "Zetta Elliott",
+    "searchTitle": "War of the Witches",
+    "searchAuthor": "Zetta Elliott",
+    "preferCoverI": 14538905
+  },
+  {
+    "matchTitle": "The Enchanted Bridge",
+    "matchAuthor": "Zetta Elliott",
+    "searchTitle": "Enchanted Bridge",
+    "searchAuthor": "Zetta Elliott",
+    "preferCoverI": 13106067
+  },
+  {
+    "matchTitle": "The Dragon Thief",
+    "matchAuthor": "Zetta Elliott",
+    "searchAuthor": "Zetta Elliott",
+    "preferCoverI": 15507617
   }
 ]

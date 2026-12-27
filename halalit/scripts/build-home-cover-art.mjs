@@ -170,6 +170,7 @@ function rankDocs(docs, title, author) {
     if (k) seen.add(k);
     const ts = titleScore(title, d.title);
     const as = authorScore(author, d);
+    if (author && as < 50) continue;
     const score = ts + as * 0.35;
     scored.push({ d, score });
   }

@@ -617,8 +617,13 @@
   function scoreDoc(doc, queryTitle, queryAuthor, rankIndex) {
     var ttl = normalizeOlTitle(doc);
     var ts = titleScore(queryTitle, ttl);
-    var as = authorScore(queryAuthor, doc);
-    var authorWeight = queryAuthor ? 0.38 : 0;
+    var VSscore = global.HalalitBookcheckVetSource;
+    var effectiveAuthor = String(queryAuthor || "").trim();
+    if (!effectiveAuthor && VSscore && typeof VSscore.resolveImplicitAuthor === "function") {
+      effectiveAuthor = VSscore.resolveImplicitAuthor(queryTitle, "") || "";
+    }
+    var as = authorScore(effectiveAuthor || queryAuthor, doc);
+    var authorWeight = effectiveAuthor || queryAuthor ? 0.42 : 0;
     var titleWeight = 1 - authorWeight;
     var subN = subjectRichness(doc);
     var olRank = Math.max(0, 12 - Math.min(rankIndex, 12));
@@ -626,6 +631,7 @@
       ts * titleWeight + as * authorWeight + subN * 0.35 + olRank * 2.2 + catalogEditionBoost(doc);
     if (subN === 0) blended -= 6;
     if (isSpuriousVolumeMatch(queryTitle, doc)) blended -= 120;
+    if ((effectiveAuthor || queryAuthor) && as < 48) blended -= 140;
     return { doc: doc, score: blended, titleScore: ts, authorScore: as };
   }
 
@@ -668,8 +674,14 @@
     for (var i = 0; i < refined.length; i++) {
       var row = refined[i];
       if (queryTitle && isSpuriousVolumeMatch(queryTitle, row.doc)) continue;
+      var VSf = global.HalalitBookcheckVetSource;
+      var handAuth = String(queryAuthor || "").trim();
+      if (!handAuth && VSf && typeof VSf.resolveImplicitAuthor === "function") {
+        handAuth = VSf.resolveImplicitAuthor(queryTitle, "") || "";
+      }
+      if (handAuth && row.authorScore < 45) continue;
       if (row.titleScore >= MIN_CONFIDENT_TITLE_SCORE) out.push(row);
-      else if (queryAuthor && row.authorScore >= 92 && row.titleScore >= 50) out.push(row);
+      else if ((queryAuthor || handAuth) && row.authorScore >= 92 && row.titleScore >= 50) out.push(row);
     }
     return out;
   }
