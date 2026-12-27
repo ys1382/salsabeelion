@@ -102,7 +102,7 @@
     }
     for (var i = 0; i < raw.length; i++) {
       var row = raw[i];
-      add(row.title, row.author, row.ageBand, false);
+      add(row.title, row.author, row.ageBand, true);
     }
     return out;
   }
@@ -152,12 +152,7 @@
   function bakedCoverUrl(title, author) {
     var Art = global.HalalitHomeCoverArt;
     if (Art && typeof Art.urlFor === "function") {
-      var direct = Art.urlFor(title, author);
-      if (direct) return direct;
-    }
-    var Cover = global.HalalitCoverThumb;
-    if (Cover && typeof Cover.titleCoverFallbackUrl === "function") {
-      return Cover.titleCoverFallbackUrl(title, "L");
+      return Art.urlFor(title, author) || "";
     }
     return "";
   }
@@ -285,17 +280,16 @@
       function (e) {
         var img = e.target;
         if (!img || !img.classList || !img.classList.contains("halalit-home-shelf__img")) return;
-        var CoverLocal = global.HalalitCoverThumb;
-        var card = img.closest ? img.closest(".halalit-home-shelf__card") : null;
-        var title = card ? card.getAttribute("title") : "";
         if (img.dataset.coverRetry === "1") return;
         img.dataset.coverRetry = "1";
-        if (CoverLocal && typeof CoverLocal.titleCoverFallbackUrl === "function" && title) {
-          var fb = CoverLocal.titleCoverFallbackUrl(title, "M");
-          if (fb && img.src !== fb) {
-            img.src = fb;
-            return;
-          }
+        var card = img.closest ? img.closest(".halalit-home-shelf__card") : null;
+        img.remove();
+        if (card && !card.querySelector(".halalit-home-shelf__placeholder")) {
+          var ph = document.createElement("span");
+          ph.className = "halalit-home-shelf__placeholder";
+          ph.setAttribute("aria-hidden", "true");
+          ph.textContent = "📖";
+          card.insertBefore(ph, card.firstChild);
         }
       },
       true
