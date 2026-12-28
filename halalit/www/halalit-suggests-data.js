@@ -428,7 +428,7 @@
     },
     {
       title: "Are You My Mother?",
-      author: "",
+      author: "P.D. Eastman",
       ageBand: BAND.young_child,
       themeIds: ["mothers", "cozy_family"],
       spotlight: false,

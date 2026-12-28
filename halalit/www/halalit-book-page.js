@@ -10,6 +10,14 @@
   }
 
   function urlForBook(title, author) {
+    var Canon = global.HalalitCanonicalBooks;
+    if (Canon && typeof Canon.resolve === "function") {
+      var c = Canon.resolve(title, author);
+      if (c) {
+        title = c.title || title;
+        author = c.author || author;
+      }
+    }
     var params = new URLSearchParams();
     if (title) params.set("title", title);
     if (author) params.set("author", author);
@@ -19,10 +27,20 @@
 
   function parseQuery() {
     var params = new URLSearchParams(global.location.search || "");
-    return {
-      title: (params.get("title") || "").trim(),
-      author: (params.get("author") || "").trim(),
-    };
+    var title = (params.get("title") || "").trim();
+    var author = (params.get("author") || "").trim();
+    var Canon = global.HalalitCanonicalBooks;
+    if (Canon && typeof Canon.resolve === "function") {
+      var c = Canon.resolve(title, author);
+      if (c) {
+        if (c.title) title = c.title;
+        if (c.author) author = c.author;
+        else if (!author && typeof Canon.authorForTitle === "function") {
+          author = Canon.authorForTitle(title) || author;
+        }
+      }
+    }
+    return { title: title, author: author };
   }
 
   function flatNotesHtml(report) {

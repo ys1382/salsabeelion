@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Canonical books — Owner only</title>
+  <style>
+    :root {
+      --bg: #1a1410;
+      --panel: #2a2018;
+      --ink: #f4ead6;
+      --dim: #b8a684;
+      --accent: #e3b86a;
+      --rule: rgba(227, 184, 106, 0.22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(900px 480px at 12% 0%, #3a2a1c 0%, var(--bg) 55%), var(--bg);
+      color: var(--ink);
+      font-family: system-ui, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      padding: 1.25rem clamp(1rem, 4vw, 2rem) 3rem;
+    }
+  a { color: var(--accent); }
+    .wrap { max-width: 56rem; margin: 0 auto; }
+    h1 { font-family: Georgia, serif; font-weight: 400; color: var(--accent); margin: 0 0 0.35rem; }
+    .lead { color: var(--dim); margin: 0 0 1rem; font-size: 0.92rem; max-width: 62ch; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      color: var(--ink);
+      padding: 0.45rem 0.85rem;
+    }
+    button.primary { background: #3d2f22; color: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status { font-size: 0.88rem; color: var(--dim); margin-bottom: 0.75rem; min-height: 1.2em; }
+    .status.err { color: #e8a090; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td { padding: 0.45rem 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top; }
+    th { text-align: left; color: var(--dim); font-weight: 600; }
+    input[type="text"] {
+      width: 100%;
+      font: inherit;
+      padding: 0.35rem 0.45rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: #1f1812;
+      color: var(--ink);
+    }
+    .row-actions button { padding: 0.2rem 0.45rem; font-size: 0.78rem; }
+    #gate { color: var(--dim); }
+  </style>
+  <script src="./halalit-account-storage.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="./owner.html">← Owner’s Office</a></p>
+    <h1>Canonical books</h1>
+    <p class="lead">
+      One title + author per book for Halalit (covers, home shelves, book pages). Not public.
+      Save updates the server copy. Download JSON and commit <code>halalit/halalit-canonical-books.json</code>
+      in git, then run publish + deploy so readers see changes.
+    </p>
+    <div id="gate">Checking sign-in…</div>
+    <div id="app" hidden>
+      <div class="toolbar">
+        <button type="button" class="primary" id="btnSave">Save to server</button>
+        <button type="button" id="btnAdd">Add row</button>
+        <button type="button" id="btnDownload">Download JSON</button>
+        <button type="button" id="btnReload">Reload</button>
+      </div>
+      <div class="status" id="status" aria-live="polite"></div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28%">Title</th>
+              <th style="width:22%">Author</th>
+              <th style="width:28%">Amazon URL (optional)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var books = [];
+      var rowsEl = document.getElementById("rows");
+      var statusEl = document.getElementById("status");
+      var appEl = document.getElementById("app");
+      var gateEl = document.getElementById("gate");
+
+      function setStatus(msg, isErr) {
+        statusEl.textContent = msg || "";
+        statusEl.className = isErr ? "status err" : "status";
+      }
+
+      function slugId(title, author) {
+        return (title + "-" + author)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "")
+          .slice(0, 72) || "book";
+      }
+
+      function render() {
+        books.sort(function (a, b) {
+          return (a.title || "").localeCompare(b.title || "");
+        });
+        var html = "";
+        for (var i = 0; i < books.length; i++) {
+          var b = books[i];
+          html +=
+            '<tr data-i="' +
+            i +
+            '"><td><input type="text" data-f="title" value="' +
+            esc(b.title) +
+            '" /></td><td><input type="text" data-f="author" value="' +
+            esc(b.author || "") +
+            '" /></td><td><input type="text" data-f="amazonUrl" value="' +
+            esc(b.amazonUrl || "") +
+            '" placeholder="https://..." /></td><td class="row-actions"><button type="button" data-del="' +
+            i +
+            '">Remove</button></td></tr>';
+        }
+        rowsEl.innerHTML = html;
+        rowsEl.querySelectorAll("input").forEach(function (inp) {
+          inp.addEventListener("change", onEdit);
+        });
+        rowsEl.querySelectorAll("button[data-del]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var idx = parseInt(btn.getAttribute("data-del"), 10);
+            books.splice(idx, 1);
+            render();
+          });
+        });
+      }
+
+      function onEdit(ev) {
+        var tr = ev.target.closest("tr");
+        if (!tr) return;
+        var i = parseInt(tr.getAttribute("data-i"), 10);
+        var b = books[i];
+        if (!b) return;
+        var f = ev.target.getAttribute("data-f");
+        b[f] = ev.target.value;
+        if (f === "title" || f === "author") b.id = slugId(b.title || "", b.author || "");
+      }
+
+      function esc(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;");
+      }
+
+      function payloadFromBooks() {
+        return {
+          version: 1,
+          books: books.map(function (b) {
+            var row = {
+              id: b.id || slugId(b.title, b.author || ""),
+              title: String(b.title || "").trim(),
+              author: String(b.author || "").trim(),
+            };
+            if (b.amazonUrl && String(b.amazonUrl).trim()) row.amazonUrl = String(b.amazonUrl).trim();
+            if (b.preferCoverI != null) row.preferCoverI = b.preferCoverI;
+            if (b.searchTitle) row.searchTitle = b.searchTitle;
+            return row;
+          }),
+        };
+      }
+
+      function load() {
+        setStatus("Loading…");
+        fetch("/api/owner/canonical-books", { credentials: "include" })
+          .then(function (r) {
+            return r.json();
+          })
+          .then(function (data) {
+            if (!data.ok) throw new Error(data.error || "load_failed");
+            books = (data.books || []).map(function (b) {
+              return Object.assign({}, b);
+            });
+            render();
+            setStatus("Loaded " + books.length + " books.");
+          })
+          .catch(function (e) {
+            setStatus("Could not load: " + e.message, true);
+          });
+      }
+
+      function save() {
+        var body = payloadFromBooks();
+        setStatus("Saving…");
+        fetch("/api/owner/canonical-books", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        })
+          .then(function (r) {
+            return r.json();
+          })
+          .then(function (data) {
+            if (!data.ok) throw new Error(data.error || "save_failed");
+            books = (data.books || []).map(function (b) {
+              return Object.assign({}, b);
+            });
+            render();
+            setStatus("Saved on server. Download JSON for git, then publish + deploy for readers.");
+          })
+          .catch(function (e) {
+            setStatus("Save failed: " + e.message, true);
+          });
+      }
+
+      function download() {
+        var body = payloadFromBooks();
+        body.updated = new Date().toISOString().slice(0, 10);
+        var blob = new Blob([JSON.stringify(body, null, 2) + "\n"], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "halalit-canonical-books.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        setStatus("Downloaded JSON — copy into halalit/halalit-canonical-books.json in the repo.");
+      }
+
+      document.getElementById("btnSave").addEventListener("click", save);
+      document.getElementById("btnReload").addEventListener("click", load);
+      document.getElementById("btnDownload").addEventListener("click", download);
+      document.getElementById("btnAdd").addEventListener("click", function () {
+        books.push({ id: "new-book", title: "", author: "" });
+        render();
+        setStatus("");
+      });
+
+      function boot() {
+        var Store = window.HalalitAccountStorage;
+        if (!Store || !Store.ready) {
+          gateEl.textContent = "Account storage failed to load.";
+          return;
+        }
+        Store.ready.then(function () {
+          if (!Store.isSignedIn() || !Store.isOwner()) {
+            gateEl.innerHTML =
+              'Owner sign-in required. <a href="./account.html">Sign in</a> with your owner email, then return here.';
+            return;
+          }
+          gateEl.hidden = true;
+          appEl.hidden = false;
+          load();
+        });
+      }
+      boot();
+    })();
+  </script>
+</body>
+</html>

@@ -12,6 +12,42 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "../..");
 const outPath = path.join(root, "halalit/www/halalit-home-shelf-data.js");
+const canonicalPath = path.join(root, "halalit/halalit-canonical-books.json");
+
+function loadCanonicalMap() {
+  if (!fs.existsSync(canonicalPath)) return { byTitle: new Map(), byExact: new Map() };
+  const raw = JSON.parse(fs.readFileSync(canonicalPath, "utf8"));
+  const byTitle = new Map();
+  const byExact = new Map();
+  for (const b of raw.books || []) {
+    if (!b?.title) continue;
+    const auth = String(b.author || "").trim();
+    byExact.set(bookKey(b.title, auth), b);
+    const tk = normKeyPart(b.title);
+    if (!byTitle.has(tk)) byTitle.set(tk, []);
+    byTitle.get(tk).push(b);
+  }
+  return { byTitle, byExact };
+}
+
+function canonicalAuthor(title, author, canon) {
+  const t = String(title || "").trim();
+  const a = String(author || "").trim();
+  if (!t) return a;
+  const ex = canon.byExact.get(bookKey(t, a));
+  if (ex?.author) return ex.author;
+  const list = canon.byTitle.get(normKeyPart(t));
+  if (!list?.length) return a;
+  if (a) {
+    for (const row of list) {
+      if (normKeyPart(row.author).includes(normKeyPart(a)) || normKeyPart(a).includes(normKeyPart(row.author))) {
+        return row.author || a;
+      }
+    }
+  }
+  if (list.length === 1 && list[0].author) return list[0].author;
+  return a;
+}
 
 const HOME_POPULAR = [
   { title: "Harry Potter and the Sorcerer's Stone", author: "J. K. Rowling" },
@@ -59,8 +95,8 @@ function bookKey(title, author) {
   return normKeyPart(title) + "|" + normKeyPart(author);
 }
 
-function shelfAuthorFor(title, author, Data, VS) {
-  let a = String(author || "").trim();
+function shelfAuthorFor(title, author, Data, VS, canon) {
+  let a = canonicalAuthor(title, author, canon);
   if (!a && VS?.resolveImplicitAuthor) a = VS.resolveImplicitAuthor(title, "") || "";
   if (!a && Data?.uniqueAuthorForHandVettedTitle) {
     a = Data.uniqueAuthorForHandVettedTitle(title) || "";
@@ -72,8 +108,8 @@ function shelfAuthorFor(title, author, Data, VS) {
   return a;
 }
 
-function hasOwnerShelfNote(title, author, Cur, VS) {
-  const auth = shelfAuthorFor(title, author, null, VS);
+function hasOwnerShelfNote(title, author, Cur, VS, canon) {
+  const auth = shelfAuthorFor(title, author, null, VS, canon);
   if (VS?.resolveHandVetHint?.(title, auth)) return true;
   if (!Cur) return false;
   if (Cur.verifiedCleanMatch?.(title, auth)) return true;
@@ -93,14 +129,15 @@ function main() {
   const Data = g.HalalitSuggestsData;
   const Age = g.HalalitBookquestAgeRatings;
   const BAND = Data.BAND;
+  const canon = loadCanonicalMap();
   const popularKeys = new Set(HOME_POPULAR.map((p) => bookKey(p.title, p.author)));
 
   const seen = new Set();
   const books = [];
 
   function push(title, author, ageBand, popular) {
-    const auth = shelfAuthorFor(title, author, Data, VS);
-    if (!hasOwnerShelfNote(title, author, Cur, VS)) return;
+    const auth = shelfAuthorFor(title, author, Data, VS, canon);
+    if (!hasOwnerShelfNote(title, author, Cur, VS, canon)) return;
     const displayTitle = title;
     let displayAuthor = auth || author || "";
     if (Data?.canonicalBook) {

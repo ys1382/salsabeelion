@@ -6,6 +6,11 @@ from __future__ import annotations
 
 from urllib.parse import parse_qs, quote, urlparse
 
+from halalit_canonical_books import (  # noqa: E402
+    read_canonical_books,
+    validate_canonical_books_payload,
+    write_canonical_books,
+)
 from halalit_lookup_log import (
     lookup_group_key,
     owner_lookup_aggregated,
@@ -1688,6 +1693,15 @@ def handle_get(path: str, handler: BaseHTTPRequestHandler, json_response) -> boo
         json_response(handler, 200, {"ok": True, **owner_office_payload(log_path, user["id"])})
         return True
 
+    if path == "/api/owner/canonical-books":
+        user = _session_user(handler)
+        if not user or not user["is_owner"]:
+            json_response(handler, 403, {"ok": False, "error": "owner_only"})
+            return True
+        doc = read_canonical_books()
+        json_response(handler, 200, {"ok": True, **doc})
+        return True
+
     if path == "/api/library/places":
         try:
             from library_place_suggest import init_library_place_tables, public_place_list
@@ -2092,6 +2106,19 @@ def handle_post(
         _clear_session_cookie(handler)
         _clear_sso_cookie(handler)
         _write_json_body(handler, {"ok": True})
+        return True
+
+    if path == "/api/owner/canonical-books":
+        user = _session_user(handler)
+        if not user or not user["is_owner"]:
+            json_response(handler, 403, {"ok": False, "error": "owner_only"})
+            return True
+        validated, err = validate_canonical_books_payload(body)
+        if err:
+            json_response(handler, 400, {"ok": False, "error": err})
+            return True
+        write_canonical_books(validated)
+        json_response(handler, 200, {"ok": True, **validated})
         return True
 
     if path == "/api/owner/settings":

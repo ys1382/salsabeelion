@@ -135,6 +135,11 @@ if site_enabled crocheter; then
   fi
 fi
 if site_enabled halalit; then
+  if [[ -f "$ROOT/halalit/halalit-canonical-books.json" ]]; then
+  if [[ -f "$ROOT/halalit/scripts/publish-canonical-books.mjs" ]]; then
+    node "$ROOT/halalit/scripts/publish-canonical-books.mjs" || echo "Warning: publish-canonical-books.mjs failed"
+  fi
+  fi
   if [[ -d "$ROOT/halalit/www" ]]; then
     rsync -avz "$ROOT/halalit/www/" "$HOST:~/$REMOTE_BASE/halalit/"
   else
@@ -150,6 +155,10 @@ if site_enabled halalit; then
       --exclude 'lookup-log.jsonl' \
       --exclude '__pycache__' \
       "$ROOT/halalit/server/" "$HOST:~/$REMOTE_BASE/oddtrove-server/"
+    if [[ -f "$ROOT/halalit/halalit-canonical-books.json" ]]; then
+      rsync -avz "$ROOT/halalit/halalit-canonical-books.json" \
+        "$HOST:~/$REMOTE_BASE/oddtrove-server/halalit_canonical_books.json"
+    fi
     if [[ -d "$ROOT/halalit/bookstore_inventory" ]]; then
       rsync -avz \
         --exclude '__pycache__' \
