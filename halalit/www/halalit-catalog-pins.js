@@ -302,7 +302,7 @@
     {
       id: "auto-spirit-animals",
       queryExactNorm: "spirit animals",
-      docTitleExactNorm: "wild born",
+      docTitleExactNorm: "spirit animals",
       authorNeedle: "scholastic",
       preferCoverI: 9395674,
     },
@@ -410,14 +410,14 @@
     {
       id: "auto-berenstain-bears",
       queryExactNorm: "berenstain bears",
-      docTitleExactNorm: "the berenstain bears",
+      docTitleExactNorm: "berenstain bears",
       authorNeedle: "berenstain",
       preferCoverI: 4480028,
     },
     {
       id: "auto-castle-glower",
       queryExactNorm: "castle glower",
-      docTitleExactNorm: "tuesdays at the castle",
+      docTitleExactNorm: "castle glower",
       authorNeedle: "george",
       preferCoverI: 8612355,
     },
@@ -630,7 +630,7 @@
     {
       id: "auto-snow-and-rose",
       queryExactNorm: "snow and rose",
-      docTitleExactNorm: "snow rose",
+      docTitleExactNorm: "snow and rose",
       authorNeedle: "martin",
       preferCoverI: 10220115,
     },
@@ -725,7 +725,7 @@
     {
       id: "auto-the-last-bear",
       queryExactNorm: "the last bear",
-      docTitleExactNorm: "last bear",
+      docTitleExactNorm: "the last bear",
       authorNeedle: "gold",
       preferCoverI: 13143857,
     },
@@ -748,10 +748,10 @@
     {
       id: "auto-the-magic-school-bus",
       queryExactNorm: "the magic school bus",
-      docTitleExactNorm: "the magic school bus",
+      docTitleExactNorm: "dinosaurs turtleback school library binding edition the magic school bus",
       authorNeedle: "cole",
-      preferIsbns: ["9573246309","9781442005877","0862727901"],
-      preferCoverI: 383710,
+      preferIsbns: ["9780545685832","054568594X","0545685834"],
+      preferCoverI: 14385456,
     },
     {
       id: "auto-the-unwanteds",
