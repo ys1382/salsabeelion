@@ -749,7 +749,7 @@
       id: "auto-the-magic-school-bus",
       queryExactNorm: "the magic school bus",
       docTitleExactNorm: "the magic school bus",
-      authorNeedle: "x",
+      authorNeedle: "cole",
       preferIsbns: ["9573246309","9781442005877","0862727901"],
       preferCoverI: 383710,
     },
