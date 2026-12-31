@@ -226,18 +226,6 @@
     updateNavState(section);
   }
 
-  function uiMode() {
-    var m = String(document.documentElement.getAttribute("data-ui-mode") || "deslop").toLowerCase();
-    return m === "classic" ? "classic" : "deslop";
-  }
-
-  function headingFor(row) {
-    if (row.id === "popular" && uiMode() === "classic" && row.headingClassic) {
-      return row.headingClassic;
-    }
-    return row.heading;
-  }
-
   function shelfSectionHtml(row) {
     return (
       '<section class="halalit-home-shelf" aria-labelledby="halalit-home-shelf-' +
@@ -246,7 +234,7 @@
       '<h3 class="halalit-home-shelf__heading" id="halalit-home-shelf-' +
       row.id +
       '">' +
-      headingFor(row) +
+      row.heading +
       "</h3>" +
       '<div class="halalit-home-shelf__carousel">' +
       '<button type="button" class="halalit-home-shelf__nav halalit-home-shelf__nav--prev" aria-label="Scroll this row left">‹</button>' +
@@ -308,15 +296,9 @@
     return null;
   }
 
-  global.HalalitHomeFeatured = { boot: boot };
-
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
   } else {
     boot();
   }
-
-  global.addEventListener("halalit-ui-mode-changed", function () {
-    boot();
-  });
 })(typeof window !== "undefined" ? window : this);
