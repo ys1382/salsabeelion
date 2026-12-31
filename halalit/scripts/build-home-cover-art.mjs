@@ -167,12 +167,22 @@ function pinIdFromQuery(qn) {
 
 async function coverUrlIsPlaceholder(url) {
   try {
-    const res = await fetch(url, { method: "HEAD" });
-    const len = parseInt(res.headers.get("content-length") || "0", 10);
-    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    const res = await fetch(url, {
+      method: "GET",
+      headers: { Range: "bytes=0-8191" },
+    });
     if (!res.ok) return true;
-    if (ct.includes("gif") && len < 500) return true;
-    if (len > 0 && len < 500) return true;
+    const chunk = await res.arrayBuffer();
+    const n = chunk.byteLength;
+    if (n < 500) return true;
+    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    if (ct.includes("gif")) {
+      const head = new Uint8Array(chunk.slice(0, 16));
+      const tinyGif = n < 1200;
+      if (tinyGif) return true;
+      return head[0] === 0x47 && head[1] === 0x49 && n < 8000;
+    }
+    if (n < 6000) return true;
     return false;
   } catch {
     return true;

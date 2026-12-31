@@ -48,11 +48,21 @@
   /** @type {CatalogPin[]} */
   var PINS = [
     {
+      id: "charlottes-web",
+      queryExactNorm: "charlotte s web",
+      docTitleExactNorm: "charlotte s web",
+      authorNeedle: "white",
+      requireAuthorNeedle: true,
+      authorExcludeRe: /critical|study guide|coloring/i,
+      preferCoverI: 8461797,
+    },
+    {
       id: "heidi",
       queryExactNorm: "heidi",
       docTitleExactNorm: "heidi",
       authorNeedle: "spyri",
       authorExcludeRe: /abridged|retold|adaptation|picture book|coloring/i,
+      preferCoverI: 13337161,
     },
     {
       id: "fablehaven",
@@ -234,13 +244,6 @@
       preferCoverI: 10212689,
     },
     {
-      id: "auto-charlotte-s-web",
-      queryExactNorm: "charlotte s web",
-      docTitleExactNorm: "charlotte s web",
-      authorNeedle: "white",
-      preferCoverI: 15351775,
-    },
-    {
       id: "auto-chronicles-of-prydain",
       queryExactNorm: "chronicles of prydain",
       docTitleExactNorm: "chronicles of prydain",
@@ -277,7 +280,7 @@
       queryExactNorm: "guess how much i love you",
       docTitleExactNorm: "guess how much i love you",
       authorNeedle: "mcbratney",
-      preferIsbns: ["0763621064","9780785953500","9781406391169"],
+      preferIsbns: ["9781844281084","0744549183","9780744597776"],
       preferCoverI: 13282906,
     },
     {
@@ -285,7 +288,7 @@
       queryExactNorm: "matilda",
       docTitleExactNorm: "matilda",
       authorNeedle: "dahl",
-      preferIsbns: ["0670824399","9788419507280","9789750707810"],
+      preferIsbns: ["0788734504","9780142425381","9780141346342"],
       preferCoverI: 12889769,
     },
     {
@@ -308,7 +311,7 @@
       queryExactNorm: "the berenstain bears and the messy room",
       docTitleExactNorm: "the berenstain bears and the messy room",
       authorNeedle: "berenstain",
-      preferCoverI: 15427057,
+      preferCoverI: 4277846,
     },
     {
       id: "auto-the-girl-who-drank-the-moon",
@@ -321,7 +324,7 @@
       queryExactNorm: "the hobbit",
       docTitleExactNorm: "the hobbit",
       authorNeedle: "tolkien",
-      preferIsbns: ["5550277689","9781782010333","9780061756269"],
+      preferIsbns: ["0048230693","061382735X","9780395454022"],
       preferCoverI: 14627509,
     },
     {
@@ -329,7 +332,7 @@
       queryExactNorm: "the lion the witch and the wardrobe",
       docTitleExactNorm: "the lion the witch and the wardrobe",
       authorNeedle: "lewis",
-      preferIsbns: ["0060793333","0020442203","9782070546435"],
+      preferIsbns: ["0060290137","9780812424324","061362176X"],
       preferCoverI: 8441376,
     },
     {
@@ -345,7 +348,7 @@
       queryExactNorm: "to kill a mockingbird",
       docTitleExactNorm: "to kill a mockingbird",
       authorNeedle: "lee",
-      preferIsbns: ["9996008053","0434020486","8468767026"],
+      preferIsbns: ["0061205699","9780060888701","6046983290"],
       preferCoverI: 14351077,
     },
     {
@@ -406,8 +409,7 @@
       queryExactNorm: "berenstain bears",
       docTitleExactNorm: "the berenstain bears",
       authorNeedle: "berenstain",
-      preferIsbns: ["9780375975233","0375975233"],
-      preferCoverI: 15458214,
+      preferCoverI: 4480028,
     },
     {
       id: "auto-castle-glower",
@@ -469,7 +471,7 @@
       queryExactNorm: "hatchet",
       docTitleExactNorm: "hatchet",
       authorNeedle: "paulsen",
-      preferIsbns: ["9780807211557","9781557361172","9781442403321"],
+      preferIsbns: ["9780807283202","1432850393","8427932065"],
       preferCoverI: 11240448,
     },
     {
@@ -617,8 +619,10 @@
     {
       id: "auto-shadow-of-the-dragon-kira",
       queryExactNorm: "shadow of the dragon kira",
-      docTitleExactNorm: "shadow of the dragon kira",
+      docTitleExactNorm: "shadow of the dragon book 1",
       authorNeedle: "hearn",
+      preferIsbns: ["193527905X","9781935279051"],
+      preferCoverI: 9548306,
     },
     {
       id: "auto-snow-and-rose",
@@ -662,7 +666,7 @@
       queryExactNorm: "the bfg",
       docTitleExactNorm: "the bfg",
       authorNeedle: "dahl",
-      preferIsbns: ["9782070501793","9780613589468","0141805536"],
+      preferIsbns: ["9788573261295","3499207982","0141348364"],
       preferCoverI: 9176033,
     },
     {
@@ -789,7 +793,7 @@
       queryExactNorm: "wonder",
       docTitleExactNorm: "wonder",
       authorNeedle: "palacio",
-      preferIsbns: ["9780552778626","1949061876","9780375899881"],
+      preferIsbns: ["9783867427029","9788378859420","9780553509977"],
       preferCoverI: 8223160,
     },/* AUTO-PINS-END */
   ];

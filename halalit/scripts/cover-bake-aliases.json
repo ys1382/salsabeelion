@@ -33,6 +33,41 @@
     "preferCoverI": 10874682
   },
   {
+    "matchTitle": "Charlotte's Web",
+    "matchAuthor": "E.B. White",
+    "searchTitle": "Charlotte's Web",
+    "searchAuthor": "E. B. White",
+    "preferCoverI": 8461797
+  },
+  {
+    "matchTitle": "Charlotte's Web",
+    "matchAuthor": "E. B. White",
+    "searchTitle": "Charlotte's Web",
+    "searchAuthor": "E. B. White",
+    "preferCoverI": 8461797
+  },
+  {
+    "matchTitle": "Heidi",
+    "matchAuthor": "Johanna Spyri",
+    "searchTitle": "Heidi",
+    "searchAuthor": "Johanna Spyri",
+    "preferCoverI": 13337161
+  },
+  {
+    "matchTitle": "Berenstain Bears",
+    "matchAuthor": "Stan and Jan Berenstain",
+    "searchTitle": "The Berenstain Bears",
+    "searchAuthor": "Stan Berenstain",
+    "preferCoverI": 4480028
+  },
+  {
+    "matchTitle": "The Berenstain Bears and the Messy Room",
+    "matchAuthor": "Stan and Jan Berenstain",
+    "searchTitle": "The Berenstain Bears and the messy room",
+    "searchAuthor": "Stan Berenstain",
+    "preferCoverI": 4277846
+  },
+  {
     "matchTitle": "Are You My Mother?",
     "matchAuthor": "P.D. Eastman",
     "searchTitle": "Are You My Mother?",

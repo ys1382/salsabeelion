@@ -28,7 +28,7 @@
     "author": "E.B. White",
     "ageBand": "older_child_young_teen",
     "popular": true,
-    "coverUrl": "https://covers.openlibrary.org/b/id/15351775-L.jpg"
+    "coverUrl": "https://covers.openlibrary.org/b/id/8461797-L.jpg"
   },
   {
     "title": "Chronicles of Prydain",
@@ -119,7 +119,7 @@
     "author": "Stan and Jan Berenstain",
     "ageBand": "older_child_young_teen",
     "popular": true,
-    "coverUrl": "https://covers.openlibrary.org/b/id/15427057-L.jpg"
+    "coverUrl": "https://covers.openlibrary.org/b/id/4277846-L.jpg"
   },
   {
     "title": "The Girl Who Drank the Moon",
@@ -217,7 +217,7 @@
     "author": "Stan and Jan Berenstain",
     "ageBand": "young_child",
     "popular": false,
-    "coverUrl": "https://covers.openlibrary.org/b/id/15458214-L.jpg"
+    "coverUrl": "https://covers.openlibrary.org/b/id/4480028-L.jpg"
   },
   {
     "title": "Castle Glower",
@@ -287,7 +287,7 @@
     "author": "Johanna Spyri",
     "ageBand": "young_child",
     "popular": false,
-    "coverUrl": ""
+    "coverUrl": "https://covers.openlibrary.org/b/id/13337161-L.jpg"
   },
   {
     "title": "Hop on Pop",
@@ -434,7 +434,7 @@
     "author": "Kate O'Hearn",
     "ageBand": "older_child_young_teen",
     "popular": false,
-    "coverUrl": ""
+    "coverUrl": "https://covers.openlibrary.org/b/id/9548306-L.jpg"
   },
   {
     "title": "Snow and Rose",
