@@ -126,7 +126,7 @@
     "author": "Kelly Barnhill",
     "ageBand": "older_child_young_teen",
     "popular": true,
-    "coverUrl": ""
+    "coverUrl": "https://covers.openlibrary.org/b/id/7903958-L.jpg"
   },
   {
     "title": "The Hobbit",
@@ -161,14 +161,14 @@
     "author": "Maurice Sendak",
     "ageBand": "older_child_young_teen",
     "popular": true,
-    "coverUrl": "https://covers.openlibrary.org/b/id/15632197-L.jpg"
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/1555928552.01.LZZZZZZZ.jpg"
   },
   {
     "title": "Winnie-the-Pooh",
     "author": "A.A. Milne",
     "ageBand": "older_child_young_teen",
     "popular": true,
-    "coverUrl": "https://covers.openlibrary.org/b/id/12878445-L.jpg"
+    "coverUrl": "https://covers.openlibrary.org/b/id/8610816-L.jpg"
   },
   {
     "title": "Airman",
@@ -189,7 +189,7 @@
     "author": "L.M. Montgomery",
     "ageBand": "older_teen_adult",
     "popular": false,
-    "coverUrl": ""
+    "coverUrl": "https://covers.openlibrary.org/b/id/14641084-L.jpg"
   },
   {
     "title": "Are You My Mother?",
@@ -364,14 +364,14 @@
     "author": "Alexandra Ott",
     "ageBand": "older_child_young_teen",
     "popular": false,
-    "coverUrl": ""
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/1534438610.01.LZZZZZZZ.jpg"
   },
   {
     "title": "Love You Forever",
     "author": "Robert Munsch",
     "ageBand": "young_child",
     "popular": false,
-    "coverUrl": "https://covers.openlibrary.org/b/id/15516064-L.jpg"
+    "coverUrl": "https://covers.openlibrary.org/b/id/772161-L.jpg"
   },
   {
     "title": "Manatee Summer",
@@ -462,7 +462,7 @@
     "author": "Jenny McLachlan",
     "ageBand": "older_child_young_teen",
     "popular": false,
-    "coverUrl": ""
+    "coverUrl": "https://covers.openlibrary.org/b/id/12397289-L.jpg"
   },
   {
     "title": "The Berenstain Bears and the Papa's Day Surprise",
@@ -525,7 +525,7 @@
     "author": "Tui T. Sutherland",
     "ageBand": "older_child_young_teen",
     "popular": false,
-    "coverUrl": "https://covers.openlibrary.org/b/id/9174201-L.jpg"
+    "coverUrl": "https://covers.openlibrary.org/b/id/7898512-L.jpg"
   },
   {
     "title": "The Land of Roar",

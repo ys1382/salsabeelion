@@ -318,6 +318,8 @@
       queryExactNorm: "the girl who drank the moon",
       docTitleExactNorm: "the girl who drank the moon",
       authorNeedle: "barnhill",
+      preferIsbns: ["8491376135","9786023947317","9781848126473"],
+      preferCoverI: 7903958,
     },
     {
       id: "auto-the-hobbit",
@@ -356,16 +358,15 @@
       queryExactNorm: "where the wild things are",
       docTitleExactNorm: "where the wild things are",
       authorNeedle: "sendak",
-      preferIsbns: ["9650717935","9789650717933"],
-      preferCoverI: 15632197,
+      preferIsbns: ["1555928552","9781555928551"],
     },
     {
       id: "auto-winnie-the-pooh",
       queryExactNorm: "winnie the pooh",
       docTitleExactNorm: "winnie the pooh",
       authorNeedle: "milne",
-      preferIsbns: ["9781603869027","1855915839","9781950330942"],
-      preferCoverI: 12878445,
+      preferIsbns: ["9788385840107","0721478433","3791513249"],
+      preferCoverI: 8610816,
     },
     {
       id: "auto-airman",
@@ -388,6 +389,8 @@
       queryExactNorm: "anne of green gables",
       docTitleExactNorm: "anne of green gables",
       authorNeedle: "montgomery",
+      preferIsbns: ["9780603551321","9798735870104","9798591692407"],
+      preferCoverI: 14641084,
     },
     {
       id: "auto-are-you-my-mother",
@@ -557,8 +560,8 @@
       queryExactNorm: "love you forever",
       docTitleExactNorm: "love you forever",
       authorNeedle: "munsch",
-      preferIsbns: ["1439596654","9781439596654"],
-      preferCoverI: 15516064,
+      preferIsbns: ["8995048921","0812469496","9785554587412"],
+      preferCoverI: 772161,
     },
     {
       id: "auto-manatee-summer",
@@ -650,8 +653,10 @@
     {
       id: "auto-the-battle-for-roar",
       queryExactNorm: "the battle for roar",
-      docTitleExactNorm: "the battle for roar",
+      docTitleExactNorm: "battle for roar",
       authorNeedle: "mclachlan",
+      preferIsbns: ["9781405298131","9781405298148","1405298146"],
+      preferCoverI: 12397289,
     },
     {
       id: "auto-the-berenstain-bears-and-the-papa-s-day-surprise",
@@ -704,10 +709,10 @@
     {
       id: "auto-the-hidden-kingdom",
       queryExactNorm: "the hidden kingdom",
-      docTitleExactNorm: "the hidden kingdom graphic novel",
+      docTitleExactNorm: "the hidden kingdom",
       authorNeedle: "sutherland",
-      preferIsbns: ["1338344064","1338566520","9781338344066"],
-      preferCoverI: 9174201,
+      preferIsbns: ["1484423682","9780545349208","0545349257"],
+      preferCoverI: 7898512,
     },
     {
       id: "auto-the-land-of-roar",

@@ -15,6 +15,7 @@ const pinsPath = path.join(root, "halalit/www/halalit-catalog-pins.js");
 const outCoverPath = path.join(root, "halalit/www/halalit-home-cover-art.js");
 const homeShelfPath = path.join(root, "halalit/www/halalit-home-shelf-data.js");
 const aliasesPath = path.join(root, "halalit/scripts/cover-bake-aliases.json");
+const canonicalPath = path.join(root, "halalit/halalit-canonical-books.json");
 
 function loadAliases() {
   const raw = JSON.parse(fs.readFileSync(aliasesPath, "utf8"));
@@ -22,7 +23,28 @@ function loadAliases() {
   for (const row of raw) {
     byKey.set(normKeyTitleAuthor(row.matchTitle, row.matchAuthor || ""), row);
   }
+  augmentAliasesFromCanonical(byKey);
   return byKey;
+}
+
+function augmentAliasesFromCanonical(byKey) {
+  if (!fs.existsSync(canonicalPath)) return;
+  const raw = JSON.parse(fs.readFileSync(canonicalPath, "utf8"));
+  for (const b of raw.books || []) {
+    if (!b?.title) continue;
+    const k = normKeyTitleAuthor(b.title, b.author || "");
+    const prev = byKey.get(k) || {};
+    byKey.set(k, {
+      matchTitle: b.title,
+      matchAuthor: b.author || "",
+      searchTitle: b.searchTitle || prev.searchTitle || b.title,
+      searchAuthor: b.searchAuthor ?? prev.searchAuthor ?? b.author,
+      preferCoverI: b.preferCoverI ?? prev.preferCoverI,
+      preferIsbns: b.preferIsbns || prev.preferIsbns,
+      coverUrl: b.coverUrl || prev.coverUrl,
+      searchQ: prev.searchQ,
+    });
+  }
 }
 
 const HOME_POPULAR = [
@@ -121,11 +143,32 @@ function loadManualPinQueries() {
   return set;
 }
 
+function titleSearchVariants(title) {
+  const t = String(title || "").trim();
+  const out = [];
+  const seen = new Set();
+  function add(s) {
+    const x = String(s || "").trim();
+    if (!x || seen.has(x.toLowerCase())) return;
+    seen.add(x.toLowerCase());
+    out.push(x);
+  }
+  add(t);
+  add(t.replace(/^the\s+/i, ""));
+  const beforeColon = t.split(/[:\u2014-]/)[0].trim();
+  add(beforeColon);
+  add(beforeColon.replace(/^the\s+/i, ""));
+  return out;
+}
+
 function titleScore(q, c) {
   const qn = normKey(q);
   const cn = normKey(c);
   if (!qn || !cn) return 0;
   if (cn === qn) return 100;
+  const qStem = normKey(String(q).split(/[:\u2014-]/)[0].trim());
+  const cStem = normKey(String(c).split(/[:\u2014-]/)[0].trim());
+  if (qStem && cStem && (cStem === qStem || cStem.includes(qStem) || qStem.includes(cStem))) return 92;
   if (cn.includes(qn) || qn.includes(cn)) return 84;
   const qw = qn.split(" ").filter(Boolean);
   const cw = new Set(cn.split(" ").filter(Boolean));
@@ -134,9 +177,17 @@ function titleScore(q, c) {
   return qw.length ? (hit / qw.length) * 72 : 0;
 }
 
+function authorTokens(author) {
+  return normKey(author)
+    .split(" ")
+    .filter((w) => w.length >= 2);
+}
+
 function authorScore(qAuthor, doc) {
   const q = normKey(qAuthor);
   if (!q) return 0;
+  const qTok = authorTokens(qAuthor);
+  const qLast = qTok[qTok.length - 1] || "";
   const names = doc.author_name || [];
   let best = 0;
   for (const n of names) {
@@ -144,8 +195,23 @@ function authorScore(qAuthor, doc) {
     if (!a) continue;
     if (a === q) best = Math.max(best, 100);
     else if (a.includes(q) || q.includes(a)) best = Math.max(best, 86);
+    else if (qLast.length >= 3) {
+      const nTok = authorTokens(n);
+      const nLast = nTok[nTok.length - 1] || "";
+      if (nLast === qLast) best = Math.max(best, 88);
+    }
   }
   return best;
+}
+
+function olAuthorForSearch(author) {
+  const a = String(author || "").trim();
+  if (!a) return "";
+  if (/\b[A-Za-z]\.(?:\s*[A-Za-z]\.)*\s*\S/.test(a)) {
+    const last = authorNeedle(a);
+    if (last && last.length >= 3) return last;
+  }
+  return a;
 }
 
 function normalizeOlTitle(doc) {
@@ -167,26 +233,52 @@ function pinIdFromQuery(qn) {
 
 async function coverUrlIsPlaceholder(url) {
   try {
-    const res = await fetch(url, {
+    let res = await fetch(url, {
       method: "GET",
-      headers: { Range: "bytes=0-8191" },
+      headers: { Range: "bytes=0-16383" },
     });
-    if (!res.ok) return true;
-    const chunk = await res.arrayBuffer();
-    const n = chunk.byteLength;
-    if (n < 500) return true;
-    const ct = (res.headers.get("content-type") || "").toLowerCase();
-    if (ct.includes("gif")) {
-      const head = new Uint8Array(chunk.slice(0, 16));
-      const tinyGif = n < 1200;
-      if (tinyGif) return true;
-      return head[0] === 0x47 && head[1] === 0x49 && n < 8000;
+    let chunk = await res.arrayBuffer();
+    if ((!res.ok || chunk.byteLength < 80) && res.status !== 206) {
+      res = await fetch(url, { method: "GET" });
+      chunk = await res.arrayBuffer();
     }
-    if (n < 6000) return true;
+    if (!res.ok) return true;
+    const n = chunk.byteLength;
+    if (n < 80) return true;
+    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    const head = new Uint8Array(chunk.slice(0, 12));
+    const isGif = head[0] === 0x47 && head[1] === 0x49 && head[2] === 0x46;
+    if (ct.includes("gif") || isGif) return n < 1200;
+    if (n < 2500) return true;
     return false;
   } catch {
     return true;
   }
+}
+
+function coverUrlCandidatesFromDoc(doc, size) {
+  const suffix = size === "L" ? "-L.jpg" : "-M.jpg";
+  const out = [];
+  const seen = new Set();
+  function add(u) {
+    if (!u || seen.has(u)) return;
+    seen.add(u);
+    out.push(u);
+  }
+  if (doc?.cover_i != null && doc.cover_i === doc.cover_i) {
+    add(`https://covers.openlibrary.org/b/id/${doc.cover_i}${suffix}`);
+  }
+  const isbns = doc?.isbn || [];
+  for (const raw of isbns) {
+    const isbn = String(raw).replace(/[^0-9Xx]/g, "");
+    if (isbn.length === 10 || isbn.length === 13) {
+      add(`https://covers.openlibrary.org/b/isbn/${isbn}${suffix}`);
+      if (size === "L") {
+        add(`https://images-na.ssl-images-amazon.com/images/P/${isbn}.01.LZZZZZZZ.jpg`);
+      }
+    }
+  }
+  return out;
 }
 
 function coverUrlFromDoc(doc, size) {
@@ -215,7 +307,8 @@ function rankDocs(docs, title, author) {
   for (const d of list) {
     const rawT = String(d.title || "");
     if (JUNK_DOC_TITLE_RE.test(rawT)) continue;
-    if (!coverUrlFromDoc(d, "M")) continue;
+    const hasCover = coverUrlFromDoc(d, "M") || (d.isbn && d.isbn.length);
+    if (!hasCover) continue;
     const k = String(d.key || "");
     if (k && seen.has(k)) continue;
     if (k) seen.add(k);
@@ -236,18 +329,25 @@ function rankDocs(docs, title, author) {
   return out;
 }
 
+async function firstValidCoverUrl(urls) {
+  for (const url of urls) {
+    if (url && !(await coverUrlIsPlaceholder(url))) return url;
+  }
+  return "";
+}
+
 async function resolvePickedDoc(docs, title, author) {
   const candidates = rankDocs(docs, title, author);
   for (const picked of candidates) {
-    const url = coverUrlFromDoc(picked, "L");
-    if (url && !(await coverUrlIsPlaceholder(url))) return { doc: picked, url };
+    const url = await firstValidCoverUrl(coverUrlCandidatesFromDoc(picked, "L"));
+    if (url) return { doc: picked, url };
   }
   return { doc: candidates[0] || null, url: "" };
 }
 
 async function fetchDocs(title, author) {
   const params = new URLSearchParams();
-  params.set("limit", "20");
+  params.set("limit", "25");
   params.set(
     "fields",
     "key,title,author_name,cover_i,isbn,first_publish_year,publish_year,edition_count",
@@ -277,29 +377,49 @@ async function fetchDocsQ(q) {
 
 async function fetchDocsForBook(b, aliases) {
   const alias = aliases.get(normKeyTitleAuthor(b.title, b.author || ""));
-  if (alias?.preferCoverI != null) {
-    const direct = `https://covers.openlibrary.org/b/id/${alias.preferCoverI}-L.jpg`;
-    if (!(await coverUrlIsPlaceholder(direct))) {
-      return {
-        docs: [
-          {
-            title: alias.searchTitle || b.title,
-            author_name: [alias.searchAuthor || b.author].filter(Boolean),
-            cover_i: alias.preferCoverI,
-          },
-        ],
-        picked: {
-          title: alias.searchTitle || b.title,
-          author_name: [alias.searchAuthor || b.author].filter(Boolean),
-          cover_i: alias.preferCoverI,
-        },
-        url: direct,
+  if (alias?.coverUrl) {
+    if (!(await coverUrlIsPlaceholder(alias.coverUrl))) {
+      const stub = {
+        title: alias.searchTitle || b.title,
+        author_name: [alias.searchAuthor || b.author].filter(Boolean),
       };
+      return { docs: [stub], picked: stub, url: alias.coverUrl };
+    }
+  }
+  if (alias) {
+    const directUrls = [];
+    if (alias.preferCoverI != null) {
+      directUrls.push(`https://covers.openlibrary.org/b/id/${alias.preferCoverI}-L.jpg`);
+    }
+    for (const raw of alias.preferIsbns || []) {
+      const isbn = String(raw).replace(/[^0-9Xx]/g, "");
+      if (isbn.length === 10 || isbn.length === 13) {
+        directUrls.push(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`);
+      }
+    }
+    const directHit = await firstValidCoverUrl(directUrls);
+    if (directHit) {
+      const idMatch = directHit.match(/\/b\/id\/(\d+)/);
+      const cover_i = idMatch ? parseInt(idMatch[1], 10) : alias.preferCoverI;
+      const stub = {
+        title: alias.searchTitle || b.title,
+        author_name: [alias.searchAuthor || b.author].filter(Boolean),
+        cover_i,
+        isbn: alias.preferIsbns || [],
+      };
+      return { docs: [stub], picked: stub, url: directHit };
     }
   }
   const searchTitle = alias?.searchTitle || b.title;
   const searchAuthor = alias?.searchAuthor ?? b.author;
-  let docs = await fetchDocs(searchTitle, searchAuthor);
+  let docs = await fetchDocs(searchTitle, olAuthorForSearch(searchAuthor));
+  if (!docs.length) {
+    for (const variant of titleSearchVariants(searchTitle || b.title)) {
+      if (variant === searchTitle) continue;
+      docs = await fetchDocs(variant, olAuthorForSearch(searchAuthor));
+      if (docs.length) break;
+    }
+  }
   if (!docs.length && alias?.searchQ) docs = await fetchDocsQ(alias.searchQ);
   if (!docs.length) docs = await fetchDocsQ(`${b.title} ${b.author || ""}`.trim());
   let { doc: picked, url } = await resolvePickedDoc(docs, searchTitle, searchAuthor || b.author);
@@ -314,6 +434,29 @@ async function fetchDocsForBook(b, aliases) {
           author_name: [alias.searchAuthor || b.author].filter(Boolean),
           cover_i: alias.preferCoverI,
         });
+    }
+  }
+  if (!url) {
+    const lastOnly = authorNeedle(b.author || searchAuthor || "");
+    for (const variant of titleSearchVariants(searchTitle || b.title)) {
+      const broadQ = `${variant} ${searchAuthor || b.author || ""}`.trim();
+      const broadDocs = await fetchDocsQ(broadQ);
+      const retry = await resolvePickedDoc(broadDocs, searchTitle, searchAuthor || b.author);
+      if (retry.url) {
+        picked = retry.doc;
+        url = retry.url;
+        docs = broadDocs.length ? broadDocs : docs;
+        break;
+      }
+      if (!url && lastOnly) {
+        const surnameDocs = await fetchDocsQ(`${variant} ${lastOnly}`.trim());
+        const retry2 = await resolvePickedDoc(surnameDocs, searchTitle, searchAuthor || b.author);
+        if (retry2.url) {
+          picked = retry2.doc;
+          url = retry2.url;
+          break;
+        }
+      }
     }
   }
   return { docs, picked, url };
@@ -468,6 +611,12 @@ async function main() {
   const pinsSource = fs.readFileSync(pinsPath, "utf8");
   fs.writeFileSync(pinsPath, spliceAutoPins(pinsSource, autoBlock));
 
+  const missing = books.filter((b) => !urls[normKeyTitleAuthor(b.title, b.author)]);
+  if (missing.length) {
+    process.stderr.write(
+      `Missing covers (${missing.length}): ${missing.map((b) => b.title).join("; ")}\\n`,
+    );
+  }
   process.stderr.write(
     `Wrote ${outCoverPath} (${Object.keys(urls).length} covers), ${autoPins.length} auto pins\\n`,
   );
