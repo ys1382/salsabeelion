@@ -5,24 +5,13 @@ html[data-ui-mode="deslop"] {
   --deslop-focus: rgba(227, 184, 106, 0.45);
 }
 
-html[data-ui-mode="deslop"] body {
-  background: var(--bg);
-}
-
-/* One primary control per hero */
+/* One primary control per hero (colors stay classic / index.html) */
 html[data-ui-mode="deslop"] .halalit-hero-cta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem 1rem;
   margin-top: 1rem;
-}
-
-html[data-ui-mode="deslop"] a.play-primary {
-  background: var(--accent-soft);
-  border: 1px solid var(--rule);
-  box-shadow: none;
-  color: var(--bg);
 }
 
 html[data-ui-mode="deslop"] a.play-ghost {
@@ -36,14 +25,6 @@ html[data-ui-mode="deslop"] a.play-ghost {
 
 html[data-ui-mode="deslop"] a.play-ghost:hover {
   color: var(--ink);
-}
-
-/* No gradient promo bars */
-html[data-ui-mode="deslop"] .halalit-occasion-banner {
-  background: var(--panel);
-  border-bottom: 1px solid var(--rule);
-  letter-spacing: normal;
-  font-weight: 500;
 }
 
 /* Notes: no colored left bar */
@@ -64,11 +45,6 @@ html[data-ui-mode="deslop"] .halalit-milestone-toast__eyebrow {
 html[data-ui-mode="deslop"] .halalit-milestone-toast__eyebrow {
   font-size: 0.8rem;
   font-weight: 600;
-}
-
-/* Softer diorama — keep anchor, drop glow layers */
-html[data-ui-mode="deslop"] .library-diorama__glow {
-  opacity: 0.35;
 }
 
 /* More nav: layout, not middots */

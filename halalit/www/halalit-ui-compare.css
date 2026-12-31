@@ -69,8 +69,24 @@ html[data-ui-mode="classic"] .bookcheck-series-note {
   background: rgba(212, 165, 116, 0.08);
 }
 
-html[data-ui-mode="deslop"] body {
-  background: var(--bg);
+/* Center the 960px reader shell (header was left-aligned before tabs/main). */
+header,
+main,
+footer,
+.site-tabs {
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+section.tab-panel:not(.tab-panel-library) {
+  max-width: 960px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 3rem;
+  box-sizing: border-box;
 }
 
 .halalit-hero-cta .ui-classic-only,
