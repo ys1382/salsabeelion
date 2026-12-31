@@ -38,6 +38,7 @@
         ageBand: b.ageBand || BAND.older_child_young_teen,
         popular: !!b.popular,
         coverUrl: String(b.coverUrl || "").trim(),
+        coverUrlFallbacks: Array.isArray(b.coverUrlFallbacks) ? b.coverUrlFallbacks.slice() : [],
       });
     }
     return out;
@@ -66,24 +67,49 @@
     return rows;
   }
 
-  function coverUrlForBook(b) {
-    if (b.coverUrl) return b.coverUrl;
-    var Art = global.HalalitHomeCoverArt;
-    if (Art && typeof Art.urlFor === "function") {
-      return Art.urlFor(b.title, b.author) || "";
+  function coverUrlListForBook(b) {
+    var list = [];
+    if (b.coverUrlFallbacks && b.coverUrlFallbacks.length) {
+      list = b.coverUrlFallbacks.slice();
+    } else if (b.coverUrl) {
+      list = [b.coverUrl];
     }
-    return "";
+    if (!list.length) {
+      var Art = global.HalalitHomeCoverArt;
+      if (Art && typeof Art.urlListFor === "function") {
+        list = Art.urlListFor(b.title, b.author) || [];
+      } else if (Art && typeof Art.urlFor === "function") {
+        var one = Art.urlFor(b.title, b.author);
+        if (one) list = [one];
+      }
+    }
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var u = String(list[i] || "").trim();
+      if (!u || seen[u]) continue;
+      seen[u] = true;
+      out.push(u);
+    }
+    return out;
   }
 
-  function renderCoverLink(b, coverUrl, Page) {
+  function renderCoverLink(b, coverUrls, Page) {
     var href = Page ? Page.urlForBook(b.title, b.author) : "#";
     var titleAttr = Page ? Page.escapeHtml(b.title) : b.title;
-    var img =
-      coverUrl
+    var urls = coverUrls && coverUrls.length ? coverUrls : [];
+    var inner =
+      urls.length > 0
         ? '<img class="halalit-cover-thumb__img halalit-home-shelf__img" src="' +
-          (Page ? Page.escapeHtml(coverUrl) : coverUrl) +
+          (Page ? Page.escapeHtml(urls[0]) : urls[0]) +
           '" alt="" width="140" height="210" loading="eager" decoding="async" fetchpriority="high" referrerpolicy="no-referrer" />'
         : '<span class="halalit-home-shelf__placeholder" aria-hidden="true">📖</span>';
+    var dataUrls =
+      urls.length > 1 && Page
+        ? ' data-cover-urls="' + Page.escapeHtml(JSON.stringify(urls)) + '"'
+        : urls.length > 1
+          ? ' data-cover-urls="' + String(JSON.stringify(urls)).replace(/"/g, "&quot;") + '"'
+          : "";
     return (
       '<a href="' +
       href +
@@ -91,12 +117,62 @@
       titleAttr +
       '" data-author="' +
       (Page ? Page.escapeHtml(b.author || "") : b.author || "") +
-      '">' +
-      img +
+      '"' +
+      dataUrls +
+      ">" +
+      inner +
       '<span class="halalit-home-shelf__label">' +
       titleAttr +
       "</span></a>"
     );
+  }
+
+  function wireCoverFallbacks(track) {
+    var cards = track.querySelectorAll(".halalit-home-shelf__card[data-cover-urls]");
+    for (var c = 0; c < cards.length; c++) {
+      (function (card) {
+        var raw = card.getAttribute("data-cover-urls");
+        if (!raw) return;
+        var list;
+        try {
+          list = JSON.parse(raw);
+        } catch (e) {
+          return;
+        }
+        if (!list || !list.length) return;
+        var img = card.querySelector(".halalit-home-shelf__img");
+        if (!img) return;
+        var idx = 0;
+        img.addEventListener("error", function onCoverImgError() {
+          idx += 1;
+          if (idx < list.length) {
+            img.src = list[idx];
+            return;
+          }
+          img.removeEventListener("error", onCoverImgError);
+          var span = document.createElement("span");
+          span.className = "halalit-home-shelf__placeholder";
+          span.setAttribute("aria-hidden", "true");
+          span.textContent = "\uD83D\uDCD6";
+          img.replaceWith(span);
+          card.removeAttribute("data-cover-urls");
+        });
+      })(cards[c]);
+    }
+    var lone = track.querySelectorAll(".halalit-home-shelf__img:not([data-wired-fallback])");
+    for (var j = 0; j < lone.length; j++) {
+      var imgOnly = lone[j];
+      if (imgOnly.closest("[data-cover-urls]")) continue;
+      imgOnly.setAttribute("data-wired-fallback", "1");
+      imgOnly.addEventListener("error", function onSingleCoverError() {
+        var span = document.createElement("span");
+        span.className = "halalit-home-shelf__placeholder";
+        span.setAttribute("aria-hidden", "true");
+        span.textContent = "\uD83D\uDCD6";
+        this.removeEventListener("error", onSingleCoverError);
+        this.replaceWith(span);
+      });
+    }
   }
 
   function paintRow(track, books, Page, onDone) {
@@ -108,20 +184,10 @@
     }
     var html = "";
     for (var i = 0; i < books.length; i++) {
-      html += renderCoverLink(books[i], coverUrlForBook(books[i]), Page);
+      html += renderCoverLink(books[i], coverUrlListForBook(books[i]), Page);
     }
     track.innerHTML = html;
-    var imgs = track.querySelectorAll(".halalit-home-shelf__img");
-    for (var j = 0; j < imgs.length; j++) {
-      imgs[j].addEventListener("error", function onCoverImgError() {
-        var span = document.createElement("span");
-        span.className = "halalit-home-shelf__placeholder";
-        span.setAttribute("aria-hidden", "true");
-        span.textContent = "\uD83D\uDCD6";
-        this.removeEventListener("error", onCoverImgError);
-        this.replaceWith(span);
-      });
-    }
+    wireCoverFallbacks(track);
     if (onDone) onDone();
   }
 

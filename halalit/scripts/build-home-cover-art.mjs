@@ -7,6 +7,7 @@ import fs from "fs";
 import path from "path";
 import vm from "vm";
 import { fileURLToPath } from "url";
+import { coverBakeHintsFromBook } from "./canonical-book-identity.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "../..");
@@ -27,23 +28,33 @@ function loadAliases() {
   return byKey;
 }
 
+function mergeAliasRow(prev, hints) {
+  if (!hints) return prev;
+  return {
+    matchTitle: hints.matchTitle,
+    matchAuthor: hints.matchAuthor || "",
+    searchTitle: hints.searchTitle || prev.searchTitle || hints.matchTitle,
+    searchAuthor: hints.searchAuthor ?? prev.searchAuthor ?? hints.matchAuthor,
+    preferCoverI: hints.preferCoverI ?? prev.preferCoverI,
+    preferIsbns: hints.preferIsbns || prev.preferIsbns,
+    coverUrl: hints.coverUrl || prev.coverUrl,
+    searchQ: prev.searchQ,
+  };
+}
+
 function augmentAliasesFromCanonical(byKey) {
   if (!fs.existsSync(canonicalPath)) return;
   const raw = JSON.parse(fs.readFileSync(canonicalPath, "utf8"));
   for (const b of raw.books || []) {
     if (!b?.title) continue;
-    const k = normKeyTitleAuthor(b.title, b.author || "");
-    const prev = byKey.get(k) || {};
-    byKey.set(k, {
-      matchTitle: b.title,
-      matchAuthor: b.author || "",
-      searchTitle: b.searchTitle || prev.searchTitle || b.title,
-      searchAuthor: b.searchAuthor ?? prev.searchAuthor ?? b.author,
-      preferCoverI: b.preferCoverI ?? prev.preferCoverI,
-      preferIsbns: b.preferIsbns || prev.preferIsbns,
-      coverUrl: b.coverUrl || prev.coverUrl,
-      searchQ: prev.searchQ,
-    });
+    const hints = coverBakeHintsFromBook(b);
+    const keys = [[b.title, b.author || ""]];
+    for (const alt of b.alsoTitles || []) keys.push([alt, b.author || ""]);
+    for (const [title, author] of keys) {
+      const k = normKeyTitleAuthor(title, author);
+      const prev = byKey.get(k) || {};
+      byKey.set(k, mergeAliasRow(prev, { ...hints, matchTitle: title, matchAuthor: author }));
+    }
   }
 }
 
@@ -105,16 +116,19 @@ function loadHomeShelfBooks() {
   return rows.map((b) => ({ title: b.title, author: b.author || "", shelfRow: b }));
 }
 
-function writeHomeShelfWithCoverUrls(shelfRows, urls) {
+function writeHomeShelfWithCoverUrls(shelfRows, urls, fallbackByKey) {
   const books = shelfRows.map((row) => {
     const k = normKeyTitleAuthor(row.title, row.author);
-    const coverUrl = urls[k] || row.coverUrl || "";
+    const list = fallbackByKey[k] || (urls[k] ? [urls[k]] : row.coverUrlFallbacks || []);
+    const coverUrl = urls[k] || row.coverUrl || list[0] || "";
+    const coverUrlFallbacks = list.length ? list : coverUrl ? [coverUrl] : [];
     return {
       title: row.title,
       author: row.author || "",
       ageBand: row.ageBand,
       popular: !!row.popular,
       coverUrl,
+      coverUrlFallbacks,
     };
   });
   const body = `/**
@@ -345,6 +359,22 @@ async function resolvePickedDoc(docs, title, author) {
   return { doc: candidates[0] || null, url: "" };
 }
 
+async function resolveCoverUrlList(docs, title, author, max = 4) {
+  const candidates = rankDocs(docs, title, author);
+  const out = [];
+  const seen = new Set();
+  for (const picked of candidates) {
+    for (const url of coverUrlCandidatesFromDoc(picked, "L")) {
+      if (!url || seen.has(url)) continue;
+      if (await coverUrlIsPlaceholder(url)) continue;
+      seen.add(url);
+      out.push(url);
+      if (out.length >= max) return { urls: out, doc: picked };
+    }
+  }
+  return { urls: out, doc: candidates[0] || null };
+}
+
 async function fetchDocs(title, author) {
   const params = new URLSearchParams();
   params.set("limit", "25");
@@ -383,7 +413,7 @@ async function fetchDocsForBook(b, aliases) {
         title: alias.searchTitle || b.title,
         author_name: [alias.searchAuthor || b.author].filter(Boolean),
       };
-      return { docs: [stub], picked: stub, url: alias.coverUrl };
+      return { docs: [stub], picked: stub, url: alias.coverUrl, urlList: [alias.coverUrl] };
     }
   }
   if (alias) {
@@ -397,7 +427,11 @@ async function fetchDocsForBook(b, aliases) {
         directUrls.push(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`);
       }
     }
-    const directHit = await firstValidCoverUrl(directUrls);
+    const directValidated = [];
+    for (const u of directUrls) {
+      if (u && !(await coverUrlIsPlaceholder(u))) directValidated.push(u);
+    }
+    const directHit = directValidated[0] || "";
     if (directHit) {
       const idMatch = directHit.match(/\/b\/id\/(\d+)/);
       const cover_i = idMatch ? parseInt(idMatch[1], 10) : alias.preferCoverI;
@@ -407,7 +441,7 @@ async function fetchDocsForBook(b, aliases) {
         cover_i,
         isbn: alias.preferIsbns || [],
       };
-      return { docs: [stub], picked: stub, url: directHit };
+      return { docs: [stub], picked: stub, url: directHit, urlList: directValidated };
     }
   }
   const searchTitle = alias?.searchTitle || b.title;
@@ -459,7 +493,9 @@ async function fetchDocsForBook(b, aliases) {
       }
     }
   }
-  return { docs, picked, url };
+  const listPack = await resolveCoverUrlList(docs, searchTitle, searchAuthor || b.author);
+  const urlList = listPack.urls.length ? listPack.urls : url ? [url] : [];
+  return { docs, picked: picked || listPack.doc, url: urlList[0] || "", urlList };
 }
 
 function formatPin(pin) {
@@ -526,6 +562,7 @@ async function main() {
   }
 
   const urls = {};
+  const fallbackByKey = {};
   const autoPins = [];
 
   for (let i = 0; i < books.length; i++) {
@@ -536,12 +573,16 @@ async function main() {
     try {
       const pack = await fetchDocsForBook(b, aliases);
       const picked = pack.picked;
-      let url = pack.url;
-      if (!url && !String(b.author || "").trim()) {
+      let urlList = pack.urlList || (pack.url ? [pack.url] : []);
+      if (!urlList.length && !String(b.author || "").trim()) {
         const fallback = `https://covers.openlibrary.org/b/title/${encodeURIComponent(b.title)}-L.jpg`;
-        if (!(await coverUrlIsPlaceholder(fallback))) url = fallback;
+        if (!(await coverUrlIsPlaceholder(fallback))) urlList = [fallback];
       }
-      if (url) urls[k] = url;
+      if (urlList.length) {
+        urls[k] = urlList[0];
+        fallbackByKey[k] = urlList;
+      }
+      const url = urlList[0] || "";
 
       if (!manualQueries.has(qn)) {
         const docTitle = picked ? normKey(normalizeOlTitle(picked)) : qn;
@@ -587,6 +628,7 @@ async function main() {
     return normPart(title) + "|" + normPart(author);
   }
   var URLS = ${JSON.stringify(urls, null, 2)};
+  var FALLBACKS = ${JSON.stringify(fallbackByKey, null, 2)};
   function urlFor(title, author) {
     var k = bookKey(title, author);
     if (URLS[k]) return URLS[k];
@@ -597,13 +639,25 @@ async function main() {
     }
     return "";
   }
-  global.HalalitHomeCoverArt = { bookKey: bookKey, urlFor: urlFor, URLS: URLS };
+  function urlListFor(title, author) {
+    var k = bookKey(title, author);
+    if (FALLBACKS[k] && FALLBACKS[k].length) return FALLBACKS[k].slice();
+    var one = urlFor(title, author);
+    return one ? [one] : [];
+  }
+  global.HalalitHomeCoverArt = {
+    bookKey: bookKey,
+    urlFor: urlFor,
+    urlListFor: urlListFor,
+    URLS: URLS,
+    FALLBACKS: FALLBACKS,
+  };
 })(typeof window !== "undefined" ? window : this);
 `;
   fs.writeFileSync(outCoverPath, coverBody);
 
   if (homeShelf && shelfRowsForWrite.length) {
-    writeHomeShelfWithCoverUrls(shelfRowsForWrite, urls);
+    writeHomeShelfWithCoverUrls(shelfRowsForWrite, urls, fallbackByKey);
     process.stderr.write(`Updated ${homeShelfPath} with coverUrl on each row\\n`);
   }
 

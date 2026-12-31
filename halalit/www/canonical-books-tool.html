@@ -184,6 +184,10 @@
             if (b.amazonUrl && String(b.amazonUrl).trim()) row.amazonUrl = String(b.amazonUrl).trim();
             if (b.preferCoverI != null) row.preferCoverI = b.preferCoverI;
             if (b.searchTitle) row.searchTitle = b.searchTitle;
+            if (b.searchAuthor) row.searchAuthor = b.searchAuthor;
+            if (b.coverUrl) row.coverUrl = b.coverUrl;
+            if (b.alsoTitles && b.alsoTitles.length) row.alsoTitles = b.alsoTitles;
+            if (b.preferIsbns && b.preferIsbns.length) row.preferIsbns = b.preferIsbns;
             return row;
           }),
         };

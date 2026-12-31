@@ -485,12 +485,8 @@
     {
       "id": "the-magic-school-bus-original-series-joanna-cole",
       "title": "The Magic School Bus (original series)",
-      "author": "Joanna Cole"
-    },
-    {
-      "id": "the-magic-school-bus-joanna-cole",
-      "title": "The Magic School Bus",
-      "author": "Joanna Cole"
+      "author": "Joanna Cole",
+      "alsoTitles": ["The Magic School Bus"]
     },
     {
       "id": "the-prince-of-nowhere-rochelle-hassan",

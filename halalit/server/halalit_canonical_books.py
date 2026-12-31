@@ -81,6 +81,30 @@ def validate_canonical_books_payload(data: Any) -> tuple[dict[str, Any] | None, 
         search_title = str(row.get("searchTitle") or "").strip()
         if search_title:
             out["searchTitle"] = search_title[:500]
+        search_author = str(row.get("searchAuthor") or "").strip()
+        if search_author:
+            out["searchAuthor"] = search_author[:300]
+        cover_url = str(row.get("coverUrl") or "").strip()
+        if cover_url:
+            out["coverUrl"] = cover_url[:500]
+        also_titles = row.get("alsoTitles")
+        if isinstance(also_titles, list):
+            cleaned = []
+            for item in also_titles:
+                t = str(item or "").strip()[:500]
+                if t:
+                    cleaned.append(t)
+            if cleaned:
+                out["alsoTitles"] = cleaned
+        isbns = row.get("preferIsbns")
+        if isinstance(isbns, list):
+            cleaned_isbn = []
+            for item in isbns:
+                raw = str(item or "").replace("-", "").strip()
+                if len(raw) in (10, 13):
+                    cleaned_isbn.append(raw[:13])
+            if cleaned_isbn:
+                out["preferIsbns"] = cleaned_isbn[:6]
         books.append(out)
     books.sort(key=lambda b: str(b.get("title") or "").lower())
     return {"version": 1, "books": books}, None
