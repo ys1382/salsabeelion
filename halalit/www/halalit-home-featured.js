@@ -9,7 +9,7 @@
   };
 
   var ROWS = [
-    { id: "popular", heading: "Popular", headingClassic: "Popular on Halalit’s shelf", band: null },
+    { id: "popular", heading: "Popular", band: null },
     { id: "young", heading: "Little kids", band: BAND.young_child },
     { id: "middle", heading: "Older kids & young teens", band: BAND.older_child_young_teen },
     { id: "adult", heading: "Older teens & adults", band: BAND.older_teen_adult },

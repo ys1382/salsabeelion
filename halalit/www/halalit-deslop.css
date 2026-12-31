@@ -1,12 +1,30 @@
 /**
- * Halalit — deslop-ui experiment (scoped). Remove html[data-ui-mode="deslop"] or this file to disable.
+ * Halalit reader layout + copy cleanup (warm colors stay in index.html).
  */
-html[data-ui-mode="deslop"] {
+:root {
   --deslop-focus: rgba(227, 184, 106, 0.45);
 }
 
-/* One primary control per hero (colors stay classic / index.html) */
-html[data-ui-mode="deslop"] .halalit-hero-cta {
+header,
+main,
+footer,
+.site-tabs {
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+section.tab-panel:not(.tab-panel-library) {
+  max-width: 960px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 3rem;
+  box-sizing: border-box;
+}
+
+.halalit-hero-cta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -14,7 +32,7 @@ html[data-ui-mode="deslop"] .halalit-hero-cta {
   margin-top: 1rem;
 }
 
-html[data-ui-mode="deslop"] a.play-ghost {
+a.play-ghost {
   font-family: system-ui, "Segoe UI", sans-serif;
   font-size: 0.95rem;
   font-weight: 500;
@@ -23,32 +41,29 @@ html[data-ui-mode="deslop"] a.play-ghost {
   text-underline-offset: 0.2em;
 }
 
-html[data-ui-mode="deslop"] a.play-ghost:hover {
+a.play-ghost:hover {
   color: var(--ink);
 }
 
-/* Notes: no colored left bar */
-html[data-ui-mode="deslop"] .bookcheck-catalog-desc,
-html[data-ui-mode="deslop"] .bookcheck-series-note {
+.bookcheck-catalog-desc,
+.bookcheck-series-note {
   border-left: none;
   padding-left: 0;
 }
 
-/* Less uppercase metadata */
-html[data-ui-mode="deslop"] .library-spine__title,
-html[data-ui-mode="deslop"] .library-spine__author,
-html[data-ui-mode="deslop"] .halalit-milestone-toast__eyebrow {
+.library-spine__title,
+.library-spine__author,
+.halalit-milestone-toast__eyebrow {
   text-transform: none;
   letter-spacing: normal;
 }
 
-html[data-ui-mode="deslop"] .halalit-milestone-toast__eyebrow {
+.halalit-milestone-toast__eyebrow {
   font-size: 0.8rem;
   font-weight: 600;
 }
 
-/* More nav: layout, not middots */
-html[data-ui-mode="deslop"] .halalit-more-nav {
+.halalit-more-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.25rem;
@@ -56,40 +71,39 @@ html[data-ui-mode="deslop"] .halalit-more-nav {
   font-size: 0.9rem;
 }
 
-html[data-ui-mode="deslop"] .halalit-more-nav a {
+.halalit-more-nav a {
   color: var(--accent);
 }
 
-html[data-ui-mode="deslop"] .library-lead-more {
+.library-lead-more {
   margin: 0.5rem 0 0;
   font-size: 0.9rem;
   color: var(--dim);
 }
 
-html[data-ui-mode="deslop"] .library-lead-more summary {
+.library-lead-more summary {
   cursor: pointer;
   color: var(--accent);
   list-style: none;
 }
 
-html[data-ui-mode="deslop"] .library-lead-more summary::-webkit-details-marker {
+.library-lead-more summary::-webkit-details-marker {
   display: none;
 }
 
-html[data-ui-mode="deslop"] .halalit-home-shelves-panel > .muted {
+.halalit-home-shelves-panel > .muted {
   max-width: 42ch;
 }
 
-html[data-ui-mode="deslop"] .series-expectation-strip__title {
+.series-expectation-strip__title {
   text-transform: none;
   letter-spacing: normal;
   font-weight: 600;
 }
 
-/* Focus rings without outer glow stacks */
-html[data-ui-mode="deslop"] .site-tab:focus-visible,
-html[data-ui-mode="deslop"] input:focus-visible,
-html[data-ui-mode="deslop"] button:focus-visible {
+.site-tab:focus-visible,
+input:focus-visible,
+button:focus-visible {
   box-shadow: 0 0 0 2px var(--deslop-focus);
   outline: none;
 }

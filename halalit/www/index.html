@@ -2,16 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <script>
-    (function () {
-      var m = "deslop";
-      try {
-        var s = localStorage.getItem("halalitUiMode");
-        if (s === "classic" || s === "deslop") m = s;
-      } catch (e) {}
-      document.documentElement.setAttribute("data-ui-mode", m);
-    })();
-  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
   <title>HalaLit — look before you leap into a book</title>
   <link rel="stylesheet" href="./halalit-mothers-day-theme.css" />
@@ -20,8 +10,7 @@
   <link rel="stylesheet" href="./halalit-occasion-week-home.css?v=20260626a" />
   <link rel="stylesheet" href="./halalit-suggests.css?v=20261216b" />
   <link rel="stylesheet" href="./halalit-overhaul.css?v=20261216a" />
-  <link rel="stylesheet" href="./halalit-deslop.css?v=20261231c" />
-  <link rel="stylesheet" href="./halalit-ui-compare.css?v=20261231b" />
+  <link rel="stylesheet" href="./halalit-deslop.css?v=20261231d" />
   <style>
     :root {
       --bg: #1a1410;
@@ -2697,11 +2686,6 @@
   </style>
 </head>
 <body>
-  <div class="halalit-ui-compare" id="halalitUiCompare" role="group" aria-label="Compare UI design">
-    <span class="halalit-ui-compare__label">UI</span>
-    <button type="button" class="halalit-ui-compare__btn" data-ui-mode="classic" aria-pressed="false">Classic</button>
-    <button type="button" class="halalit-ui-compare__btn" data-ui-mode="deslop" aria-pressed="true">Deslop</button>
-  </div>
   <div class="halalit-suggestion-wrap" aria-label="Private suggestion to owner">
     <div class="halalit-suggestion-panel" id="halalitSuggestionPanel" hidden>
       <h3>Suggestion for the owner</h3>
@@ -2724,19 +2708,11 @@
     </button>
   </div>
   <header>
-    <p class="eyebrow ui-classic-only">HalaLit</p>
     <h1>HalaLit</h1>
-    <p class="tagline halalit-hero-lead ui-classic-only">Look up a book to see if it’s halal, or find a new one for you or your kid.</p>
-    <p class="tagline halalit-hero-lead ui-deslop-only">Look up a book or find one for your kid.</p>
+    <p class="tagline halalit-hero-lead">Look up a book or find one for your kid.</p>
     <div class="halalit-hero-cta" role="navigation" aria-label="Get started">
-      <span class="ui-classic-only">
-        <a class="play-primary" href="./index.html#bookcheck">Look up a book</a>
-        <a class="play-primary" href="./index.html#suggests">Find a new one</a>
-      </span>
-      <span class="ui-deslop-only halalit-hero-cta__deslop">
-        <a class="play-primary" href="./index.html#bookcheck">Look up a book</a>
-        <a class="play-ghost" href="./index.html#suggests">Find a new one</a>
-      </span>
+      <a class="play-primary" href="./index.html#bookcheck">Look up a book</a>
+      <a class="play-ghost" href="./index.html#suggests">Find a new one</a>
     </div>
     <p class="auth-bar" id="halalitAuthBar"><a href="./account.html">Sign in</a></p>
   </header>
@@ -2757,17 +2733,9 @@
     <section class="panel halalit-occasion-week-home" id="halalitFathersWeekHome" hidden aria-label="Father's Week hand-picked reads"></section>
     <section class="panel halalit-home-shelves-panel">
       <h2>On Halalit’s shelf</h2>
-      <p class="muted ui-classic-only" style="margin-top:0;font-size:0.92rem">Use the ‹ › arrows to move each row—the page stays put. Tap a cover for notes, summary, and a buy link when we have one.</p>
-      <p class="muted ui-deslop-only" style="margin-top:0;font-size:0.92rem" title="Use the row arrows to scroll sideways. Tap a cover for notes and a buy link when we have one.">Hand-checked books. Tap a cover for details.</p>
+      <p class="muted" style="margin-top:0;font-size:0.92rem" title="Use the row arrows to scroll sideways. Tap a cover for notes and a buy link when we have one.">Hand-checked books. Tap a cover for details.</p>
       <div id="halalitHomeShelves" class="halalit-home-shelves" aria-label="Hand-checked books by age"></div>
-      <p class="halalit-more-nav ui-classic-only">
-        More: <a href="./index.html#bookcheck">Bookcheck</a> ·
-        <a href="./index.html#library">Personal Library</a> ·
-        <a href="./index.html#suggests">Book Wander</a> ·
-        <a href="play.html">Book Quest</a> ·
-        <a href="./account.html">Sign in</a>
-      </p>
-      <nav class="halalit-more-nav ui-deslop-only" aria-label="More sections">
+      <nav class="halalit-more-nav" aria-label="More sections">
         <a href="./index.html#bookcheck">Bookcheck</a>
         <a href="./index.html#library">Personal Library</a>
         <a href="./index.html#suggests">Book Wander</a>
@@ -2786,25 +2754,18 @@
         </label>
         <div class="library-toolbar__intro">
           <h2 class="library-heading">Personal Library</h2>
-          <p class="library-lead ui-classic-only">
-            A quiet shelf for the books you’ve finished—saved on <strong>this device</strong>, or on your Halalit account when you sign in (private to you, not a public wall). Interactive spines fill the wooden wall; add or refresh titles under
-            <button type="button" class="link-tab" id="libraryJumpReadClassic" style="background:none;border:none;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit">Already read</button>
-            and they gather here; the wall grows as your list does. Related books can sit side by side after an online catalog pass. Press and hold a spine to fix a series guess (<strong>wrong order</strong>, <strong>not part of this set</strong>, <strong>which volume</strong>, <strong>skipped a volume</strong>), remove a book, or <strong>Edit Date Read</strong>.
+          <p class="library-lead">
+            Books you’ve finished, saved on this device or your Halalit account.
+            Add titles under
+            <button type="button" class="link-tab" id="libraryJumpRead" style="background:none;border:none;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit">Already read</button>.
           </p>
-          <div class="ui-deslop-only">
-            <p class="library-lead">
-              Books you’ve finished, saved on this device or your Halalit account.
-              Add titles under
-              <button type="button" class="link-tab" id="libraryJumpRead" style="background:none;border:none;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit">Already read</button>.
+          <details class="library-lead-more">
+            <summary>How the wooden shelf works</summary>
+            <p>
+              Spines fill the wall as your list grows. Related books may sit together after a catalog pass.
+              Press and hold a spine to fix series order, mark a wrong volume, remove a book, or edit date read.
             </p>
-            <details class="library-lead-more">
-              <summary>How the wooden shelf works</summary>
-              <p>
-                Spines fill the wall as your list grows. Related books may sit together after a catalog pass.
-                Press and hold a spine to fix series order, mark a wrong volume, remove a book, or edit date read.
-              </p>
-            </details>
-          </div>
+          </details>
         </div>
       </div>
       <p class="library-count" id="libraryCount"></p>
@@ -3035,8 +2996,7 @@
   <script src="./halalit-home-cover-art.js?v=20261231d"></script>
   <script src="./halalit-suggests.js?v=20261216c"></script>
   <script src="./halalit-book-page.js?v=20261214a"></script>
-  <script src="./halalit-ui-compare.js?v=20261231a"></script>
-  <script src="./halalit-home-featured.js?v=20261231f"></script>
+  <script src="./halalit-home-featured.js?v=20261231g"></script>
   <script src="./halalit-bookcheck.js?v=20261227a"></script>
   <script src="./halalit-bookcheck-shelf-queue.js?v=20260627a"></script>
   <script src="./halalit-book-links-list.js?v=20261211a"></script>
@@ -3917,8 +3877,7 @@
         }
         box.hidden = false;
         box.innerHTML =
-          '<p class="series-expectation-strip__title ui-classic-only">Series heads-up · Halalit, 2026</p>' +
-          '<p class="series-expectation-strip__title ui-deslop-only">Series heads-up</p><ul>' +
+          '<p class="series-expectation-strip__title">Series heads-up</p><ul>' +
           lis.join("") +
           "</ul>";
         wireSeriesExpectationDismiss(box, function () {
@@ -4665,7 +4624,6 @@
         }
       }
       wireJumpToAlreadyRead("libraryJumpRead");
-      wireJumpToAlreadyRead("libraryJumpReadClassic");
       var jumpWishlist = document.getElementById("libraryJumpWishlist");
       if (jumpWishlist) {
         jumpWishlist.addEventListener("click", function () {
