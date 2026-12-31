@@ -557,7 +557,7 @@
   },
   {
     "title": "The Magic School Bus",
-    "author": "",
+    "author": "Joanna Cole",
     "ageBand": "young_child",
     "popular": false,
     "coverUrl": "https://covers.openlibrary.org/b/id/383710-L.jpg"

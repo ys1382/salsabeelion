@@ -91,7 +91,7 @@
   "the last bear|hannah gold": "https://covers.openlibrary.org/b/id/13143857-L.jpg",
   "the lost heir|tui t sutherland": "https://covers.openlibrary.org/b/id/7548609-L.jpg",
   "the magic finger|roald dahl": "https://covers.openlibrary.org/b/id/9158800-L.jpg",
-  "the magic school bus|": "https://covers.openlibrary.org/b/id/383710-L.jpg",
+  "the magic school bus|joanna cole": "https://covers.openlibrary.org/b/id/383710-L.jpg",
   "the unwanteds|lisa mcmann": "https://covers.openlibrary.org/b/id/9243811-L.jpg",
   "the war of the witches|zetta elliott": "https://covers.openlibrary.org/b/id/14538905-L.jpg",
   "the witches|roald dahl": "https://covers.openlibrary.org/b/id/12374442-L.jpg",

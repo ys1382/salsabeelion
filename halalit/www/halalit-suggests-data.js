@@ -206,7 +206,7 @@
       name: "Berenstain Bears",
       themeIds: ["cozy_family", "fathers", "mothers", "nature"],
       volumes: [
-        { title: "Berenstain Bears", author: "", ageBand: BAND.young_child },
+        { title: "Berenstain Bears", author: "Stan and Jan Berenstain", ageBand: BAND.young_child },
         {
           title: "The Berenstain Bears and the Papa's Day Surprise",
           author: "Stan Berenstain",
@@ -337,7 +337,7 @@
     },
     {
       title: "The Magic School Bus",
-      author: "",
+      author: "Joanna Cole",
       ageBand: BAND.young_child,
       themeIds: ["nature"],
       spotlight: false,

@@ -111,6 +111,17 @@
       html += renderCoverLink(books[i], coverUrlForBook(books[i]), Page);
     }
     track.innerHTML = html;
+    var imgs = track.querySelectorAll(".halalit-home-shelf__img");
+    for (var j = 0; j < imgs.length; j++) {
+      imgs[j].addEventListener("error", function onCoverImgError() {
+        var span = document.createElement("span");
+        span.className = "halalit-home-shelf__placeholder";
+        span.setAttribute("aria-hidden", "true");
+        span.textContent = "\uD83D\uDCD6";
+        this.removeEventListener("error", onCoverImgError);
+        this.replaceWith(span);
+      });
+    }
     if (onDone) onDone();
   }
 
