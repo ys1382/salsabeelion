@@ -9,7 +9,7 @@
   };
 
   var ROWS = [
-    { id: "popular", heading: "Popular on Halalit’s shelf", band: null },
+    { id: "popular", heading: "Popular", band: null },
     { id: "young", heading: "Little kids", band: BAND.young_child },
     { id: "middle", heading: "Older kids & young teens", band: BAND.older_child_young_teen },
     { id: "adult", heading: "Older teens & adults", band: BAND.older_teen_adult },
@@ -103,7 +103,7 @@
         ? '<img class="halalit-cover-thumb__img halalit-home-shelf__img" src="' +
           (Page ? Page.escapeHtml(urls[0]) : urls[0]) +
           '" alt="" width="140" height="210" loading="eager" decoding="async" fetchpriority="high" referrerpolicy="no-referrer" />'
-        : '<span class="halalit-home-shelf__placeholder" aria-hidden="true">📖</span>';
+        : '<span class="halalit-home-shelf__placeholder" role="img" aria-label="No cover"></span>';
     var dataUrls =
       urls.length > 1 && Page
         ? ' data-cover-urls="' + Page.escapeHtml(JSON.stringify(urls)) + '"'
@@ -153,7 +153,8 @@
           var span = document.createElement("span");
           span.className = "halalit-home-shelf__placeholder";
           span.setAttribute("aria-hidden", "true");
-          span.textContent = "\uD83D\uDCD6";
+          span.setAttribute("role", "img");
+          span.setAttribute("aria-label", "No cover");
           img.replaceWith(span);
           card.removeAttribute("data-cover-urls");
         });
@@ -167,8 +168,8 @@
       imgOnly.addEventListener("error", function onSingleCoverError() {
         var span = document.createElement("span");
         span.className = "halalit-home-shelf__placeholder";
-        span.setAttribute("aria-hidden", "true");
-        span.textContent = "\uD83D\uDCD6";
+        span.setAttribute("role", "img");
+        span.setAttribute("aria-label", "No cover");
         this.removeEventListener("error", onSingleCoverError);
         this.replaceWith(span);
       });

@@ -134,8 +134,13 @@
   box-shadow: none;
 }
 .halalit-home-shelf__placeholder {
-  font-size: 2rem;
-  opacity: 0.55;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  opacity: 1;
 }
 .halalit-home-shelf__label {
   font-family: system-ui, "Segoe UI", sans-serif;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-deslop-ui>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./halalit-occasion-week-home.css?v=20260626a" />
   <link rel="stylesheet" href="./halalit-suggests.css?v=20261216b" />
   <link rel="stylesheet" href="./halalit-overhaul.css?v=20261216a" />
+  <link rel="stylesheet" href="./halalit-deslop.css?v=20261231a" />
   <style>
     :root {
       --bg: #1a1410;
@@ -2254,7 +2255,6 @@
     .bookcheck-catalog-desc {
       margin: 0.55rem 0 0;
       padding: 0.55rem 0.75rem;
-      border-left: 3px solid rgba(201, 184, 150, 0.35);
       font-size: 0.84rem;
       line-height: 1.45;
       color: var(--ink);
@@ -2425,8 +2425,8 @@
       font-size: 0.88rem;
       line-height: 1.45;
       border-radius: 8px;
-      border-left: 3px solid rgba(212, 165, 116, 0.75);
-      background: rgba(212, 165, 116, 0.08);
+      border: 1px solid var(--rule);
+      background: rgba(0, 0, 0, 0.12);
       color: var(--ink);
     }
     .bookcheck-series-note strong { color: #d4a574; font-weight: 600; }
@@ -2697,12 +2697,11 @@
     </button>
   </div>
   <header>
-    <p class="eyebrow">HalaLit</p>
     <h1>HalaLit</h1>
-    <p class="tagline halalit-hero-lead">Look up a book to see if it’s halal, or find a new one for you or your kid.</p>
+    <p class="tagline halalit-hero-lead">Look up a book or find one for your kid.</p>
     <div class="halalit-hero-cta" role="navigation" aria-label="Get started">
       <a class="play-primary" href="./index.html#bookcheck">Look up a book</a>
-      <a class="play-primary" href="./index.html#suggests">Find a new one</a>
+      <a class="play-ghost" href="./index.html#suggests">Find a new one</a>
     </div>
     <p class="auth-bar" id="halalitAuthBar"><a href="./account.html">Sign in</a></p>
   </header>
@@ -2723,15 +2722,15 @@
     <section class="panel halalit-occasion-week-home" id="halalitFathersWeekHome" hidden aria-label="Father's Week hand-picked reads"></section>
     <section class="panel halalit-home-shelves-panel">
       <h2>On Halalit’s shelf</h2>
-      <p class="muted" style="margin-top:0;font-size:0.92rem">Use the ‹ › arrows to move each row—the page stays put. Tap a cover for notes, summary, and a buy link when we have one.</p>
+      <p class="muted" style="margin-top:0;font-size:0.92rem" title="Use the row arrows to scroll sideways. Tap a cover for notes and a buy link when we have one.">Hand-checked books. Tap a cover for details.</p>
       <div id="halalitHomeShelves" class="halalit-home-shelves" aria-label="Hand-checked books by age"></div>
-      <p class="halalit-more-nav">
-        More: <a href="./index.html#bookcheck">Bookcheck</a> ·
-        <a href="./index.html#library">Personal Library</a> ·
-        <a href="./index.html#suggests">Book Wander</a> ·
-        <a href="play.html">Book Quest</a> ·
+      <nav class="halalit-more-nav" aria-label="More sections">
+        <a href="./index.html#bookcheck">Bookcheck</a>
+        <a href="./index.html#library">Personal Library</a>
+        <a href="./index.html#suggests">Book Wander</a>
+        <a href="play.html">Book Quest</a>
         <a href="./account.html">Sign in</a>
-      </p>
+      </nav>
     </section>
   </main>
 
@@ -2745,10 +2744,17 @@
         <div class="library-toolbar__intro">
           <h2 class="library-heading">Personal Library</h2>
           <p class="library-lead">
-            A quiet shelf for the books you’ve finished—saved on <strong>this device</strong>, or on your Halalit account when you sign in (private to you, not a public wall). Interactive spines fill the wooden wall; add or refresh titles under
-            <button type="button" class="link-tab" id="libraryJumpRead" style="background:none;border:none;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit">Already read</button>
-            and they gather here; the wall grows as your list does. Related books can sit side by side after an online catalog pass. Press and hold a spine to fix a series guess (<strong>wrong order</strong>, <strong>not part of this set</strong>, <strong>which volume</strong>, <strong>skipped a volume</strong>), remove a book, or <strong>Edit Date Read</strong>.
+            Books you’ve finished, saved on this device or your Halalit account.
+            Add titles under
+            <button type="button" class="link-tab" id="libraryJumpRead" style="background:none;border:none;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit">Already read</button>.
           </p>
+          <details class="library-lead-more">
+            <summary>How the wooden shelf works</summary>
+            <p>
+              Spines fill the wall as your list grows. Related books may sit together after a catalog pass.
+              Press and hold a spine to fix series order, mark a wrong volume, remove a book, or edit date read.
+            </p>
+          </details>
         </div>
       </div>
       <p class="library-count" id="libraryCount"></p>
@@ -2852,7 +2858,7 @@
       <p class="bookcheck-barcode-scanner-note muted" id="bookcheckScrollScannerNote" hidden style="margin:0 0 0.85rem;font-size:0.88rem">ISBN barcode scan is on <strong>Barcode Scanner</strong> on your phone or tablet—not on computers here.</p>
       <label class="bookcheck-field" for="bookcheckTitle">Title</label>
       <input type="text" id="bookcheckTitle" autocomplete="off" placeholder="e.g. The Penderwicks" />
-      <label class="bookcheck-field" for="bookcheckAuthor">Author <span class="muted">(optional, helps matching)</span></label>
+      <label class="bookcheck-field" for="bookcheckAuthor">Author <span class="muted">(optional)</span></label>
       <input type="text" id="bookcheckAuthor" autocomplete="off" placeholder="e.g. Jeanne Birdsall" />
       <div class="catalog-lookup-row">
         <button type="button" class="import-btn" id="bookcheckLookup">Check this title</button>
@@ -2979,7 +2985,7 @@
   <script src="./halalit-home-cover-art.js?v=20261231d"></script>
   <script src="./halalit-suggests.js?v=20261216c"></script>
   <script src="./halalit-book-page.js?v=20261214a"></script>
-  <script src="./halalit-home-featured.js?v=20261231d"></script>
+  <script src="./halalit-home-featured.js?v=20261231e"></script>
   <script src="./halalit-bookcheck.js?v=20261227a"></script>
   <script src="./halalit-bookcheck-shelf-queue.js?v=20260627a"></script>
   <script src="./halalit-book-links-list.js?v=20261211a"></script>
@@ -2999,9 +3005,8 @@
           var cta = document.querySelector(".play-cta");
           if (cta) {
             cta.innerHTML =
-              '<a class="play-primary" href="./index.html#bookcheck">Use Bookcheck</a>' +
-              '<a class="play-primary" href="./index.html#suggests">Book Wander</a>' +
-              '<span class="play-secondary">Book Quest is paused by the owner right now—look up titles with Bookcheck, or browse Book Wander.</span>';
+              '<a class="play-primary" href="./index.html#bookcheck">Look up a book</a>' +
+              '<a class="play-ghost" href="./index.html#suggests">Book Wander</a>';
           }
         }
         if (!F.isEnabled("bookcheckEnabled")) {
@@ -3861,7 +3866,7 @@
         }
         box.hidden = false;
         box.innerHTML =
-          '<p class="series-expectation-strip__title">Series heads-up · Halalit, 2026</p><ul>' +
+          '<p class="series-expectation-strip__title">Series heads-up</p><ul>' +
           lis.join("") +
           "</ul>";
         wireSeriesExpectationDismiss(box, function () {
