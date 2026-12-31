@@ -24,9 +24,11 @@ bash top/scripts/deploy-kids-sites.sh --site=halalit
 
 **Toggle off without git** (keeps files, turns styles off)
 
-1. In `halalit/www/index.html`, remove `data-deslop-ui` from the `<html>` tag.
-2. Remove the `<link rel="stylesheet" href="./halalit-deslop.css" />` line.
+1. Remove the UI compare bar (`#halalitUiCompare`) and `halalit-ui-compare.*` assets.
+2. Remove `halalit-deslop.css` link and dual `.ui-classic-only` / `.ui-deslop-only` markup; keep one design.
 3. Deploy Halalit.
+
+Until you pick one design, use the **Classic / Deslop** control (top right). Choice is saved in `localStorage` as `halalitUiMode`.
 
 Tag **`pre-deslop-ui`** points at commit `78b2ee9` (last main before this pass).
 
