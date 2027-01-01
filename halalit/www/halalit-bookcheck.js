@@ -2767,12 +2767,21 @@
         typeof CoverThumb.shouldShowCoverThumb === "function" &&
         CoverThumb.shouldShowCoverThumb(title, author, catalogMeta.hintTier, shelfOptsForCover);
       if (allowCoverThumb) {
-        var coverUrl = catalogMeta.coverUrl;
-        if (!coverUrl && catalogMeta.lastDoc && typeof CoverThumb.coverUrlFromDoc === "function") {
-          coverUrl = CoverThumb.coverUrlFromDoc(catalogMeta.lastDoc) || "";
+        var coverAlt = catalogMeta.matchedTitle || title || "Book cover";
+        if (
+          catalogMeta.lastDoc &&
+          typeof CoverThumb.thumbHtmlFromDoc === "function"
+        ) {
+          coverBlock = CoverThumb.thumbHtmlFromDoc(catalogMeta.lastDoc, coverAlt, "M");
         }
-        if (coverUrl && typeof CoverThumb.thumbHtml === "function") {
-          coverBlock = CoverThumb.thumbHtml(coverUrl, catalogMeta.matchedTitle || title || "Book cover");
+        if (!coverBlock) {
+          var coverUrl = catalogMeta.coverUrl;
+          if (!coverUrl && catalogMeta.lastDoc && typeof CoverThumb.coverUrlFromDoc === "function") {
+            coverUrl = CoverThumb.coverUrlFromDoc(catalogMeta.lastDoc) || "";
+          }
+          if (coverUrl && typeof CoverThumb.thumbHtml === "function") {
+            coverBlock = CoverThumb.thumbHtml(coverUrl, coverAlt);
+          }
         }
       }
       var notesBody = panel.querySelector("#bookcheckCategoryNotesBody");
@@ -2826,6 +2835,9 @@
         (v.matchLine && !catalogMeta.compactReport
           ? "<p class=\"bookcheck-verdict__match muted\">" + v.matchLine + "</p>"
           : "");
+      if (CoverThumb && typeof CoverThumb.wireCoverThumbFallbacks === "function") {
+        CoverThumb.wireCoverThumbFallbacks(verdictBox);
+      }
       if (catalogMeta.compactReport) {
         if (seriesNoteEl) {
           seriesNoteEl.hidden = true;
@@ -3223,10 +3235,24 @@
       })
         .then(function (doc) {
           if (catalogMeta.lookupGen !== gen) return;
-          if (doc && typeof Cover.coverUrlFromDoc === "function") {
-            catalogMeta.lastDoc = doc;
-            var url = Cover.coverUrlFromDoc(doc) || "";
-            if (url) catalogMeta.coverUrl = url;
+          if (!doc) {
+            done();
+            return;
+          }
+          catalogMeta.lastDoc = doc;
+          if (typeof Cover.resolveCoverUrlFromDoc === "function") {
+            return Cover.resolveCoverUrlFromDoc(doc, "M", 8).then(function (url) {
+              if (catalogMeta.lookupGen !== gen) return;
+              if (url) catalogMeta.coverUrl = url;
+              else if (typeof Cover.coverUrlFromDoc === "function") {
+                catalogMeta.coverUrl = Cover.coverUrlFromDoc(doc) || "";
+              }
+              done();
+            });
+          }
+          if (typeof Cover.coverUrlFromDoc === "function") {
+            var urlOnly = Cover.coverUrlFromDoc(doc) || "";
+            if (urlOnly) catalogMeta.coverUrl = urlOnly;
           }
           done();
         })
@@ -3328,22 +3354,34 @@
         var buyRow =
           Aff && typeof Aff.linkRowCompactHtml === "function" ? Aff.linkRowCompactHtml(ttl, auth) : "";
         var href = Page && Page.urlForBook ? Page.urlForBook(ttl, auth) : "#";
-        var coverUrl =
-          doc && Cover && typeof Cover.coverUrlFromDoc === "function"
-            ? Cover.coverUrlFromDoc(doc, "M")
-            : "";
+        var coverUrls =
+          doc && Cover && typeof Cover.coverUrlCandidatesFromDoc === "function"
+            ? Cover.coverUrlCandidatesFromDoc(doc, "M").slice(0, 6)
+            : doc && Cover && typeof Cover.coverUrlFromDoc === "function"
+              ? [Cover.coverUrlFromDoc(doc, "M")].filter(Boolean)
+              : [];
         var li = document.createElement("li");
         var a = document.createElement("a");
         a.href = href;
         a.className = "halalit-bookcheck-results__row";
         function paint(url) {
+          var thumbImg = "";
+          if (url) {
+            thumbImg =
+              '<img class="halalit-cover-thumb__img" src="' +
+              escapeHtml(url) +
+              '" alt="" width="56" height="84" loading="lazy" decoding="async" referrerpolicy="no-referrer"';
+            if (coverUrls.length > 1) {
+              thumbImg +=
+                ' data-halalit-cover-idx="0" data-halalit-cover-urls="' +
+                escapeHtml(encodeURIComponent(JSON.stringify(coverUrls))) +
+                '"';
+            }
+            thumbImg += " />";
+          }
           a.innerHTML =
             '<div class="halalit-bookcheck-results__thumb">' +
-            (url
-              ? '<img class="halalit-cover-thumb__img" src="' +
-                escapeHtml(url) +
-                '" alt="" width="56" height="84" loading="lazy" decoding="async" referrerpolicy="no-referrer" />'
-              : '<span aria-hidden="true">📖</span>') +
+            (url ? thumbImg : '<span aria-hidden="true">📖</span>') +
             "</div>" +
             '<div class="halalit-bookcheck-results__text">' +
             '<p class="halalit-bookcheck-results__title">' +
@@ -3365,9 +3403,13 @@
             "</div>";
           li.appendChild(a);
           matchList.appendChild(li);
+          if (url && Cover && typeof Cover.wireCoverImgFallback === "function") {
+            var thumbEl = a.querySelector("img[data-halalit-cover-urls]");
+            if (thumbEl) Cover.wireCoverImgFallback(thumbEl);
+          }
         }
-        if (coverUrl) {
-          paint(coverUrl);
+        if (coverUrls.length) {
+          paint(coverUrls[0]);
         } else if (Cover && typeof Cover.fetchCoverDoc === "function") {
           Cover.fetchCoverDoc(ttl, auth || queryAuthor, { requireEligible: false }).then(function (fetched) {
             var url =

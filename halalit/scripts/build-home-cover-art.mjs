@@ -270,6 +270,44 @@ async function coverUrlIsPlaceholder(url) {
   }
 }
 
+function cleanIsbn(raw) {
+  return String(raw || "").replace(/[^0-9Xx]/g, "");
+}
+
+function isbnEnglishMarketScore(isbn) {
+  const s = cleanIsbn(isbn);
+  if (s.length !== 10 && s.length !== 13) return -999;
+  if (s.length === 13) {
+    if (s.startsWith("9784")) return -90;
+    if (s.startsWith("978754") || s.startsWith("978750") || s.startsWith("978755")) return -85;
+    if (s.startsWith("978605") || s.startsWith("978602")) return -70;
+    if (s.startsWith("978838") || s.startsWith("978837") || s.startsWith("978836")) return -55;
+    if (s.startsWith("978849") || s.startsWith("978842")) return -45;
+  }
+  if (/^(9780|9781)/.test(s) || /^0\d{9}/.test(s)) return 35;
+  if (/^(054|043|006|133|978054|978043|978006|978133)/.test(s)) return 42;
+  return 0;
+}
+
+function isbnsForCover(doc) {
+  const raw = doc?.isbn || [];
+  if (!raw.length) return [];
+  const stable = [];
+  const stableSet = new Set();
+  for (const r of raw) {
+    const c = cleanIsbn(r);
+    if (c.length !== 10 && c.length !== 13) continue;
+    if (stableSet.has(c)) continue;
+    stableSet.add(c);
+    stable.push(c);
+  }
+  if (stable.length <= 1) return stable;
+  if (stable.length <= 4) return stable;
+  const head = stable.slice(0, 4);
+  const tail = stable.slice(4).sort((a, b) => isbnEnglishMarketScore(b) - isbnEnglishMarketScore(a));
+  return head.concat(tail);
+}
+
 function coverUrlCandidatesFromDoc(doc, size) {
   const suffix = size === "L" ? "-L.jpg" : "-M.jpg";
   const out = [];
@@ -279,36 +317,24 @@ function coverUrlCandidatesFromDoc(doc, size) {
     seen.add(u);
     out.push(u);
   }
+  for (const isbn of isbnsForCover(doc)) {
+    add(`https://covers.openlibrary.org/b/isbn/${isbn}${suffix}`);
+    if (size === "L") {
+      add(`https://images-na.ssl-images-amazon.com/images/P/${isbn}.01.LZZZZZZZ.jpg`);
+    }
+  }
+  if (doc?.halalitPinCoverI != null && doc.halalitPinCoverI === doc.halalitPinCoverI) {
+    add(`https://covers.openlibrary.org/b/id/${doc.halalitPinCoverI}${suffix}`);
+  }
   if (doc?.cover_i != null && doc.cover_i === doc.cover_i) {
     add(`https://covers.openlibrary.org/b/id/${doc.cover_i}${suffix}`);
-  }
-  const isbns = doc?.isbn || [];
-  for (const raw of isbns) {
-    const isbn = String(raw).replace(/[^0-9Xx]/g, "");
-    if (isbn.length === 10 || isbn.length === 13) {
-      add(`https://covers.openlibrary.org/b/isbn/${isbn}${suffix}`);
-      if (size === "L") {
-        add(`https://images-na.ssl-images-amazon.com/images/P/${isbn}.01.LZZZZZZZ.jpg`);
-      }
-    }
   }
   return out;
 }
 
 function coverUrlFromDoc(doc, size) {
-  if (!doc) return "";
-  const suffix = size === "L" ? "-L.jpg" : "-M.jpg";
-  if (doc.cover_i != null && doc.cover_i === doc.cover_i) {
-    return `https://covers.openlibrary.org/b/id/${doc.cover_i}${suffix}`;
-  }
-  const isbns = doc.isbn || [];
-  for (const raw of isbns) {
-    const isbn = String(raw).replace(/[^0-9Xx]/g, "");
-    if (isbn.length === 10 || isbn.length === 13) {
-      return `https://covers.openlibrary.org/b/isbn/${isbn}${suffix}`;
-    }
-  }
-  return "";
+  const cands = coverUrlCandidatesFromDoc(doc, size);
+  return cands[0] || "";
 }
 
 const JUNK_DOC_TITLE_RE =

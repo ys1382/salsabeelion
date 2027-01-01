@@ -78,6 +78,15 @@
     return null;
   }
 
+  async function resolveCoverUrlFromDoc(doc) {
+    var Thumb = global.HalalitCoverThumb;
+    if (Thumb && typeof Thumb.resolveCoverUrlFromDoc === "function") {
+      var picked = await Thumb.resolveCoverUrlFromDoc(doc, "M", 8);
+      if (picked) return picked;
+    }
+    return coverUrlFromDoc(doc);
+  }
+
   var JUNK_EDITION_TITLE_RE =
     /journal|notebook|calendar|bookmark|poster|boxed|box\s*set|slipcase|ruler|coloring|film|movie|screenplay|study guide|\bteacher\b|\bworkbook\b/i;
   var SKIP_PHYSICAL_FORMAT_RE = /\bebook\b|\bkindle\b|digital(?:\s+edition)?|epub/i;
@@ -522,7 +531,7 @@
         patch.olFirstPublishYear = parseInt(String(doc.first_publish_year), 10);
       }
 
-      var coverUrl = coverUrlFromDoc(doc);
+      var coverUrl = await resolveCoverUrlFromDoc(doc);
       if (coverUrl) patch.olCoverUrl = coverUrl;
 
       var hsl = null;
@@ -604,7 +613,7 @@
     book = lib.load()[index];
     if (!doc) return;
 
-    var coverUrl = coverUrlFromDoc(doc);
+    var coverUrl = await resolveCoverUrlFromDoc(doc);
     if (!coverUrl) return;
 
     var patch = { olCoverUrl: coverUrl, olDominantResampled: true };

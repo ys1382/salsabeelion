@@ -867,12 +867,12 @@
     "author": "Tui T. Sutherland",
     "ageBand": "older_child_young_teen",
     "popular": false,
-    "coverUrl": "https://covers.openlibrary.org/b/id/12649941-L.jpg",
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/0545578043.01.LZZZZZZZ.jpg",
     "coverUrlFallbacks": [
-      "https://covers.openlibrary.org/b/id/12649941-L.jpg",
       "https://images-na.ssl-images-amazon.com/images/P/0545578043.01.LZZZZZZZ.jpg",
-      "https://covers.openlibrary.org/b/isbn/9780545813082-L.jpg",
-      "https://covers.openlibrary.org/b/isbn/9787544839877-L.jpg"
+      "https://covers.openlibrary.org/b/isbn/133814958X-L.jpg",
+      "https://covers.openlibrary.org/b/isbn/9781338149586-L.jpg",
+      "https://covers.openlibrary.org/b/isbn/9780545578042-L.jpg"
     ]
   },
   {

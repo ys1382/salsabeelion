@@ -2755,15 +2755,13 @@
         <div class="library-toolbar__intro">
           <h2 class="library-heading">Personal Library</h2>
           <p class="library-lead">
-            Books you’ve finished, saved on this device or your Halalit account.
-            Add titles under
+            Finished books on this device or your account. Add more under
             <button type="button" class="link-tab" id="libraryJumpRead" style="background:none;border:none;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit">Already read</button>.
           </p>
           <details class="library-lead-more">
-            <summary>How the wooden shelf works</summary>
+            <summary>Shelf tips</summary>
             <p>
-              Spines fill the wall as your list grows. Related books may sit together after a catalog pass.
-              Press and hold a spine to fix series order, mark a wrong volume, remove a book, or edit date read.
+              Spines fill the wall as you go. Press and hold for date read, series fixes, or remove.
             </p>
           </details>
         </div>
@@ -2773,7 +2771,7 @@
     </div>
     <div class="library-list-view" id="libraryListView" hidden>
       <ul class="library-list-view__items" id="libraryListItems" aria-label="Personal Library titles"></ul>
-      <p class="library-list-view__hint">Tap <strong>Remove</strong> to drop a title from your shelf. Press and hold a row for date read and series fixes—the same actions as on the wooden wall.</p>
+      <p class="library-list-view__hint">Tap <strong>Remove</strong> or press and hold a row for the same options as on the shelf.</p>
     </div>
     <div class="library-stage" id="libraryStage" aria-live="polite"></div>
   </section>
@@ -2782,8 +2780,14 @@
     <div class="already-panel panel" style="border-radius:14px;border:1px solid rgba(255,255,255,0.05);background:var(--panel);padding:1.25rem 1.5rem">
       <h2>Already read</h2>
       <p class="library-lead">
-        A gentle list of books you’ve already closed—<strong>one title per line</strong>. Imports merge into your Personal Library on this device—or on your account when you’re signed in. A long, unmistakable name can stand on its own; if a title is very short or could belong to more than one book, add <em>by Author</em> so each spine stays its own story. Drop in a year or a <strong>finished</strong> / <strong>date read</strong> note when you remember it; older finish dates rest a little softer on the wall. Lines starting with <strong>#</strong> are just for you and stay off the shelf. When you import, everything mingles with what HalaLit already saved—including a Book Quest pick if you finished one—if the same book appears twice, the newer line wins. For a series, you can name the stretch you want (the whole run, the first few, or hand-picked volume numbers) and Halalit will ask the catalog for the real titles in order.
+        Finished books—<strong>one title per line</strong>. Import merges into Personal Library on this device or your account.
       </p>
+      <details class="library-lead-more">
+        <summary>Import tips</summary>
+        <p>
+          Add <em>by Author</em> when a title could be more than one book. Optional year or <strong>date read</strong>; <strong>#</strong> lines are notes only and stay off the shelf. If the same book appears twice, the newer line wins. For a series, name the stretch you want (whole run, first few, or volume numbers) and Halalit looks up the real titles in order.
+        </p>
+      </details>
       <textarea id="alreadyReadTextarea" aria-label="Books you have already read, one per line" placeholder="# optional comment&#10;Where the Mountain Meets the Moon (2019)&#10;Charlotte’s Web by E. B. White — date read: 2009-08-12&#10;Magic by Rhonda Byrne — date finished: 2017&#10;The Hobbit (finished 2014)"></textarea>
       <div class="already-actions">
         <button type="button" class="import-btn" id="alreadyReadImport">Import &amp; merge into library</button>
@@ -2806,15 +2810,23 @@
         <div class="library-toolbar__intro">
           <h2 class="library-heading">The Wishlist Library</h2>
           <p class="library-lead">
-            The same floor-to-ceiling treatment as Personal Library—also on <strong>your account</strong> when signed in, private to you. Spines here are titles you’ve queued yourself (optional bulk paste under the shelf—same rules as <strong>Already read</strong>) plus Book Quest’s latest suggestion until you save a reader note about it—then that title moves to Personal Library. Press and hold a spine to drop a title you no longer plan to read. When you’re online, Open Library may still fill cover tint and catalog hints for individual titles the same way as on the read wall (public catalog lookup—not your shelf shared with other readers).
+            Books you plan to read—same shelf as Personal Library, private to you and your account.
+            Latest Book Quest pick stays here until you note it; then it moves to Personal Library.
           </p>
+          <details class="library-lead-more">
+            <summary>Wishlist tips</summary>
+            <p>
+              Paste more under the shelf (same rules as <strong>Already read</strong>). Press and hold to remove.
+              When you’re online, Open Library may add cover tints—your list is never shared with other readers.
+            </p>
+          </details>
         </div>
       </div>
       <p class="library-count" id="wishlistCount"></p>
     </div>
     <div class="library-list-view" id="wishlistListView" hidden>
       <ul class="library-list-view__items" id="wishlistListItems" aria-label="Wishlist titles"></ul>
-      <p class="library-list-view__hint">Tap <strong>Remove</strong> to drop a title you no longer plan to read. Press and hold a row for the same shelf menu as on the wooden wall.</p>
+      <p class="library-list-view__hint">Tap <strong>Remove</strong> or press and hold a row for shelf options.</p>
     </div>
     <div class="library-stage" id="wishlistStage" aria-live="polite"></div>
     <div class="library-toolbar" style="padding-top:0.25rem">
@@ -2837,7 +2849,7 @@
         </p>
       </div>
       <div class="already-panel panel" style="border-radius:14px;border:1px solid rgba(255,255,255,0.05);background:var(--panel);padding:1rem 1.25rem;margin:0;max-width:52rem">
-        <p class="hint" style="margin-top:0">Optional bulk add (under the wall): one book per line (<em>Title by Author</em> when needed), <strong>#</strong> lines skipped. This box is not a copy of the shelf—only what you paste is imported.</p>
+        <p class="hint" style="margin-top:0">Bulk paste: one title per line (<em>by Author</em> if needed). <strong>#</strong> lines skipped. Only what you paste is added.</p>
         <textarea id="wishlistBulkImportTextarea" aria-label="Paste wishlist titles to import, one per line" placeholder="# paste here, then Import — lines are not auto-filled from the shelf&#10;The Penderwicks&#10;The Hobbit"></textarea>
         <div class="already-actions">
           <button type="button" class="import-btn" id="wishlistBulkImportBtn">Import &amp; merge into wish wall</button>
@@ -2850,7 +2862,7 @@
   <section id="panel-continue-series" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-continue-series" hidden>
     <div class="already-panel panel" style="border-radius:14px;border:1px solid rgba(255,255,255,0.05);background:var(--panel);padding:1.25rem 1.5rem">
       <h2>Continue Series</h2>
-      <p class="library-lead">Halalit looks at your <strong>Personal Library</strong> (and optionally your wishlist) plus the public book catalog to guess series and what to read next—including when you skipped a volume (read 1, 2, and 4 but not 3). Your choices here—include wishlist, discontinue a series, volume fixes—save to <strong>your account</strong> when you’re signed in. Press and hold a spine to fix a wrong guess, mark a book finished, or say a volume is not for you.</p>
+      <p class="library-lead">Next volume in each series from your library (and optional wishlist). Saves with your account. Press and hold a spine to fix order, mark finished, or skip a volume.</p>
       <div class="already-actions" style="margin:0 0 0.7rem">
         <label style="display:inline-flex;align-items:center;gap:0.45rem;font-family:system-ui,Segoe UI,sans-serif;font-size:0.9rem;color:var(--ink)">
           <input type="checkbox" id="continueIncludeWishlisted" checked />
@@ -2941,7 +2953,7 @@
       </div>
       <div class="scroll-scanner-result" id="scrollScannerResult" hidden aria-live="polite"></div>
       <div id="scrollScannerAltList"></div>
-      <p class="scroll-scanner-permission muted" id="scrollScannerPermissionNote" hidden>Allow camera access when your browser asks. Works on HTTPS. While the camera is on, use the <strong>Light</strong> button on the preview (Android Chrome) — the phone’s own flashlight toggle often won’t work during a scan. On iPhone Safari, add room light or type the title if Light isn’t offered.</p>
+      <p class="scroll-scanner-permission muted" id="scrollScannerPermissionNote" hidden>Allow camera when asked (HTTPS). On Android, use the preview <strong>Light</strong> button. On iPhone, add room light or type the title if needed.</p>
     </div>
   </section>
 
@@ -2961,7 +2973,7 @@
   <script src="./halalit-library-avail.js?v=20260714k"></script>
   <script src="./halalit-bookstore-avail.js?v=20260804b"></script>
   <script src="./halalit-book-spine.js?v=20260528a"></script>
-  <script src="./halalit-open-library-enrich.js?v=20261215e"></script>
+  <script src="./halalit-open-library-enrich.js?v=20261231a"></script>
   <script src="./halalit-shelf-series-group.js?v=20260527a"></script>
   <script src="./halalit-reader-series.js?v=20260528b"></script>
   <script src="./halalit-library-atmosphere.js?v=20260528a"></script>
@@ -2975,7 +2987,7 @@
   <script src="./halalit-theme-index.js?v=20260529b"></script>
   <script src="./halalit-series-expectation.js?v=20260531a"></script>
   <script src="./halalit-bookquest-age-ratings.js?v=20261211a"></script>
-  <script src="./halalit-catalog-pins.js?v=20261227a"></script>
+  <script src="./halalit-catalog-pins.js?v=20261231a"></script>
   <script src="./halalit-family-shelf-policy.js?v=20261119a"></script>
   <script src="./halalit-bookcheck-report.js?v=20261219b"></script>
   <script src="./halalit-wikipedia-shelf-hint.js?v=20260529a"></script>
@@ -2984,9 +2996,9 @@
   <script src="./halalit-bookcheck-vet-source.js?v=20261215i"></script>
   <script src="./halalit-bookcheck-ai.js?v=20261110b"></script>
   <script src="./halalit-lookup-quality.js?v=20260610c"></script>
-  <script src="./halalit-scroll-scanner.js?v=20260728a"></script>
+  <script src="./halalit-scroll-scanner.js?v=20261231a"></script>
   <script src="./halalit-owner-shelf-scanner.js?v=20260717a"></script>
-  <script src="./halalit-cover-thumb.js?v=20261227a"></script>
+  <script src="./halalit-cover-thumb.js?v=20261231a"></script>
   <script src="./halalit-occasion-week-home.js?v=20260626e"></script>
   <script src="./halalit-amazon-affiliate.js?v=20261216a"></script>
   <script src="./halalit-suggests-data.js?v=20261216c"></script>
@@ -2994,10 +3006,10 @@
   <script src="./halalit-canonical-books-data.js?v=20261228a"></script>
   <script src="./halalit-home-shelf-data.js?v=20261231d"></script>
   <script src="./halalit-home-cover-art.js?v=20261231d"></script>
-  <script src="./halalit-suggests.js?v=20261216c"></script>
+  <script src="./halalit-suggests.js?v=20261231a"></script>
   <script src="./halalit-book-page.js?v=20261214a"></script>
   <script src="./halalit-home-featured.js?v=20261231g"></script>
-  <script src="./halalit-bookcheck.js?v=20261227a"></script>
+  <script src="./halalit-bookcheck.js?v=20261231a"></script>
   <script src="./halalit-bookcheck-shelf-queue.js?v=20260627a"></script>
   <script src="./halalit-book-links-list.js?v=20261211a"></script>
   <script>

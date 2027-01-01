@@ -144,6 +144,63 @@
     return { title: t, author: a };
   }
 
+  /** When ISBN / Open Library already split fields — only fix obvious inversion. */
+  function fixTrustedCatalogTitleAuthor(title, author) {
+    var t = String(title || "").trim();
+    var a = String(author || "").trim();
+    if (!t && !a) return { title: t, author: a };
+    if (t && !a) return splitCombinedTitleAuthorLine(t);
+    if (!t || !a) return { title: t, author: a };
+    var tScore = titleCandidateScore(t);
+    var aScore = titleCandidateScore(a);
+    var tStrongTitle = tScore >= 18 || /\b(the|a|an)\s+[a-z]/i.test(t);
+    var aStrongTitle = aScore >= 18 || /\b(the|a|an)\s+[a-z]/i.test(a);
+    var tPersonOnly =
+      looksLikePersonName(t) && !tStrongTitle && tScore < 14 && !/\b(the|a|an)\s+/i.test(t);
+    if (tPersonOnly && aStrongTitle) return { title: a, author: t };
+    if (tScore < 0 && aScore >= 22) return { title: a, author: t };
+    return { title: t, author: a };
+  }
+
+  function splitCombinedTitleAuthorLine(line) {
+    var t = String(line || "").trim();
+    if (!t) return { title: "", author: "" };
+    var Lib = global.HalalitPersonalLibrary;
+    if (Lib && typeof Lib.parseTitlePlain === "function") {
+      var p = Lib.parseTitlePlain(t);
+      if (p.title && p.author) return { title: p.title, author: p.author };
+    }
+    var m = t.match(/^(.+?)\s+by\s+(.+)$/i);
+    if (m) {
+      var maybeTitle = cleanLine(m[1]);
+      var maybeAuthor = cleanLine(m[2]);
+      if (
+        maybeTitle &&
+        maybeAuthor &&
+        (titleCandidateScore(maybeTitle) >= 0 || maybeTitle.length >= 4) &&
+        (authorCandidateScore(maybeAuthor, maybeTitle) > 0 || looksLikePersonName(maybeAuthor))
+      ) {
+        return { title: maybeTitle, author: maybeAuthor };
+      }
+    }
+    return { title: t, author: "" };
+  }
+
+  function normalizeScannerTitleAuthor(title, author, fieldOpts) {
+    fieldOpts = fieldOpts || {};
+    var trusted = !!fieldOpts.trustedCatalog;
+    var split = splitCombinedTitleAuthorLine(String(title || "").trim());
+    if (!String(author || "").trim() && split.author) {
+      title = split.title;
+      author = split.author;
+    } else {
+      title = String(title || "").trim();
+      author = String(author || "").trim();
+    }
+    if (trusted) return fixTrustedCatalogTitleAuthor(title, author);
+    return maybeSwapTitleAuthor(title, author);
+  }
+
   function isAcceptableTitle(title) {
     if (!title || !isPlausibleBookLine(title, "title")) return false;
     if (looksLikePersonName(title)) return false;
@@ -635,21 +692,66 @@
     });
   }
 
-  function lookupIsbn(isbn) {
-    if (!isbn) return Promise.resolve(null);
+  function isbnMatchFromBooksApiPayload(data, isbn) {
+    if (!data || !isbn) return null;
+    var book = data["ISBN:" + isbn];
+    if (!book && data["ISBN:" + String(isbn).toUpperCase()]) {
+      book = data["ISBN:" + String(isbn).toUpperCase()];
+    }
+    if (!book || !book.title) return null;
+    var author = "";
+    if (book.authors && book.authors.length) {
+      author = String(book.authors[0].name || book.authors[0].key || "").trim();
+    }
+    return { title: String(book.title).trim(), author: author };
+  }
+
+  function lookupIsbnSearchFallback(isbn) {
     var url =
-      "https://openlibrary.org/search.json?limit=1&fields=title,author_name&isbn=" +
+      "https://openlibrary.org/search.json?limit=3&fields=title,author_name&isbn=" +
       encodeURIComponent(isbn);
     return fetchJsonWithTimeout(url, ISBN_LOOKUP_TIMEOUT_MS).then(function (data) {
-      var doc = data && data.docs && data.docs[0];
-      if (!doc) return null;
-      var match = { title: catalogDocTitle(doc), author: catalogDocAuthor(doc) };
-      var VS = global.HalalitBookcheckVetSource;
-      if (VS && typeof VS.canonicalBarcodeBook === "function") {
-        match = VS.canonicalBarcodeBook(match.title, match.author);
+      var docs = (data && data.docs) || [];
+      for (var i = 0; i < docs.length; i++) {
+        var ttl = catalogDocTitle(docs[i]);
+        if (ttl) {
+          return { title: ttl, author: catalogDocAuthor(docs[i]) };
+        }
       }
-      return match && match.title ? match : null;
+      return null;
     });
+  }
+
+  function applyBarcodeCanonical(match) {
+    var VS = global.HalalitBookcheckVetSource;
+    if (VS && typeof VS.canonicalBarcodeBook === "function") {
+      return VS.canonicalBarcodeBook(match.title, match.author);
+    }
+    return match;
+  }
+
+  function lookupIsbn(isbn) {
+    if (!isbn) return Promise.resolve(null);
+    var booksUrl =
+      "https://openlibrary.org/api/books?bibkeys=ISBN:" +
+      encodeURIComponent(isbn) +
+      "&format=json&jscmd=data";
+    return fetchJsonWithTimeout(booksUrl, ISBN_LOOKUP_TIMEOUT_MS)
+      .then(function (data) {
+        var match = isbnMatchFromBooksApiPayload(data, isbn);
+        if (match && match.title) return match;
+        return lookupIsbnSearchFallback(isbn);
+      })
+      .then(function (match) {
+        if (!match || !match.title) return null;
+        var split = splitCombinedTitleAuthorLine(match.title);
+        if (!String(match.author || "").trim() && split.author) {
+          match = { title: split.title, author: split.author };
+        }
+        match = fixTrustedCatalogTitleAuthor(match.title, match.author || "");
+        match = applyBarcodeCanonical(match);
+        return match && match.title ? match : null;
+      });
   }
 
   function canvasToJpegPayload(canvas) {
@@ -865,10 +967,16 @@
       if (confirmBtn) confirmBtn.disabled = !fields.title;
     }
 
-    function syncEditFields(title, author, brief) {
-      var swapped = maybeSwapTitleAuthor(title, author);
-      title = swapped.title;
-      author = swapped.author;
+    function syncEditFields(title, author, brief, fieldOpts) {
+      fieldOpts = fieldOpts || {};
+      if (fieldOpts.trustedCatalog === undefined && brief) {
+        fieldOpts.trustedCatalog =
+          brief.indexOf("Matched from barcode.") !== -1 ||
+          brief.indexOf("Picked from the catalog.") !== -1;
+      }
+      var normalized = normalizeScannerTitleAuthor(title, author, fieldOpts);
+      title = normalized.title;
+      author = normalized.author;
       var Q = global.HalalitLookupQuality;
       if (
         ownerTesting &&
@@ -931,7 +1039,7 @@
         btn.textContent = item.title + (item.author ? " — " + item.author : "");
         (function (row) {
           btn.addEventListener("click", function () {
-            syncEditFields(row.title, row.author, "Picked from the catalog.");
+            syncEditFields(row.title, row.author, "Picked from the catalog.", { trustedCatalog: true });
             setLiveOverlay({
               hint: "Found",
               title: row.title,
@@ -1375,7 +1483,9 @@
           : match.source === "vision"
             ? "Matched from cover art."
             : "Read from cover lettering.";
-      syncEditFields(match.title, match.author || "", label);
+      syncEditFields(match.title, match.author || "", label, {
+        trustedCatalog: match.source === "barcode",
+      });
       setLiveOverlay({
         hint: "Found",
         title: match.title,

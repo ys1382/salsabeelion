@@ -4,12 +4,28 @@
 
 - **You:** Say “add to my todo list” (or similar) in chat — agents append under [Your additions](#your-additions) here. This file is **not** on the live site; only `halalit/www/` is reader-facing.
 - **Agents:** When Halalit is in scope, read this file for **direction** and **tasks**. Check off `[x]` when something is done; do not drop roadmap ideas when planning.
-- **Showing the list:** Owner **active todo** = [Active tasks](#active-tasks) + [Your additions](#your-additions) only. **Direction / later** = entire [Product direction](#product-direction-roadmap) section (museum walk, reading weather, gifts, lofi nook, personal accounts—including **shelf feedback to owner**, friend codes). Do not mix direction into active todo unless the owner asks for direction too.
-- **Default when owner asks for “the todo list” (Jun 2026):** Give **active todo** only—**exclude** items that are **not shippable yet**: library reader nook / home “Your reader in the library” animation, gifts / Reader Points while nook is off, personal accounts / login / friend codes / shelf-feedback-to-owner, hub-wide **better animation** polish. Say they’re parked if helpful. Give the **full** overview (active + direction + additions) only when they ask for **whole thing**, **full roadmap**, or **everything**.
+- **Showing the list:** Owner **RN todo** = [RN todo](#rn-todo-dec-2026) first (this conversation’s working queue). **Older active backlog** = [Active tasks (archive)](#active-tasks-archive--kept-dec-2026) + open items under [Your additions](#your-additions)—still valid, not deleted; resume when RN list is done or owner says so. **Direction / later** = entire [Product direction](#product-direction-roadmap) section (museum walk, reading weather, gifts, lofi nook, personal accounts—including **shelf feedback to owner**, friend codes). Do not mix direction into RN todo unless the owner asks.
+- **Default when owner asks for “the todo list” (Dec 2026, this chat):** Give **[RN todo](#rn-todo-dec-2026)** only unless they ask for **archive**, **whole thing**, **full roadmap**, or **everything**. When summarizing archive/additions, **exclude** items that are **not shippable yet**: library reader nook / home “Your reader in the library” animation, gifts / Reader Points while nook is off, personal accounts / login / friend codes / shelf-feedback-to-owner, hub-wide **better animation** polish. Say they’re parked if helpful.
 
 ---
 
-## Active tasks
+## RN todo (Dec 2026)
+
+**Halalit todo conversation** — work top to bottom; add rows here when the owner pins new “RN” items.
+
+1. [ ] **Fix covers** — Wrong, missing, or mismatched cover art on titles readers see today (Personal Library / Wishlist / Book Wander / Bookcheck / Book Quest where covers show). Improve Open Library (and pin) cover pick so spine and card art match the **right edition** of the titled book—not a different volume, study guide, or unrelated work. Scope TBD per title as owner spots issues; no new public posting.
+
+2. [ ] **Clean up wording on the different tabs** — Halalit main nav panels on `index.html` **except Home and Bookcheck**: Personal Library, Already read, Book Wander, The Wishlist Library, Continue Series, Barcode Scanner (and any linked intro copy on those panels). Tone: warm, plain, consistent voice. **Out of scope for this item:** Home tab, Bookcheck tab (separate passes later).
+
+3. [ ] **Clean up book flags / warnings on the live catalog** — Titles already wired on the site (`halalit-curated-shelf-warnings.js`, Bookcheck category notes, comfort/opt-out flags, curated shelf warnings). **Keep** real warnings and parent-facing heads-up; **tighten** copy so it’s clearer, less repetitive, and **not super spoiler-heavy** (theme and “preview first” beats without plot dump). Hand-vet decisions unchanged—wording pass only unless the owner edits a verdict in the same batch.
+
+4. [ ] **Polish Barcode Scanner (Scroll Scanner)** — Fewer wrong lookups: stop **mixing up title vs author** (and related catalog matching bugs) when scanning ISBN or sending the reader to Bookcheck. Barcode-only flow on `index.html` `#scroll-scanner` + shared lookup path with Bookcheck; improve parse, edition pick, and confirm step if needed—**no** cover-photo identify (stays removed).
+
+---
+
+## Active tasks (archive — kept Dec 2026)
+
+*Previous “active tasks” list — unchanged backlog; not deleted.*
 
 ### Reading milestones — earned badges (Jul 2026)
 

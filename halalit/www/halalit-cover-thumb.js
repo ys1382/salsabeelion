@@ -9,36 +9,191 @@
       .replace(/"/g, "&quot;");
   }
 
-  function coverUrlFromDoc(doc, size) {
-    if (!doc) return null;
-    var suffix = size === "L" ? "-L.jpg" : "-M.jpg";
-    if (doc.cover_i != null && doc.cover_i === doc.cover_i) {
-      return "https://covers.openlibrary.org/b/id/" + String(doc.cover_i) + suffix;
-    }
-    var isbns = doc.isbn;
-    if (!isbns || !isbns.length) return null;
-    for (var i = 0; i < isbns.length; i++) {
-      var isbn = String(isbns[i]).replace(/[^0-9Xx]/g, "");
-      if (isbn.length === 10 || isbn.length === 13) {
-        return "https://covers.openlibrary.org/b/isbn/" + isbn + suffix;
-      }
-    }
-    return null;
+  function cleanIsbn(raw) {
+    return String(raw || "").replace(/[^0-9Xx]/g, "");
   }
 
-  function thumbHtml(url, alt) {
-    if (!url) return "";
+  /** Higher = more likely an English-market print Halalit readers expect on cover art. */
+  function isbnEnglishMarketScore(isbn) {
+    var s = cleanIsbn(isbn);
+    if (s.length !== 10 && s.length !== 13) return -999;
+    if (s.length === 13) {
+      if (s.indexOf("9784") === 0) return -90;
+      if (s.indexOf("978754") === 0 || s.indexOf("978750") === 0 || s.indexOf("978755") === 0) return -85;
+      if (s.indexOf("978605") === 0 || s.indexOf("978602") === 0) return -70;
+      if (s.indexOf("978838") === 0 || s.indexOf("978837") === 0 || s.indexOf("978836") === 0) return -55;
+      if (s.indexOf("978849") === 0 || s.indexOf("978842") === 0) return -45;
+    }
+    if (/^(9780|9781)/.test(s) || /^0\d{9}/.test(s)) return 35;
+    if (/^(054|043|006|133|978054|978043|978006|978133)/.test(s)) return 42;
+    return 0;
+  }
+
+  /** Preserve pin / search order for leading ISBNs; sort the rest for English covers. */
+  function isbnsForCover(doc) {
+    var raw = (doc && doc.isbn) || [];
+    if (!raw.length) return [];
+    var stable = [];
+    var stableSet = {};
+    var i;
+    for (i = 0; i < raw.length; i++) {
+      var c = cleanIsbn(raw[i]);
+      if (c.length !== 10 && c.length !== 13) continue;
+      if (stableSet[c]) continue;
+      stableSet[c] = true;
+      stable.push(c);
+    }
+    if (stable.length <= 1) return stable;
+    if (stable.length <= 4) return stable;
+    var head = stable.slice(0, 4);
+    var tail = stable.slice(4);
+    tail.sort(function (a, b) {
+      return isbnEnglishMarketScore(b) - isbnEnglishMarketScore(a);
+    });
+    return head.concat(tail);
+  }
+
+  function coverUrlCandidatesFromDoc(doc, size) {
+    if (!doc) return [];
+    var suffix = size === "L" ? "-L.jpg" : "-M.jpg";
+    var out = [];
+    var seen = {};
+    function add(u) {
+      if (!u || seen[u]) return;
+      seen[u] = true;
+      out.push(u);
+    }
+    var isbns = isbnsForCover(doc);
+    var idx;
+    for (idx = 0; idx < isbns.length; idx++) {
+      add("https://covers.openlibrary.org/b/isbn/" + isbns[idx] + suffix);
+      if (size === "L") {
+        add("https://images-na.ssl-images-amazon.com/images/P/" + isbns[idx] + ".01.LZZZZZZZ.jpg");
+      }
+    }
+    if (doc.halalitPinCoverI != null && doc.halalitPinCoverI === doc.halalitPinCoverI) {
+      add("https://covers.openlibrary.org/b/id/" + String(doc.halalitPinCoverI) + suffix);
+    }
+    if (doc.cover_i != null && doc.cover_i === doc.cover_i) {
+      add("https://covers.openlibrary.org/b/id/" + String(doc.cover_i) + suffix);
+    }
+    return out;
+  }
+
+  function coverUrlFromDoc(doc, size) {
+    var cands = coverUrlCandidatesFromDoc(doc, size);
+    return cands.length ? cands[0] : null;
+  }
+
+  function probeCoverUrlLooksReal(url) {
+    if (!url) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      var img = new global.Image();
+      var done = false;
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        resolve(!!ok);
+      }
+      img.onload = function () {
+        finish((img.naturalWidth || 0) > 12 && (img.naturalHeight || 0) > 12);
+      };
+      img.onerror = function () {
+        finish(false);
+      };
+      try {
+        img.referrerPolicy = "no-referrer";
+      } catch (e0) {}
+      img.src = url;
+    });
+  }
+
+  function resolveCoverUrlFromDoc(doc, size, maxTries) {
+    var cands = coverUrlCandidatesFromDoc(doc, size);
+    maxTries = maxTries || 8;
+    var i = 0;
+    function next() {
+      if (i >= cands.length || i >= maxTries) return Promise.resolve(null);
+      var url = cands[i];
+      i += 1;
+      return probeCoverUrlLooksReal(url).then(function (ok) {
+        if (ok) return url;
+        return next();
+      });
+    }
+    return next();
+  }
+
+  function thumbImgAttrs(url, alt, fallbackUrls) {
     var label = String(alt || "Book cover").trim() || "Book cover";
-    return (
-      '<figure class="halalit-cover-thumb">' +
-      '<img class="halalit-cover-thumb__img" src="' +
-      escapeHtml(url) +
+    var urls = [url];
+    var seen = {};
+    seen[url] = true;
+    var fb = fallbackUrls || [];
+    for (var fi = 0; fi < fb.length; fi++) {
+      if (fb[fi] && !seen[fb[fi]]) {
+        seen[fb[fi]] = true;
+        urls.push(fb[fi]);
+      }
+    }
+    var attrs =
+      ' class="halalit-cover-thumb__img" src="' +
+      escapeHtml(urls[0]) +
       '" alt="' +
       escapeHtml(label) +
-      '" width="120" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' +
+      '" width="120" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer"';
+    if (urls.length > 1) {
+      attrs +=
+        ' data-halalit-cover-idx="0" data-halalit-cover-urls="' +
+        escapeHtml(encodeURIComponent(JSON.stringify(urls))) +
+        '"';
+    }
+    return attrs;
+  }
+
+  function thumbHtml(url, alt, fallbackUrls) {
+    if (!url) return "";
+    return (
+      '<figure class="halalit-cover-thumb">' +
+      "<img" +
+      thumbImgAttrs(url, alt, fallbackUrls) +
+      " />" +
       '<figcaption class="halalit-cover-thumb__cap muted">Cover from Open Library</figcaption>' +
       "</figure>"
     );
+  }
+
+  function thumbHtmlFromDoc(doc, alt, size) {
+    var urls = coverUrlCandidatesFromDoc(doc, size || "M").slice(0, 8);
+    if (!urls.length) return "";
+    return thumbHtml(urls[0], alt, urls.slice(1));
+  }
+
+  function wireCoverImgFallback(img) {
+    if (!img || img.getAttribute("data-halalit-cover-wired") === "1") return;
+    if (!img.getAttribute("data-halalit-cover-urls")) return;
+    img.setAttribute("data-halalit-cover-wired", "1");
+    img.addEventListener("error", function () {
+      var raw = img.getAttribute("data-halalit-cover-urls");
+      if (!raw) return;
+      var list;
+      try {
+        list = JSON.parse(decodeURIComponent(raw));
+      } catch (e0) {
+        return;
+      }
+      if (!list || !list.length) return;
+      var idx = parseInt(img.getAttribute("data-halalit-cover-idx") || "0", 10) + 1;
+      if (idx >= list.length) return;
+      img.setAttribute("data-halalit-cover-idx", String(idx));
+      img.src = list[idx];
+    });
+  }
+
+  function wireCoverThumbFallbacks(root) {
+    if (!root || typeof root.querySelectorAll !== "function") return;
+    var imgs = root.querySelectorAll("img[data-halalit-cover-urls]");
+    for (var i = 0; i < imgs.length; i++) wireCoverImgFallback(imgs[i]);
   }
 
   var coverDocCache = Object.create(null);
@@ -373,8 +528,14 @@
 
   global.HalalitCoverThumb = {
     coverUrlFromDoc: coverUrlFromDoc,
+    coverUrlCandidatesFromDoc: coverUrlCandidatesFromDoc,
+    resolveCoverUrlFromDoc: resolveCoverUrlFromDoc,
+    isbnsForCover: isbnsForCover,
     titleCoverFallbackUrl: titleCoverFallbackUrl,
     thumbHtml: thumbHtml,
+    thumbHtmlFromDoc: thumbHtmlFromDoc,
+    wireCoverImgFallback: wireCoverImgFallback,
+    wireCoverThumbFallbacks: wireCoverThumbFallbacks,
     shouldShowCoverThumb: shouldShowCoverThumb,
     shouldShowCoverThumbForHandVetted: shouldShowCoverThumbForHandVetted,
     fetchCoverDoc: fetchCoverDoc,

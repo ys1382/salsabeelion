@@ -271,6 +271,9 @@
   }
 
   function coverCandidatesFromDoc(doc, Cover) {
+    if (Cover && typeof Cover.coverUrlCandidatesFromDoc === "function") {
+      return Cover.coverUrlCandidatesFromDoc(doc, "M").slice(0, 10);
+    }
     var urls = [];
     var seen = {};
     function add(url) {
@@ -279,18 +282,6 @@
       urls.push(url);
     }
     if (Cover && typeof Cover.coverUrlFromDoc === "function") add(Cover.coverUrlFromDoc(doc));
-    if (doc && doc.cover_i != null && doc.cover_i === doc.cover_i) {
-      add("https://covers.openlibrary.org/b/id/" + String(doc.cover_i) + "-M.jpg");
-    }
-    var isbns = doc && doc.isbn;
-    if (isbns && isbns.length) {
-      for (var i = 0; i < isbns.length && urls.length < 5; i++) {
-        var isbn = String(isbns[i]).replace(/[^0-9Xx]/g, "");
-        if (isbn.length === 10 || isbn.length === 13) {
-          add("https://covers.openlibrary.org/b/isbn/" + isbn + "-M.jpg");
-        }
-      }
-    }
     return urls;
   }
 
@@ -1215,7 +1206,7 @@
       return (
         '<section class="halalit-suggests__panel">' +
         "<h2>Who is reading?</h2>" +
-        '<p class="halalit-suggests__lead">Book Wander only shows hand-checked books that fit the same age band as Book Quest and Bookcheck. Pick one to browse.</p>' +
+        '<p class="halalit-suggests__lead">Hand-checked books for your age band—same as Book Quest and Bookcheck.</p>' +
         '<div class="halalit-suggests__age-row" role="group" aria-label="Reader age band">' +
         '<button type="button" class="halalit-suggests__age-btn" data-band="young_child">Young Child</button>' +
         '<button type="button" class="halalit-suggests__age-btn" data-band="older_child_young_teen">Older Child / Young Teen</button>' +
@@ -1284,7 +1275,7 @@
         escapeHtml(bandLabel(state.readerBand)) +
         " · change</button>" +
         "</div>" +
-        '<p class="halalit-suggests__lead">Books Halalit would suggest — hand-checked only. No public reviews; use Bookcheck for a title’s note, and feedback boxes if you want to tell the owner something private.</p>' +
+        '<p class="halalit-suggests__lead">Hand-checked picks for your age band. Use Bookcheck for a full note on any title.</p>' +
         occasionBannerHtml() +
         '<label class="halalit-suggests__search-label" for="halalitSuggestsSearch">Search by vibe or theme</label>' +
         '<input type="search" id="halalitSuggestsSearch" class="halalit-suggests__search" placeholder="e.g. Arctic friendship, cozy family, fox rescue…" value="' +
@@ -1321,7 +1312,7 @@
             themesHtml +
             "</div>" +
             "<h3 class=\"halalit-suggests__sub\">Series lobby</h3>" +
-            '<p class="halalit-suggests__lead muted">Each card shows the first unread book in the line (from your Already read list).</p>' +
+            '<p class="halalit-suggests__lead muted">First unread volume in each series (from Already read).</p>' +
             '<div class="halalit-suggests__grid" data-grid="ser">' +
             (seriesHtml || '<p class="muted">No series left to discover in this age band—or you’ve finished the ones listed.</p>') +
             "</div>") +

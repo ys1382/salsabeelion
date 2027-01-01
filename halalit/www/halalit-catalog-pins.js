@@ -687,8 +687,7 @@
       queryExactNorm: "the dark secret",
       docTitleExactNorm: "the dark secret",
       authorNeedle: "sutherland",
-      preferIsbns: ["9781484439616","133814958X","0545578043"],
-      preferCoverI: 12649941,
+      preferIsbns: ["0545578043","133814958X","9781338149586","9780545578042"],
     },
     {
       id: "auto-the-dragon-s-eye",
@@ -981,11 +980,6 @@
     if (!matches.length) return { docs: list, pinned: false, pinId: pin.id, message: null };
     var chosen = pickPreferredDoc(matches, pin);
     if (!chosen) return { docs: list, pinned: false, pinId: pin.id, message: null };
-    if (pin.preferCoverI != null && pin.preferCoverI === pin.preferCoverI) {
-      chosen = Object.assign({}, chosen, { cover_i: pin.preferCoverI });
-    } else if (pin.preferIsbns && pin.preferIsbns.length) {
-      chosen = Object.assign({}, chosen, { cover_i: undefined });
-    }
     if (pin.preferIsbns && pin.preferIsbns.length) {
       var merged = pin.preferIsbns.slice();
       var seenIsbn = {};
@@ -995,6 +989,12 @@
         if (!seenIsbn[oldIsbn[oi]]) merged.push(oldIsbn[oi]);
       }
       chosen = Object.assign({}, chosen, { isbn: merged });
+      chosen = Object.assign({}, chosen, { cover_i: undefined });
+      if (pin.preferCoverI != null && pin.preferCoverI === pin.preferCoverI) {
+        chosen = Object.assign({}, chosen, { halalitPinCoverI: pin.preferCoverI });
+      }
+    } else if (pin.preferCoverI != null && pin.preferCoverI === pin.preferCoverI) {
+      chosen = Object.assign({}, chosen, { cover_i: pin.preferCoverI });
     }
     var out = [];
     var seen = {};
